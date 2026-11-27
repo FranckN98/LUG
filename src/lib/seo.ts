@@ -5,7 +5,7 @@ import { getGoogleSiteVerification, getSiteUrl, SITE_NAME } from '@/config/site'
 import { getSeoForPath } from '@/content/seo-metadata';
 
 /** Default Open Graph image used when a page does not provide one. 1200x630 PNG. */
-export const DEFAULT_OG_IMAGE_PATH = '/hero/hero-1.png';
+export const DEFAULT_OG_IMAGE_PATH = '/hero/hero1.JPG';
 
 export async function generateMetadataForPath(
   params: Promise<{ locale: string }>,
