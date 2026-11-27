@@ -7,7 +7,6 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { PremiumSurfaceCard } from '@/components/PremiumSurfaceCard';
 import { AnimatedStat } from '@/components/AnimatedStat';
 import { PhotoStrip } from '@/components/PhotoStrip';
-import { EVENT_2025_PHOTOS } from '@/data/gallery';
 import type { HomeCopy } from '@/content/home';
 import { programHref } from '@/content/home';
 import type { Locale } from '@/i18n/config';
@@ -112,7 +111,7 @@ type Props = {
 
 export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos }: Props) {
   const moments = momentsCopy[locale];
-  const photos = communityPhotos && communityPhotos.length > 0 ? communityPhotos : EVENT_2025_PHOTOS;
+  const photos = communityPhotos ?? [];
 
   return (
     <>
@@ -431,6 +430,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
       </section>
 
       {/* ——— PHOTO GALLERY STRIP ——— */}
+      {photos.length > 0 && (
       <section className="relative py-20 sm:py-28 bg-brand-dark overflow-hidden">
         {/* Ambient glows */}
         <div className="pointer-events-none absolute -top-32 -left-32 w-80 h-80 rounded-full bg-accent/10 blur-3xl" />
@@ -467,6 +467,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
           ← {moments.hint} →
         </p>
       </section>
+      )}
 
       {/* CTA band */}
       <section className="py-20 sm:py-28 bg-gradient-to-br from-white via-orange-50/30 to-white relative overflow-hidden">

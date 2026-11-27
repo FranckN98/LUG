@@ -1,12 +1,9 @@
 import { NextResponse } from 'next/server';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
-import fs from 'fs';
 import { prisma } from '@/lib/prisma';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { requireAdmin } from '@/lib/adminAuth';
-
-const IMAGE_EXT = /\.(jpe?g|png|gif|webp|avif|bmp|svg)$/i;
 
 function deriveFilenameFromUrl(url: string) {
   const rawSegment = url.split('/').pop()?.split('?')[0] || 'image';
@@ -16,31 +13,6 @@ function deriveFilenameFromUrl(url: string) {
   } catch {
     return rawSegment;
   }
-}
-
-function toCommunityItem(fileName: string) {
-  return {
-    id: `community:${fileName}`,
-    url: `/community/${encodeURIComponent(fileName)}`,
-    filename: fileName,
-    altText: null,
-    category: 'community',
-    size: null,
-    mimeType: null,
-    createdAt: new Date(0).toISOString(),
-  };
-}
-
-function listCommunityItems() {
-  const communityDir = join(process.cwd(), 'public', 'community');
-  if (!fs.existsSync(communityDir)) return [];
-
-  return fs
-    .readdirSync(communityDir, { withFileTypes: true })
-    .filter((d) => d.isFile() && IMAGE_EXT.test(d.name) && !d.name.startsWith('.'))
-    .map((d) => d.name)
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }))
-    .map(toCommunityItem);
 }
 
 // GET /api/admin/media?category=blog
@@ -67,28 +39,10 @@ export async function GET(request: Request) {
     }
   }
 
-  if (category === 'community') {
-    const dbCommunity = await prisma.media.findMany({
-      where: { category: 'community' },
-      orderBy: { createdAt: 'desc' },
-    });
-    const localCommunity = listCommunityItems();
-    const dbUrls = new Set(dbCommunity.map((item) => item.url));
-    const localUnique = localCommunity.filter((item) => !dbUrls.has(item.url));
-    return NextResponse.json([...dbCommunity, ...localUnique]);
-  }
-
   const media = await prisma.media.findMany({
     where: category && category !== 'all' ? { category } : undefined,
     orderBy: { createdAt: 'desc' },
   });
-
-  if (!category || category === 'all') {
-    const localCommunity = listCommunityItems();
-    const dbUrls = new Set(media.map((item) => item.url));
-    const localUnique = localCommunity.filter((item) => !dbUrls.has(item.url));
-    return NextResponse.json([...localUnique, ...media]);
-  }
 
   return NextResponse.json(media);
 }
