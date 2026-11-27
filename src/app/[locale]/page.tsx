@@ -140,9 +140,9 @@ export default async function LocaleHomePage({
 
   // ── Hero eyebrow (hardcoded, trilingual) ───────────────────────────────────
   const HERO_EYEBROW: Record<Locale, string> = {
-    fr: 'PROCHAINE ÉDITION • FRANCFORT 2026',
-    de: 'NÄCHSTE AUSGABE • FRANKFURT 2026',
-    en: 'NEXT EDITION • FRANKFURT 2026',
+    fr: 'Dare to be different',
+    de: 'Dare to be different',
+    en: 'Dare to be different',
   };
 
   return (
