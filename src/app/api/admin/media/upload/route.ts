@@ -32,66 +32,70 @@ export async function POST(request: Request) {
   const unauthorized = requireAdmin();
   if (unauthorized) return unauthorized;
 
-  const formData = await request.formData();
-  const file = formData.get('file') as File | null;
-  const category = (formData.get('category') as string) || 'general';
-  const altText = (formData.get('altText') as string) || '';
+  try {
+    const formData = await request.formData();
+    const file = formData.get('file') as File | null;
+    const category = (formData.get('category') as string) || 'general';
+    const altText = (formData.get('altText') as string) || '';
 
-  if (!file) {
-    return NextResponse.json({ error: 'Aucun fichier reçu.' }, { status: 400 });
-  }
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    return NextResponse.json({ error: 'Type de fichier non autorisé. Utilisez JPG, PNG, WebP ou GIF.' }, { status: 400 });
-  }
-  if (file.size > MAX_SIZE) {
-    return NextResponse.json({ error: 'Fichier trop lourd (max 10 Mo).' }, { status: 400 });
-  }
+    if (!file) {
+      return NextResponse.json({ error: 'Aucun fichier reçu.' }, { status: 400 });
+    }
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return NextResponse.json({ error: 'Type de fichier non autorisé. Utilisez JPG, PNG, WebP ou GIF.' }, { status: 400 });
+    }
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json({ error: 'Fichier trop lourd (max 10 Mo).' }, { status: 400 });
+    }
 
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
-  const uuid = crypto.randomUUID();
-  const savedFilename = `${uuid}.${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+    const uuid = crypto.randomUUID();
+    const savedFilename = `${uuid}.${ext}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
 
-  if (category === 'community') {
-    const url = await saveFile(buffer, savedFilename, 'community');
-    // Also persist in DB so the public gallery can pick it up in production
-    // (where filesystem listing of /public/community is read-only at runtime).
+    if (category === 'community') {
+      const url = await saveFile(buffer, savedFilename, 'community');
+      // Also persist in DB so the public gallery can pick it up in production
+      // (where filesystem listing of /public/community is read-only at runtime).
+      const media = await prisma.media.create({
+        data: {
+          filename: file.name,
+          url,
+          altText,
+          category: 'community',
+          size: file.size,
+          mimeType: file.type,
+        },
+      });
+      return NextResponse.json(
+        {
+          id: media.id,
+          filename: media.filename,
+          url: media.url,
+          altText: media.altText,
+          category: media.category,
+          size: media.size,
+          mimeType: media.mimeType,
+          createdAt: media.createdAt.toISOString(),
+        },
+        { status: 201 }
+      );
+    }
+
+    const url = await saveFile(buffer, savedFilename, 'media');
     const media = await prisma.media.create({
       data: {
         filename: file.name,
         url,
         altText,
-        category: 'community',
+        category,
         size: file.size,
         mimeType: file.type,
       },
     });
-    return NextResponse.json(
-      {
-        id: media.id,
-        filename: media.filename,
-        url: media.url,
-        altText: media.altText,
-        category: media.category,
-        size: media.size,
-        mimeType: media.mimeType,
-        createdAt: media.createdAt.toISOString(),
-      },
-      { status: 201 }
-    );
+
+    return NextResponse.json(media, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ error: 'Erreur lors du traitement de la requête.' }, { status: 500 });
   }
-
-  const url = await saveFile(buffer, savedFilename, 'media');
-  const media = await prisma.media.create({
-    data: {
-      filename: file.name,
-      url,
-      altText,
-      category,
-      size: file.size,
-      mimeType: file.type,
-    },
-  });
-
-  return NextResponse.json(media, { status: 201 });
 }
