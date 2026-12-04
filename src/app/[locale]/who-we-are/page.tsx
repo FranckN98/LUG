@@ -39,38 +39,39 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
     // DB not yet migrated — use static data only
   }
 
-  let publicCategories: { id: string; nameDe: string; nameEn: string; nameFr: string; sortOrder: number; memberNames: string[] }[] = [];
-  try {
-    const categoryRows = await prisma.teamCategory.findMany({
-      orderBy: { sortOrder: 'asc' },
-      include: { members: { select: { name: true } } },
-    });
-    publicCategories = categoryRows.map((category) => ({
-      id: category.id,
-      nameDe: category.nameDe,
-      nameEn: category.nameEn,
-      nameFr: category.nameFr,
-      sortOrder: category.sortOrder,
-      memberNames: category.members.map((member) => member.name),
-    }));
-  } catch {
-    publicCategories = [];
-  }
+  let publicCategories: { id: string; nameDe: string; nameEn: string; nameFr: string; sortOrder: number; memberNames: string[] }[] = [
+    { id: 'board-management', nameDe: 'Leitungsteam', nameEn: 'Board Management', nameFr: 'Équipe dirigeante', sortOrder: 10, memberNames: ['Franck Ngami', 'Dani Wankeu', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'] },
+    { id: 'it', nameDe: 'IT', nameEn: 'IT', nameFr: 'Informatique', sortOrder: 20, memberNames: ['Franck Ngami', 'Ryan Curtis Doumbeu'] },
+    { id: 'event-coordination', nameDe: 'Eventkoordination', nameEn: 'Event Coordination', nameFr: 'Coordination événementielle', sortOrder: 30, memberNames: ['Nelly Ateba', 'Sonia Nguembou'] },
+    { id: 'marketing', nameDe: 'Marketing', nameEn: 'Marketing', nameFr: 'Marketing', sortOrder: 40, memberNames: ['Dani Wankeu', 'Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'] },
+    { id: 'partnerships', nameDe: 'Partnerschaften', nameEn: 'Partnerships', nameFr: 'Partenariats', sortOrder: 50, memberNames: ['Franck Ngami', 'Daniela Tcheinwo'] },
+  ];
 
-  const sourceMembers =
-    dbRows.length > 0
-      ? dbRows.map((db) => ({
-          name: db.name,
-          image: db.imageUrl || '/team/core-01.png',
-          role: {
-            de: db.roleDe || 'Membre de l’équipe',
-            en: db.roleEn || 'Team member',
-            fr: db.roleFr || 'Membre de l’équipe',
-          },
-          bio: { de: db.bioDe ?? '', en: db.bioEn ?? '', fr: db.bioFr ?? '' },
-          linkedin: db.linkedin || undefined,
-        }))
-      : CORE_TEAM_MEMBERS;
+  const dbByName = new Map(
+    dbRows
+      .filter((db) => db.name !== 'Ange Wankeu')
+      .map((db) => [db.name === 'Ange Wankeu' ? 'Dani Wankeu' : db.name, db]),
+  );
+
+  const sourceMembers = CORE_TEAM_MEMBERS.map((canonical) => {
+    const db = dbByName.get(canonical.name);
+    return {
+      ...canonical,
+      name: canonical.name,
+      image: db?.imageUrl || canonical.image,
+      role: {
+        de: canonical.role.de,
+        en: canonical.role.en,
+        fr: canonical.role.fr,
+      },
+      bio: {
+        de: db?.bioDe ?? '',
+        en: db?.bioEn ?? '',
+        fr: db?.bioFr ?? '',
+      },
+      linkedin: db?.linkedin || undefined,
+    };
+  });
 
   return (
     <div className="overflow-hidden">
@@ -125,7 +126,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
           <RevealOnScroll>
-            <TeamDirectory members={sourceMembers} locale={loc} />
+            <TeamDirectory members={sourceMembers} locale={loc} categories={publicCategories} />
           </RevealOnScroll>
         </div>
       </section>

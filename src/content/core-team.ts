@@ -16,72 +16,117 @@ export const CORE_TEAM_MEMBERS: CoreTeamMember[] = [
     image: '/team/core-03.png',
     name: 'Franck Ngami',
     role: {
-      de: 'Pr\u00e4sident',
-      en: 'President',
-      fr: 'Pr\u00e9sident',
+      de: 'Präsident und Organisationsleiter',
+      en: 'President & Organizational Lead',
+      fr: 'Président et responsable de l’organisation',
+    },
+  },
+  {
+    image: '/team/core-08.png',
+    name: 'Dani Wankeu',
+    role: {
+      de: 'Vizepräsidentin, Strategie und Operations / Marketingleiterin',
+      en: 'Vice President, Strategy & Operations / Marketing Director',
+      fr: 'Vice-présidente, stratégie et opérations / Directrice marketing',
     },
   },
   {
     image: '/team/core-08.png',
     name: 'Ange Wankeu',
     role: {
-      de: 'Vizepr\u00e4sident \u00b7 Strategie & Operations',
-      en: 'Vice President \u00b7 Strategy & Operations',
-      fr: 'Vice-pr\u00e9sident \u00b7 Strat\u00e9gie & op\u00e9rations',
+      de: 'Vizepräsidentin, Strategie und Operations',
+      en: 'Vice President, Strategy & Operations',
+      fr: 'Vice-présidente, stratégie et opérations',
     },
   },
   {
     image: '/team/core-04.png',
     name: 'Nelly Ateba',
     role: {
-      de: 'Generalsekret\u00e4rin',
-      en: 'General Secretary',
-      fr: 'Secr\u00e9taire g\u00e9n\u00e9rale',
+      de: 'Generalsekretärin und Eventkoordinatorin',
+      en: 'General Secretary & Event Coordinator',
+      fr: 'Secrétaire générale et coordinatrice événementielle',
     },
   },
   {
     image: '/team/core-02.png',
     name: 'Ryan Curtis Doumbeu',
     role: {
-      de: 'Leitung Finanzen',
-      en: 'Head of Finance',
-      fr: 'Responsable finances',
+      de: 'Verantwortlicher für IT und Finanzen',
+      en: 'IT & Finance Lead',
+      fr: 'Responsable IT et finances',
     },
   },
   {
     image: '/team/core-07.png',
     name: 'Vayesma Kamte',
     role: {
-      de: 'Compliance & Governance',
-      en: 'Compliance & Governance',
-      fr: 'Conformit\u00e9 & gouvernance',
-    },
-  },
-  {
-    image: '/team/core-05.png',
-    name: 'Frank Tchana',
-    role: {
-      de: 'People & Culture',
-      en: 'People & Culture',
-      fr: 'People & culture',
+      de: 'Leitung Projekte und Innovation',
+      en: 'Projects & Innovation Lead',
+      fr: 'Responsable projets et innovation',
     },
   },
   {
     image: '/team/core-06.png',
     name: 'Valdo Djeumo',
     role: {
-      de: 'Interner Revisor',
-      en: 'Internal Auditor',
-      fr: 'Auditeur interne',
+      de: 'Visueller Storyteller',
+      en: 'Visual Storyteller',
+      fr: 'Créateur de contenus visuels',
     },
   },
   {
     image: '/team/core-01.png',
     name: 'Sonia Nguembou',
     role: {
-      de: 'Community & Partnerschaften',
-      en: 'Community & Partnerships',
-      fr: 'Communaut\u00e9 & partenariats',
+      de: 'Eventkoordinatorin',
+      en: 'Event Coordinator',
+      fr: 'Coordinatrice événementielle',
+    },
+  },
+  {
+    image: '/team/core-01.png',
+    name: 'Sharone Binyom',
+    role: {
+      de: 'Videograf',
+      en: 'Videographer',
+      fr: 'Vidéaste',
+    },
+  },
+  {
+    image: '/team/core-01.png',
+    name: 'Armelle Nechi',
+    role: {
+      de: 'Kommunikation und Content',
+      en: 'Communications & Content',
+      fr: 'Communication et contenu',
+    },
+  },
+  {
+    image: '/team/core-01.png',
+    name: 'Tsague Serena Noumedem',
+    role: {
+      de: 'Kommunikation und Content',
+      en: 'Communications & Content',
+      fr: 'Communication et contenu',
+    },
+  },
+  {
+    image: '/team/core-01.png',
+    name: 'Florent Ateba',
+    role: {
+      de: 'Grafikdesigner',
+      en: 'Graphic Designer',
+      fr: 'Graphiste',
+    },
+  },
+  {
+    image: '/team/core-01.png',
+    name: 'Daniela Tcheinwo',
+    role: {
+      de: 'Partnerschaftsmanagerin',
+      en: 'Partnerships Manager',
+      fr: 'Responsable des partenariats',
     },
   },
 ];
