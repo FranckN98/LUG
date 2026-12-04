@@ -7,7 +7,6 @@ import { SectionHeading } from '@/components/SectionHeading';
 import { PremiumSurfaceCard } from '@/components/PremiumSurfaceCard';
 import { AnimatedStat } from '@/components/AnimatedStat';
 import { PhotoStrip } from '@/components/PhotoStrip';
-import { EVENT_2025_PHOTOS } from '@/data/gallery';
 import type { HomeCopy } from '@/content/home';
 import { programHref } from '@/content/home';
 import type { Locale } from '@/i18n/config';
@@ -87,17 +86,17 @@ function FloatingShapes({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 const momentsCopy: Record<Locale, { eyebrow: string; title: string; hint: string }> = {
   de: {
     eyebrow: 'Mega Konferenz 2025',
-    title: 'Unsere Gemeinschaft in Bildern',
+    title: 'Begegnungen, die Level Up ausmachen.',
     hint: 'Ziehen oder wischen zum Blättern',
   },
   en: {
     eyebrow: 'Mega Conference 2025',
-    title: 'Our Community in Pictures',
+    title: 'The encounters that make Level Up.',
     hint: 'Drag or swipe to explore',
   },
   fr: {
     eyebrow: 'Méga Conférence 2025',
-    title: 'Notre communauté en images',
+    title: 'Les rencontres qui font Level Up.',
     hint: 'Glisser ou balayer pour explorer',
   },
 };
@@ -112,7 +111,7 @@ type Props = {
 
 export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos }: Props) {
   const moments = momentsCopy[locale];
-  const photos = communityPhotos && communityPhotos.length > 0 ? communityPhotos : EVENT_2025_PHOTOS;
+  const photos = communityPhotos ?? [];
 
   return (
     <>
@@ -252,20 +251,20 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
               <div className="mt-8 sm:mt-10">
                 <p className="text-white/75 text-base sm:text-lg leading-relaxed text-center max-w-2xl mx-auto mb-6">
                   {locale === 'fr'
-                    ? '🎬 Une immersion authentique au cœur des entreprises, marques et fondateurs qui construisent en silence — avant que le monde ne les remarque.'
+                    ? 'Découvre le travail, les choix et les personnes derrière chaque entreprise.'
                     : locale === 'de'
-                    ? '🎬 Ein authentischer Einblick in Unternehmen, Marken und Gründer:innen, die im Stillen aufbauen – bevor die Welt sie bemerkt.'
-                    : '🎬 An authentic look inside the businesses, brands and founders who build quietly — long before the world notices.'}
+                    ? 'Entdecke die Arbeit, Entscheidungen und Menschen hinter jedem Unternehmen.'
+                    : 'Discover the work, choices and people behind every business.'}
                 </p>
                 <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto">
                   {[
                     {
                       icon: '🏭',
                       label:
-                        locale === 'fr' ? 'Entreprises' : locale === 'de' ? 'Betriebe' : 'Businesses',
+                        locale === 'fr' ? 'Entrepreneurs' : locale === 'de' ? 'Unternehmer:innen' : 'Entrepreneurs',
                     },
-                    { icon: '🎥', label: 'Mini-docs' },
-                    { icon: '🌍', label: 'Diaspora' },
+                    { icon: '🎥', label: locale === 'fr' ? 'Immersion' : locale === 'de' ? 'Einblicke' : 'Immersion' },
+                    { icon: '🌍', label: locale === 'fr' ? 'Transmission' : locale === 'de' ? 'Weitergabe' : 'Passing it on' },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -431,6 +430,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
       </section>
 
       {/* ——— PHOTO GALLERY STRIP ——— */}
+      {photos.length > 0 && (
       <section className="relative py-20 sm:py-28 bg-brand-dark overflow-hidden">
         {/* Ambient glows */}
         <div className="pointer-events-none absolute -top-32 -left-32 w-80 h-80 rounded-full bg-accent/10 blur-3xl" />
@@ -467,6 +467,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
           ← {moments.hint} →
         </p>
       </section>
+      )}
 
       {/* CTA band */}
       <section className="py-20 sm:py-28 bg-gradient-to-br from-white via-orange-50/30 to-white relative overflow-hidden">

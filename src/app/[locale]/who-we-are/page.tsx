@@ -3,10 +3,12 @@ import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
 import { CORE_TEAM_MEMBERS } from '@/content/core-team';
 import { whoWeAreContent } from '@/content/who-we-are';
-import { CoreTeamGrid } from '@/components/CoreTeamGrid';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { generateMetadataForPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
+import { TeamDirectory } from '@/components/TeamDirectory';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   return generateMetadataForPath(props.params, '/who-we-are');
@@ -30,26 +32,45 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
     imageUrl: string | null;
   }[] = [];
   try {
-    dbRows = await prisma.teamMember.findMany();
+    dbRows = await prisma.teamMember.findMany({
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    });
   } catch {
     // DB not yet migrated — use static data only
   }
 
-  const members = CORE_TEAM_MEMBERS.map((m) => {
-    const db = dbRows.find((r) => r.name === m.name);
-    if (!db) return m;
-    return {
-      ...m,
-      role: {
-        de: db.roleDe || m.role.de,
-        en: db.roleEn || m.role.en,
-        fr: db.roleFr || m.role.fr,
-      },
-      image: db.imageUrl || m.image,
-      bio: { de: db.bioDe ?? '', en: db.bioEn ?? '', fr: db.bioFr ?? '' },
-      linkedin: db.linkedin || undefined,
-    };
-  });
+  let publicCategories: { id: string; nameDe: string; nameEn: string; nameFr: string; sortOrder: number; memberNames: string[] }[] = [];
+  try {
+    const categoryRows = await prisma.teamCategory.findMany({
+      orderBy: { sortOrder: 'asc' },
+      include: { members: { select: { name: true } } },
+    });
+    publicCategories = categoryRows.map((category) => ({
+      id: category.id,
+      nameDe: category.nameDe,
+      nameEn: category.nameEn,
+      nameFr: category.nameFr,
+      sortOrder: category.sortOrder,
+      memberNames: category.members.map((member) => member.name),
+    }));
+  } catch {
+    publicCategories = [];
+  }
+
+  const sourceMembers =
+    dbRows.length > 0
+      ? dbRows.map((db) => ({
+          name: db.name,
+          image: db.imageUrl || '/team/core-01.png',
+          role: {
+            de: db.roleDe || 'Membre de l’équipe',
+            en: db.roleEn || 'Team member',
+            fr: db.roleFr || 'Membre de l’équipe',
+          },
+          bio: { de: db.bioDe ?? '', en: db.bioEn ?? '', fr: db.bioFr ?? '' },
+          linkedin: db.linkedin || undefined,
+        }))
+      : CORE_TEAM_MEMBERS;
 
   return (
     <div className="overflow-hidden">
@@ -73,7 +94,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           className="pointer-events-none select-none absolute right-6 top-1/2 -translate-y-1/2 text-[12rem] sm:text-[18rem] font-black leading-none text-white/[0.03]"
           aria-hidden
         >
-          08
+          TEAM
         </span>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 pt-20 sm:pt-24 w-full">
@@ -104,7 +125,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
           <RevealOnScroll>
-            <CoreTeamGrid members={members} locale={loc} />
+            <TeamDirectory members={sourceMembers} locale={loc} />
           </RevealOnScroll>
         </div>
       </section>

@@ -10,6 +10,9 @@ import { getPublicCommunityGallery } from '@/lib/communityGallery';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   return generateMetadataForPath(props.params, '');
 }
@@ -138,16 +141,11 @@ export default async function LocaleHomePage({
         { label: t.heroBtnAttend, href: `${base}/events` },
       ];
 
-  // ── Hero eyebrow + info-line (hardcoded, trilingual) ───────────────────────
+  // ── Hero eyebrow (hardcoded, trilingual) ───────────────────────────────────
   const HERO_EYEBROW: Record<Locale, string> = {
-    fr: 'PROCHAINE ÉDITION • FRANCFORT 2026',
-    de: 'NÄCHSTE AUSGABE • FRANKFURT 2026',
-    en: 'NEXT EDITION • FRANKFURT 2026',
-  };
-  const HERO_INFO_LINE: Record<Locale, string> = {
-    fr: 'Francfort • Octobre 2026 • Networking • Carrière • Business • Communauté',
-    de: 'Frankfurt • Oktober 2026 • Networking • Karriere • Business • Community',
-    en: 'Frankfurt • October 2026 • Networking • Career • Business • Community',
+    fr: 'Dare to be different',
+    de: 'Dare to be different',
+    en: 'Dare to be different',
   };
 
   return (
@@ -157,7 +155,6 @@ export default async function LocaleHomePage({
         tagline={HERO_EYEBROW[loc]}
         title={heroTitle}
         subtitle={countdownHidesSubtitle ? undefined : heroSubtitle}
-        infoLine={HERO_INFO_LINE[loc]}
         stats={t.stats}
         primaryButton={primaryButton}
         buttons={buttons}

@@ -1,12 +1,9 @@
 import { NextResponse } from 'next/server';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
-import fs from 'fs';
 import { prisma } from '@/lib/prisma';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { requireAdmin } from '@/lib/adminAuth';
-
-const IMAGE_EXT = /\.(jpe?g|png|gif|webp|avif|bmp|svg)$/i;
 
 function deriveFilenameFromUrl(url: string) {
   const rawSegment = url.split('/').pop()?.split('?')[0] || 'image';
@@ -16,31 +13,6 @@ function deriveFilenameFromUrl(url: string) {
   } catch {
     return rawSegment;
   }
-}
-
-function toCommunityItem(fileName: string) {
-  return {
-    id: `community:${fileName}`,
-    url: `/community/${encodeURIComponent(fileName)}`,
-    filename: fileName,
-    altText: null,
-    category: 'community',
-    size: null,
-    mimeType: null,
-    createdAt: new Date(0).toISOString(),
-  };
-}
-
-function listCommunityItems() {
-  const communityDir = join(process.cwd(), 'public', 'community');
-  if (!fs.existsSync(communityDir)) return [];
-
-  return fs
-    .readdirSync(communityDir, { withFileTypes: true })
-    .filter((d) => d.isFile() && IMAGE_EXT.test(d.name) && !d.name.startsWith('.'))
-    .map((d) => d.name)
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }))
-    .map(toCommunityItem);
 }
 
 // GET /api/admin/media?category=blog
@@ -67,18 +39,10 @@ export async function GET(request: Request) {
     }
   }
 
-  if (category === 'community') {
-    return NextResponse.json(listCommunityItems());
-  }
-
   const media = await prisma.media.findMany({
     where: category && category !== 'all' ? { category } : undefined,
     orderBy: { createdAt: 'desc' },
   });
-
-  if (!category || category === 'all') {
-    return NextResponse.json([...listCommunityItems(), ...media]);
-  }
 
   return NextResponse.json(media);
 }
@@ -163,6 +127,25 @@ export async function DELETE(request: Request) {
   const media = await prisma.media.findUnique({ where: { id } });
   if (!media) {
     return NextResponse.json({ error: 'Fichier introuvable' }, { status: 404 });
+  }
+
+  if (media.category === 'community') {
+    if (media.url.startsWith('/community/')) {
+      const fileName = decodeURIComponent(media.url.replace(/^\/community\//, ''));
+      if (!fileName.includes('/') && !fileName.includes('\\') && !fileName.includes('..')) {
+        await unlink(join(process.cwd(), 'public', 'community', fileName)).catch(() => {/* ignore */});
+      }
+    } else if (media.url.startsWith('https://') && process.env.BLOB_READ_WRITE_TOKEN) {
+      try {
+        const { del } = await import('@vercel/blob');
+        await del(media.url);
+      } catch {
+        // Delete DB record even if remote Blob cleanup fails.
+      }
+    }
+
+    await prisma.media.delete({ where: { id } });
+    return NextResponse.json({ ok: true });
   }
 
   // Delete file from disk (only for /media/ uploads, not external URLs)

@@ -14,27 +14,51 @@ export default async function AdminTeamPage() {
     bioFr: string;
     linkedin: string;
     imageUrl: string;
+    categoryIds: string[];
+    sortOrder: number;
   }[] = [];
 
   try {
-    const rows = await prisma.teamMember.findMany();
-    const byName = new Map(rows.map((r) => [r.name, r]));
-
-    dbMembers = CORE_TEAM_MEMBERS.map((m, index) => {
-      const row = byName.get(m.name);
-      return {
-        id: row?.id ?? `draft-${index}-${m.name.toLowerCase().replace(/\s+/g, '-')}`,
-        name: m.name,
-        roleDe: row?.roleDe ?? m.role.de,
-        roleEn: row?.roleEn ?? m.role.en,
-        roleFr: row?.roleFr ?? m.role.fr,
-        bioDe: row?.bioDe ?? '',
-        bioEn: row?.bioEn ?? '',
-        bioFr: row?.bioFr ?? '',
-        linkedin: row?.linkedin ?? '',
-        imageUrl: row?.imageUrl ?? m.image,
-      };
+    const rows = await prisma.teamMember.findMany({
+      where: {},
+      include: { categories: { select: { id: true } } },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
+
+    if (rows.length > 0) {
+      dbMembers = rows.map((row) => {
+        const staticMember = CORE_TEAM_MEMBERS.find((member) => member.name === row.name);
+        return {
+          id: row.id,
+          name: row.name,
+          roleDe: row.roleDe || staticMember?.role.de || '',
+          roleEn: row.roleEn || staticMember?.role.en || '',
+          roleFr: row.roleFr || staticMember?.role.fr || '',
+          bioDe: row.bioDe ?? '',
+          bioEn: row.bioEn ?? '',
+          bioFr: row.bioFr ?? '',
+          linkedin: row.linkedin ?? '',
+          imageUrl: row.imageUrl || staticMember?.image || '',
+          categoryIds: row.categories.map((category) => category.id),
+          sortOrder: typeof row.sortOrder === 'number' ? row.sortOrder : 0,
+        };
+      });
+    } else {
+      dbMembers = CORE_TEAM_MEMBERS.map((m, index) => ({
+        id: `draft-${index}-${m.name.toLowerCase().replace(/\s+/g, '-')}`,
+        name: m.name,
+        roleDe: m.role.de,
+        roleEn: m.role.en,
+        roleFr: m.role.fr,
+        bioDe: '',
+        bioEn: '',
+        bioFr: '',
+        linkedin: '',
+        imageUrl: m.image,
+        categoryIds: [],
+        sortOrder: index * 10,
+      }));
+    }
   } catch {
     // DB not yet migrated — start from static members in draft mode
     dbMembers = CORE_TEAM_MEMBERS.map((m, index) => ({
@@ -48,6 +72,8 @@ export default async function AdminTeamPage() {
       bioFr: '',
       linkedin: '',
       imageUrl: m.image,
+      categoryIds: [],
+      sortOrder: index * 10,
     }));
   }
 
