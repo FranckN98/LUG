@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { upload } from '@vercel/blob/client';
 
 type MediaItem = {
   id: string;
@@ -75,17 +76,32 @@ export function MediaPicker({
     setUploadError('');
     try {
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('category', activeCategory === 'all' ? 'general' : activeCategory);
-        const res = await fetch('/api/admin/media/upload', { method: 'POST', body: fd });
+        const blob = await upload(`media/${crypto.randomUUID()}-${file.name}`, file, {
+          access: 'public',
+          handleUploadUrl: '/api/admin/media/upload-token',
+          contentType: file.type,
+        });
+
+        const category = activeCategory === 'all' ? 'general' : activeCategory;
+        const res = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: blob.url,
+            filename: file.name,
+            altText: '',
+            category,
+          }),
+        });
         if (!res.ok) {
-          const d = await res.json();
+          const d = await res.json().catch(() => ({ error: 'Erreur upload' }));
           setUploadError(d.error ?? 'Erreur upload');
           break;
         }
       }
       await fetchMedia(activeCategory);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Erreur réseau lors de l\'upload.');
     } finally {
       setUploading(false);
     }
@@ -190,7 +206,7 @@ export function MediaPicker({
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                       </svg>
-                      Uploader
+                      Upload
                     </>
                   )}
                 </button>

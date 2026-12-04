@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { upload } from '@vercel/blob/client';
 import { PartnersSection } from './PartnersSection';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 
@@ -111,24 +112,35 @@ export function MediaLibrary() {
     try {
       let count = 0;
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('category', uploadCategory);
-        const res = await fetch('/api/admin/media/upload', { method: 'POST', body: fd });
+        const blob = await upload(`media/${crypto.randomUUID()}-${file.name}`, file, {
+          access: 'public',
+          handleUploadUrl: '/api/admin/media/upload-token',
+          contentType: file.type,
+        });
+
+        const res = await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: blob.url,
+            filename: file.name,
+            altText: '',
+            category: uploadCategory,
+          }),
+        });
+
         if (!res.ok) {
-          const d = await res.json();
-          const msg = d.error ?? 'Erreur upload';
-          setUploadError(msg);
-          adminNotify.error(msg);
-          return;
+          const d = await res.json().catch(() => ({ error: 'Erreur upload' }));
+          throw new Error(d.error ?? 'Erreur upload');
         }
         count++;
       }
       adminNotify.success(count === 1 ? 'Fichier ajouté.' : `${count} fichiers ajoutés.`);
       await fetchMedia(activeCategory);
-    } catch {
-      setUploadError('Erreur réseau lors de l\'upload.');
-      adminNotify.error('Erreur réseau lors de l\'upload.');
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Erreur réseau lors de l\'upload.';
+      setUploadError(msg);
+      adminNotify.error(msg);
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
