@@ -47,6 +47,25 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
     { id: 'partnerships', nameDe: 'Partnerschaften', nameEn: 'Partnerships', nameFr: 'Partenariats', sortOrder: 50, memberNames: ['Franck Ngami', 'Daniela Tcheinwo'] },
   ];
 
+  try {
+    const categoryRows = await prisma.teamCategory.findMany({
+      orderBy: { sortOrder: 'asc' },
+      include: { members: { select: { name: true } } },
+    });
+    if (categoryRows.length > 0) {
+      publicCategories = categoryRows.map((category) => ({
+        id: category.id,
+        nameDe: category.nameDe,
+        nameEn: category.nameEn,
+        nameFr: category.nameFr,
+        sortOrder: category.sortOrder,
+        memberNames: category.members.map((member) => member.name),
+      }));
+    }
+  } catch {
+    // Keep the canonical fallback categories.
+  }
+
   const dbByName = new Map(dbRows.map((db) => [db.name, db]));
 
   const sourceMembers = CORE_TEAM_MEMBERS.map((canonical) => {
