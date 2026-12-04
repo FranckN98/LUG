@@ -10,6 +10,9 @@ import { getPublicCommunityGallery } from '@/lib/communityGallery';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   return generateMetadataForPath(props.params, '');
 }
