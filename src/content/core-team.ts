@@ -23,15 +23,6 @@ export const CORE_TEAM_MEMBERS: CoreTeamMember[] = [
   },
   {
     image: '/team/core-08.png',
-    name: 'Dani Wankeu',
-    role: {
-      de: 'Vizepräsidentin, Strategie und Operations / Marketingleiterin',
-      en: 'Vice President, Strategy & Operations / Marketing Director',
-      fr: 'Vice-présidente, stratégie et opérations / Directrice marketing',
-    },
-  },
-  {
-    image: '/team/core-08.png',
     name: 'Ange Wankeu',
     role: {
       de: 'Vizepräsidentin, Strategie und Operations',

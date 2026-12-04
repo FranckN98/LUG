@@ -20,10 +20,10 @@ type Props = {
 };
 
 const FALLBACK_CATEGORIES: Omit<TeamCategory, 'id' | 'sortOrder'>[] = [
-  { nameEn: 'Board Management', nameFr: 'Équipe dirigeante', nameDe: 'Leitungsteam', memberNames: ['Franck Ngami', 'Dani Wankeu', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'] },
+  { nameEn: 'Board Management', nameFr: 'Équipe dirigeante', nameDe: 'Leitungsteam', memberNames: ['Franck Ngami', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'] },
   { nameEn: 'IT', nameFr: 'Informatique', nameDe: 'IT', memberNames: ['Franck Ngami', 'Ryan Curtis Doumbeu'] },
   { nameEn: 'Event Coordination', nameFr: 'Coordination événementielle', nameDe: 'Eventkoordination', memberNames: ['Nelly Ateba', 'Sonia Nguembou'] },
-  { nameEn: 'Marketing', nameFr: 'Marketing', nameDe: 'Marketing', memberNames: ['Dani Wankeu', 'Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'] },
+  { nameEn: 'Marketing', nameFr: 'Marketing', nameDe: 'Marketing', memberNames: ['Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'] },
   { nameEn: 'Partnerships', nameFr: 'Partenariats', nameDe: 'Partnerschaften', memberNames: ['Franck Ngami', 'Daniela Tcheinwo'] },
 ];
 

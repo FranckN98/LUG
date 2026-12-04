@@ -40,18 +40,14 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
   }
 
   let publicCategories: { id: string; nameDe: string; nameEn: string; nameFr: string; sortOrder: number; memberNames: string[] }[] = [
-    { id: 'board-management', nameDe: 'Leitungsteam', nameEn: 'Board Management', nameFr: 'Équipe dirigeante', sortOrder: 10, memberNames: ['Franck Ngami', 'Dani Wankeu', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'] },
+    { id: 'board-management', nameDe: 'Leitungsteam', nameEn: 'Board Management', nameFr: 'Équipe dirigeante', sortOrder: 10, memberNames: ['Franck Ngami', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'] },
     { id: 'it', nameDe: 'IT', nameEn: 'IT', nameFr: 'Informatique', sortOrder: 20, memberNames: ['Franck Ngami', 'Ryan Curtis Doumbeu'] },
     { id: 'event-coordination', nameDe: 'Eventkoordination', nameEn: 'Event Coordination', nameFr: 'Coordination événementielle', sortOrder: 30, memberNames: ['Nelly Ateba', 'Sonia Nguembou'] },
-    { id: 'marketing', nameDe: 'Marketing', nameEn: 'Marketing', nameFr: 'Marketing', sortOrder: 40, memberNames: ['Dani Wankeu', 'Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'] },
+    { id: 'marketing', nameDe: 'Marketing', nameEn: 'Marketing', nameFr: 'Marketing', sortOrder: 40, memberNames: ['Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'] },
     { id: 'partnerships', nameDe: 'Partnerschaften', nameEn: 'Partnerships', nameFr: 'Partenariats', sortOrder: 50, memberNames: ['Franck Ngami', 'Daniela Tcheinwo'] },
   ];
 
-  const dbByName = new Map(
-    dbRows
-      .filter((db) => db.name !== 'Ange Wankeu')
-      .map((db) => [db.name === 'Ange Wankeu' ? 'Dani Wankeu' : db.name, db]),
-  );
+  const dbByName = new Map(dbRows.map((db) => [db.name, db]));
 
   const sourceMembers = CORE_TEAM_MEMBERS.map((canonical) => {
     const db = dbByName.get(canonical.name);
