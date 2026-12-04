@@ -54,7 +54,7 @@ const SITE_ROUTES = [
   { label: 'Rejoindre (join)', value: '/join' },
   { label: 'Blog & Impact', value: '/blog-impact' },
   { label: 'Sponsor & Dons', value: '/sponsor-donate' },
-  { label: 'Qui sommes-nous', value: '/who-we-are' },
+  { label: 'À propos', value: '/who-we-are' },
   { label: 'A propos', value: '/about' },
   { label: 'Galerie communaute', value: '/community' },
   { label: 'Liens (links)', value: '/links' },

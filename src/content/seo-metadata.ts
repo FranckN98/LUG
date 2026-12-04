@@ -27,31 +27,31 @@ export const SEO_BY_PATH: Record<string, Record<Locale, SeoEntry>> = {
   },
   '/about': {
     de: {
-      title: '\u00dcber uns',
+      title: 'Über uns',
       description: 'Erfahren Sie mehr \u00fcber Level Up in Germany, unsere Mission und unser Netzwerk.',
     },
     en: {
-      title: 'About',
-      description: 'Learn more about Level Up in Germany, our mission and our network.',
+      title: 'About us',
+      description: 'Meet the core team behind Level Up in Germany: the people driving the movement.',
     },
     fr: {
-      title: '\u00c0 propos',
+      title: 'À propos',
       description: 'En savoir plus sur Level Up in Germany, notre mission et notre r\u00e9seau.',
     },
   },
   '/who-we-are': {
     de: {
-      title: 'Wer wir sind',
+      title: 'Über uns',
       description: 'Das Kernteam von Level Up in Germany: Menschen, Formate und Rollen hinter der Bewegung.',
     },
     en: {
-      title: 'Who we are',
+      title: 'About us',
       description: 'Meet the core team behind Level Up in Germany: the people driving the movement.',
     },
     fr: {
-      title: 'Qui sommes-nous ?',
+      title: 'À propos',
       description:
-        'L\u2019\u00e9quipe de Level Up in Germany: les visages et les r\u00f4les derri\u00e8re le mouvement.',
+        'L\u2019équipe de Level Up in Germany: les visages et les rôles derrière le mouvement.',
     },
   },
   '/events': {

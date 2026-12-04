@@ -404,7 +404,7 @@ const INFO_PACK_HTML = (firstName: string, waUrl: string) => `
       façon dont tu peux profiter au maximum de ton statut de membre.</p>
 
     <div class="highlight">
-      <strong>📍 Qui sommes-nous ?</strong><br/>
+      <strong>📍 À PROPOS</strong><br/>
       <strong>Level Up in Germany e.V.</strong> est une association francophone basée en Allemagne
       qui accompagne la diaspora dans sa montée en compétences, son intégration et son
       entrepreneuriat. Site officiel :

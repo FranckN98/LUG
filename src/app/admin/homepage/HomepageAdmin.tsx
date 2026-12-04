@@ -27,7 +27,7 @@ const SITE_ROUTES = [
   { label: 'Rejoindre (join)', value: '/join' },
   { label: 'Blog & Impact', value: '/blog-impact' },
   { label: 'Sponsor & Dons', value: '/sponsor-donate' },
-  { label: 'Qui sommes-nous', value: '/who-we-are' },
+  { label: 'À propos', value: '/who-we-are' },
   { label: 'À propos', value: '/about' },
   { label: 'Galerie communauté', value: '/community' },
   { label: 'Liens (links)', value: '/links' },
@@ -645,7 +645,7 @@ function HeroButtonsAdmin() {
 type TabKey = 'hero-images' | 'hero-buttons' | 'header';
 
 function parseTabFromHash(hash: string): TabKey {
-  const v = hash.replace(/^#/, '');
+  const v = hash.replace(/^/, '');
   if (v === 'hero-buttons' || v === 'header' || v === 'hero-images') return v;
   return 'hero-images';
 }
@@ -702,9 +702,6 @@ export default function HomepageAdmin() {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/70 hover:text-white hover:border-white/20 transition"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 3h7v7m0-7L10 14m-4 0v7h7" />
-          </svg>
           Voir la page d&apos;accueil
         </a>
       </div>

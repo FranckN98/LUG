@@ -38,7 +38,7 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
   const contactPageHref = `${base}/contact`;
 
   const whoWeAreExploreLabel =
-    locale === 'de' ? 'Wer wir sind' : locale === 'fr' ? 'Qui sommes-nous ?' : 'Who we are';
+    locale === 'de' ? 'Über uns' : locale === 'fr' ? 'À propos' : 'About us';
 
   const contactLabel =
     locale === 'de' ? 'Kontakt' : locale === 'fr' ? 'Contact' : 'Contact';
