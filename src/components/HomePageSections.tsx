@@ -85,18 +85,18 @@ function FloatingShapes({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 // Section "Moments" labels (inline — no need to touch home.ts)
 const momentsCopy: Record<Locale, { eyebrow: string; title: string; hint: string }> = {
   de: {
-    eyebrow: 'Mega Konferenz 2025',
-    title: 'Begegnungen, die Level Up ausmachen.',
+    eyebrow: 'Momente unserer Community',
+    title: 'Momente, die Level Up ausmachen.',
     hint: 'Ziehen oder wischen zum Blättern',
   },
   en: {
-    eyebrow: 'Mega Conference 2025',
-    title: 'The encounters that make Level Up.',
+    eyebrow: 'Community Moments',
+    title: 'Moments that define Level Up.',
     hint: 'Drag or swipe to explore',
   },
   fr: {
-    eyebrow: 'Méga Conférence 2025',
-    title: 'Les rencontres qui font Level Up.',
+    eyebrow: 'Moments de la communauté',
+    title: 'Les moments qui font Level Up.',
     hint: 'Glisser ou balayer pour explorer',
   },
 };
