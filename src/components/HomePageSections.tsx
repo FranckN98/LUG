@@ -432,49 +432,6 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         </div>
       </section>
 
-      {/* ——— PHOTO GALLERY STRIP ——— */}
-      {photos.length > 0 && (
-      <section className="relative py-20 sm:py-28 overflow-hidden bg-[#081b33]">
-        {/* Ambient glows */}
-        <div className="pointer-events-none absolute -top-32 -left-32 w-80 h-80 rounded-full bg-accent/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-primary/20 blur-3xl" />
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 mb-10">
-          <RevealOnScroll>
-            {/* Thin accent rule */}
-            <div className="flex items-center gap-4 mb-6">
-              <span className="h-px flex-1 bg-white/10" />
-              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
-                {moments.eyebrow}
-              </span>
-              <span className="h-px flex-1 bg-white/10" />
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white text-balance text-center">
-              {moments.title}
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-white/65 sm:text-base">
-              {moments.intro}
-            </p>
-          </RevealOnScroll>
-        </div>
-
-        {/* Full-bleed strip — no horizontal padding */}
-        <div className="relative">
-          {/* Left fade */}
-          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-24 z-10 bg-gradient-to-r from-brand-dark to-transparent" />
-          {/* Right fade */}
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-24 z-10 bg-gradient-to-l from-brand-dark to-transparent" />
-          <div className="pl-4 sm:pl-6">
-            <PhotoStrip photos={photos} />
-          </div>
-        </div>
-
-        <p className="mt-6 text-center text-white/30 text-xs tracking-widest uppercase select-none">
-          ← {moments.hint} →
-        </p>
-      </section>
-      )}
-
       {/* CTA band */}
       <section className="py-20 sm:py-28 bg-gradient-to-br from-white via-orange-50/30 to-white relative overflow-hidden">
         <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
@@ -512,6 +469,44 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
           </RevealOnScroll>
         </div>
       </section>
+
+      {/* ——— PAST EVENT HIGHLIGHTS GALLERY ——— */}
+      {photos.length > 0 && (
+        <section className="relative py-20 sm:py-28 overflow-hidden bg-[#081b33]">
+          <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
+
+          <div className="relative mx-auto mb-10 max-w-6xl px-4 sm:px-6">
+            <RevealOnScroll>
+              <div className="mb-6 flex items-center gap-4">
+                <span className="h-px flex-1 bg-white/10" />
+                <span className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
+                  {moments.eyebrow}
+                </span>
+                <span className="h-px flex-1 bg-white/10" />
+              </div>
+              <h2 className="text-balance text-center font-display text-3xl font-semibold text-white sm:text-4xl">
+                {moments.title}
+              </h2>
+              <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-white/65 sm:text-base">
+                {moments.intro}
+              </p>
+            </RevealOnScroll>
+          </div>
+
+          <div className="relative">
+            <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-16 bg-gradient-to-r from-[#081b33] to-transparent sm:w-24" />
+            <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-16 bg-gradient-to-l from-[#081b33] to-transparent sm:w-24" />
+            <div className="pl-4 sm:pl-6">
+              <PhotoStrip photos={photos} />
+            </div>
+          </div>
+
+          <p className="mt-6 select-none text-center text-xs uppercase tracking-widest text-white/30">
+            ← {moments.hint} →
+          </p>
+        </section>
+      )}
     </>
   );
 }
