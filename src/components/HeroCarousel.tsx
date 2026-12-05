@@ -137,7 +137,7 @@ export default function HeroCarousel({
 
   return (
     <section
-      className="relative w-full min-h-[88vh] sm:min-h-screen overflow-hidden -mt-16 sm:-mt-20 md:-mt-[5.5rem]"
+      className="relative w-full min-h-[88vh] sm:min-h-screen overflow-hidden bg-[#0f0606] -mt-16 sm:-mt-20 md:-mt-[5.5rem]"
       aria-label="Hero carousel"
     >
       {/* ── Images: zoom + fade + slide transition ── */}

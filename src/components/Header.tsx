@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { locales, localeNames, type Locale } from '@/i18n/config';
@@ -10,9 +10,83 @@ import { localizeSiteHref } from '@/lib/localizeSiteHref';
 // Même pictogramme que la favicon (icône U / flèche, bandes orange–rouge–noir)
 import navLogoImage from '@/assets/lug-mark-nobg.png';
 
-function Logo({ logoUrl }: { logoUrl?: string | null }) {
+type HeaderSurface = { color: string; dark: boolean };
+
+const DEFAULT_HEADER_SURFACE: HeaderSurface = { color: 'rgb(20, 12, 12)', dark: true };
+const LIGHT_HEADER_SURFACE: HeaderSurface = { color: 'rgb(255, 255, 255)', dark: false };
+
+function parseCssColors(value: string): Array<{ r: number; g: number; b: number; a: number }> {
+  const colors: Array<{ r: number; g: number; b: number; a: number }> = [];
+  const rgbPattern = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)%?)?\s*\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = rgbPattern.exec(value)) !== null) {
+    const alphaValue = match[4] === undefined ? 1 : Number(match[4]) > 1 ? Number(match[4]) / 100 : Number(match[4]);
+    colors.push({ r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: alphaValue });
+  }
+  const hexPattern = /#([\da-f]{3,8})\b/gi;
+  while ((match = hexPattern.exec(value)) !== null) {
+    const hex = match[1];
+    if (hex.length === 3 || hex.length === 4) {
+      colors.push({
+        r: parseInt(hex[0] + hex[0], 16),
+        g: parseInt(hex[1] + hex[1], 16),
+        b: parseInt(hex[2] + hex[2], 16),
+        a: hex.length === 4 ? parseInt(hex[3] + hex[3], 16) / 255 : 1,
+      });
+    } else if (hex.length === 6 || hex.length === 8) {
+      colors.push({
+        r: parseInt(hex.slice(0, 2), 16),
+        g: parseInt(hex.slice(2, 4), 16),
+        b: parseInt(hex.slice(4, 6), 16),
+        a: hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1,
+      });
+    }
+  }
+  return colors;
+}
+
+function estimateSurface(element: Element): HeaderSurface | null {
+  let node: Element | null = element;
+  const layers: Array<{ r: number; g: number; b: number; a: number }> = [];
+  let base = { r: 255, g: 255, b: 255 };
+  while (node && node !== document.body) {
+    const style = window.getComputedStyle(node);
+    const colorLayers = [
+      ...parseCssColors(style.backgroundImage),
+      ...parseCssColors(style.backgroundColor),
+    ].filter((color) => color.a > 0.02);
+    if (colorLayers.length) {
+      const opacity = colorLayers.reduce((sum, color) => sum + color.a, 0) / colorLayers.length;
+      const totalAlpha = colorLayers.reduce((sum, color) => sum + color.a, 0);
+      layers.push({
+        r: colorLayers.reduce((sum, color) => sum + color.r * color.a, 0) / totalAlpha,
+        g: colorLayers.reduce((sum, color) => sum + color.g * color.a, 0) / totalAlpha,
+        b: colorLayers.reduce((sum, color) => sum + color.b * color.a, 0) / totalAlpha,
+        a: opacity,
+      });
+    }
+    node = node.parentElement;
+  }
+  const bodyColor = parseCssColors(window.getComputedStyle(document.body).backgroundColor).find((color) => color.a > 0.02);
+  if (bodyColor) base = bodyColor;
+  for (const layer of layers.reverse()) {
+    base = {
+      r: layer.r * layer.a + base.r * (1 - layer.a),
+      g: layer.g * layer.a + base.g * (1 - layer.a),
+      b: layer.b * layer.a + base.b * (1 - layer.a),
+    };
+  }
+  const r = Math.round(base.r);
+  const g = Math.round(base.g);
+  const b = Math.round(base.b);
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return { color: `rgb(${r}, ${g}, ${b})`, dark: luminance < 0.56 };
+}
+
+function Logo({ logoUrl, darkSurface }: { logoUrl?: string | null; darkSurface: boolean }) {
   const [error, setError] = useState(false);
   const logoSrc = logoUrl?.trim() || navLogoImage.src;
+  const isDefaultLogo = !logoUrl?.trim();
 
   return (
     <>
@@ -26,7 +100,8 @@ function Logo({ logoUrl }: { logoUrl?: string | null }) {
         <img
           src={logoSrc}
           alt="Level Up in Germany"
-          className={`relative ${error ? 'hidden' : ''}`}
+          className={`relative transition-[filter] duration-500 ${error ? 'hidden' : ''}`}
+          style={{ filter: darkSurface && isDefaultLogo ? 'brightness(0) invert(1) drop-shadow(0 1px 5px rgba(0,0,0,.35))' : undefined }}
           width={120}
           height={120}
           fetchPriority="high"
@@ -34,7 +109,7 @@ function Logo({ logoUrl }: { logoUrl?: string | null }) {
         />
       </span>
       {error && (
-        <span className="text-primary font-bold text-lg sm:text-xl whitespace-nowrap">
+        <span className={`font-bold text-lg sm:text-xl whitespace-nowrap ${darkSurface ? 'text-white' : 'text-primary'}`}>
           Level Up in Germany
         </span>
       )}
@@ -96,18 +171,58 @@ export function Header({
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [surface, setSurface] = useState<HeaderSurface>(() =>
+    pathname === `/${locale}` || pathname === `/${locale}/` ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
+  );
+  const headerRef = useRef<HTMLElement>(null);
 
-  // Only use transparent/white-text mode on the home page (which has a dark hero behind)
-  const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
-  const useTransparent = isHomePage && !scrolled && !menuOpen;
+  const updateSurface = useCallback(() => {
+    if (menuOpen) return;
+    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
+    const sampleY = Math.min(window.innerHeight - 1, Math.ceil(headerHeight + 2));
+    const surfaces: HeaderSurface[] = [];
+    for (const fraction of [0.18, 0.5, 0.82]) {
+      const sample = document.elementFromPoint(Math.round(window.innerWidth * fraction), sampleY);
+      if (!sample || headerRef.current?.contains(sample)) continue;
+      const estimate = estimateSurface(sample);
+      if (estimate) surfaces.push(estimate);
+    }
+    if (!surfaces.length) return;
+    const average = surfaces.reduce(
+      (sum, item) => {
+        const [r, g, b] = item.color.match(/\d+/g)?.map(Number) ?? [20, 12, 12];
+        return { r: sum.r + r, g: sum.g + g, b: sum.b + b, dark: sum.dark + (item.dark ? 1 : 0) };
+      },
+      { r: 0, g: 0, b: 0, dark: 0 },
+    );
+    const count = surfaces.length;
+    const luminance = (0.2126 * average.r + 0.7152 * average.g + 0.0722 * average.b) / (count * 255);
+    setSurface({
+      color: `rgb(${Math.round(average.r / count)}, ${Math.round(average.g / count)}, ${Math.round(average.b / count)})`,
+      dark: luminance < 0.56,
+    });
+  }, [menuOpen]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updateSurface);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname, updateSurface]);
+
+  const darkSurface = menuOpen ? false : surface.dark;
+  const headerStyle: React.CSSProperties = menuOpen
+    ? { backgroundColor: 'rgba(255, 255, 255, 0.97)' }
+    : { backgroundColor: `color-mix(in srgb, ${surface.color} 84%, transparent)` };
 
   const base = `/${locale}`;
   const joinTarget = siteConfig?.headerJoinLink?.trim() || '/contact';
@@ -133,10 +248,14 @@ export function Header({
   const getLabel = (item: (typeof navItems)[0]) => item[locale];
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        useTransparent
-          ? 'bg-transparent border-b border-transparent shadow-none'
-          : 'bg-white/90 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)] border-b border-gray-200/60'
+      ref={headerRef}
+      style={headerStyle}
+      className={`fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow,color] duration-500 ${
+        menuOpen
+          ? 'border-gray-200/80 shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)]'
+          : darkSurface
+            ? 'border-white/10 shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)]'
+            : 'border-gray-200/70 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -146,7 +265,7 @@ export function Header({
             className="shrink-0 flex items-center min-h-[56px] h-16 sm:h-20 md:h-[5.5rem] py-1"
             aria-label="Level Up in Germany – Start"
           >
-            <Logo logoUrl={siteConfig?.headerLogoUrl} />
+            <Logo logoUrl={siteConfig?.headerLogoUrl} darkSurface={darkSurface} />
           </Link>
 
           {/* Desktop nav */}
@@ -164,15 +283,15 @@ export function Header({
                   href={href}
                   className={`relative text-sm font-medium transition-colors duration-200 py-1 ${
                     isActive
-                      ? useTransparent ? 'text-white' : 'text-primary'
-                      : useTransparent
+                      ? darkSurface ? 'text-accent' : 'text-primary'
+                      : darkSurface
                         ? 'text-white/90 hover:text-white'
                         : 'text-gray-600 hover:text-primary'
                   }`}
                 >
                   {getLabel(item)}
                   <span
-                    className={`absolute -bottom-0.5 left-0 h-[2px] bg-primary transition-all duration-300 ${
+                    className={`absolute -bottom-0.5 left-0 h-[2px] ${darkSurface ? 'bg-accent' : 'bg-primary'} transition-all duration-300 ${
                       isActive ? 'w-full' : 'w-0 group-hover:w-full'
                     }`}
                   />
@@ -195,16 +314,16 @@ export function Header({
             >
               {sponsorLabel}
             </Link>
-            <LocaleSwitcher currentLocale={locale} pathname={pathname} />
+            <LocaleSwitcher currentLocale={locale} pathname={pathname} darkSurface={darkSurface} />
           </nav>
 
           {/* Mobile menu button */}
           <div className="flex items-center gap-2 md:hidden">
-            <LocaleSwitcher currentLocale={locale} pathname={pathname} />
+            <LocaleSwitcher currentLocale={locale} pathname={pathname} darkSurface={darkSurface} />
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`p-2 rounded-lg transition-colors ${useTransparent ? 'text-white hover:bg-white/20' : 'text-gray-600 hover:bg-gray-100'}`}
+              className={`p-2 rounded-lg transition-colors ${darkSurface && !menuOpen ? 'text-white hover:bg-white/20' : 'text-gray-600 hover:bg-gray-100'}`}
               aria-label="Menu"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -270,9 +389,11 @@ export function Header({
 function LocaleSwitcher({
   currentLocale,
   pathname,
+  darkSurface,
 }: {
   currentLocale: Locale;
   pathname: string;
+  darkSurface: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const persistLocale = (loc: Locale) => {
@@ -286,14 +407,18 @@ function LocaleSwitcher({
         type="button"
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="flex items-center gap-1.5 min-w-[4.5rem] px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:border-primary hover:bg-gray-50 transition-colors"
+        className={`flex items-center gap-1.5 min-w-[4.5rem] px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+          darkSurface
+            ? 'border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/15'
+            : 'border-gray-200 bg-white/90 text-gray-700 hover:border-primary hover:bg-white'
+        }`}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label="Sprache wählen"
       >
         <span>{localeNames[currentLocale].slice(0, 2).toUpperCase()}</span>
         <svg
-          className={`w-4 h-4 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''} ${darkSurface ? 'text-white/70' : 'text-gray-500'}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
