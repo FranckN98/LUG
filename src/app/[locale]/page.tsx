@@ -42,7 +42,7 @@ export default async function LocaleHomePage({
     const savedBySlot = new Map(cardRows.map((card) => [card.slot, card]));
     formats = {
       title: sectionCopy?.title ?? formats.title,
-      subtitle: sectionCopy?.subtitle ?? formats.subtitle,
+      subtitle: loc === 'de' ? '' : sectionCopy?.subtitle ?? formats.subtitle,
       cards: formats.cards.map((fallback) => {
         const card = savedBySlot.get(fallback.slot);
         if (!card) return fallback;

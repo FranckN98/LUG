@@ -301,67 +301,77 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
 
       <HomeTopicsSection locale={locale} />
 
-      {/* CTA band */}
-      <section className="py-20 sm:py-28 bg-gradient-to-br from-white via-orange-50/30 to-white relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
-        <div className="pointer-events-none absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <RevealOnScroll>
-            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-brand-dark text-balance">{t.ctaBandTitle}</h2>
-            <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">{t.ctaBandSubtitle}</p>
-            <div className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
-              <Link
-                href={`${base}/contact`}
-                className="inline-flex min-w-[180px] justify-center items-center rounded-full bg-primary px-7 py-4 text-white font-semibold shadow-lg shadow-primary/20 hover:bg-primary-light hover:shadow-xl hover:shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-              >
-                {t.ctaJoin}
-              </Link>
-              <Link
-                href={whoWeAreHref(locale)}
-                className="inline-flex min-w-[180px] justify-center items-center rounded-full border-2 border-primary bg-white px-6 py-3.5 text-primary font-semibold hover:bg-primary/5 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-              >
-                {t.ctaMentor}
-              </Link>
-              <Link
-                href={`${base}/contact`}
-                className="inline-flex min-w-[180px] justify-center items-center rounded-full bg-brand-dark px-6 py-3.5 text-white font-semibold hover:bg-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-              >
-                {t.ctaPartner}
-              </Link>
-              <Link
-                href={`${base}/sponsor-donate`}
-                className="inline-flex min-w-[180px] justify-center items-center rounded-full border-2 border-accent bg-accent/10 px-6 py-3.5 text-accent-dark font-semibold hover:bg-accent hover:text-white hover:border-accent transition-all duration-300"
-              >
-                {t.ctaDonate}
-              </Link>
-            </div>
-          </RevealOnScroll>
-        </div>
-      </section>
+      {/* Past event highlights and final CTA share the KPI/formats background. */}
+      <div
+        className="relative isolate overflow-hidden text-white"
+        style={{ background: 'linear-gradient(160deg, #1a0a0a 0%, #2a1010 35%, #1a1a2e 70%, #0f0f1a 100%)' }}
+      >
+        <div className="pointer-events-none absolute top-0 left-1/4 h-72 w-96 rounded-full bg-accent/8 blur-[80px]" />
+        <div className="pointer-events-none absolute bottom-0 right-1/4 h-60 w-80 rounded-full bg-primary/15 blur-[70px]" />
+        <div className="relative z-10">
+          {/* ——— PAST EVENT HIGHLIGHTS GALLERY ——— */}
+          {photos.length > 0 && (
+            <section className="peh" aria-labelledby="peh-title">
+              <div className="peh-inner">
+                <h2 id="peh-title" className="peh-title" data-reveal>
+                  {moments.title}
+                </h2>
+                <PhotoStrip
+                  photos={photos}
+                  labels={{
+                    region: moments.region,
+                    carouselDescription: moments.carouselDescription,
+                    photoAlt: moments.photoAlt,
+                    openImage: moments.openImage,
+                    imagePosition: moments.imagePosition,
+                    close: moments.close,
+                    previous: moments.previous,
+                    next: moments.next,
+                  }}
+                />
+              </div>
+            </section>
+          )}
 
-      {/* ——— PAST EVENT HIGHLIGHTS GALLERY ——— */}
-      {photos.length > 0 && (
-        <section className="peh" aria-labelledby="peh-title">
-          <div className="peh-inner">
-            <h2 id="peh-title" className="peh-title" data-reveal>
-              {moments.title}
-            </h2>
-            <PhotoStrip
-              photos={photos}
-              labels={{
-                region: moments.region,
-                carouselDescription: moments.carouselDescription,
-                photoAlt: moments.photoAlt,
-                openImage: moments.openImage,
-                imagePosition: moments.imagePosition,
-                close: moments.close,
-                previous: moments.previous,
-                next: moments.next,
-              }}
-            />
-          </div>
-        </section>
-      )}
+          {/* Final CTA, directly after the highlights. */}
+          <section className="relative overflow-hidden px-4 py-20 sm:px-6 sm:py-24 lg:py-28">
+            <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
+            <div className="pointer-events-none absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
+            <div className="relative mx-auto max-w-4xl text-center">
+              <RevealOnScroll>
+                <h2 className="font-display text-3xl font-semibold text-white text-balance sm:text-4xl md:text-5xl">{t.ctaBandTitle}</h2>
+                <p className="mx-auto mt-4 max-w-2xl text-lg text-white/70">{t.ctaBandSubtitle}</p>
+                <div className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
+                  <Link
+                    href={`${base}/contact`}
+                    className="inline-flex min-w-[180px] items-center justify-center rounded-full bg-primary px-7 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary-light hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    {t.ctaJoin}
+                  </Link>
+                  <Link
+                    href={whoWeAreHref(locale)}
+                    className="inline-flex min-w-[180px] items-center justify-center rounded-full border-2 border-white/70 bg-white px-6 py-3.5 font-semibold text-primary transition-all duration-300 hover:bg-white/90 hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    {t.ctaMentor}
+                  </Link>
+                  <Link
+                    href={`${base}/contact`}
+                    className="inline-flex min-w-[180px] items-center justify-center rounded-full border border-white/30 bg-white/10 px-6 py-3.5 font-semibold text-white transition-all duration-300 hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    {t.ctaPartner}
+                  </Link>
+                  <Link
+                    href={`${base}/sponsor-donate`}
+                    className="inline-flex min-w-[180px] items-center justify-center rounded-full border-2 border-accent bg-accent/10 px-6 py-3.5 font-semibold text-accent transition-all duration-300 hover:bg-accent hover:text-brand-dark"
+                  >
+                    {t.ctaDonate}
+                  </Link>
+                </div>
+              </RevealOnScroll>
+            </div>
+          </section>
+        </div>
+      </div>
     </>
   );
 }

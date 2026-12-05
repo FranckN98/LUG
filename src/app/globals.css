@@ -581,7 +581,7 @@ body.paper-texture::after {
   position: relative;
   overflow-x: clip;
   padding: clamp(64px, 9vw, 128px) max(5vw, 16px);
-  background: var(--paper-base);
+  background: transparent;
   --c3d-fog-color: var(--paper-base);
 }
 
@@ -607,7 +607,7 @@ body.paper-texture::after {
   width: 100%;
   margin-inline: auto;
   outline: none;
-  --c3d-fog-color: var(--paper-base);
+  --c3d-fog-color: #211013;
 }
 
 .c3d:focus-visible {
