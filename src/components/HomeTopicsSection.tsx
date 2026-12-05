@@ -141,7 +141,7 @@ export function HomeTopicsSection({ locale }: { locale: Locale }) {
             <br className="hidden sm:block" />
             <span className="sm:hidden"> </span>
             {copy.titleParts[2]}
-            <span className="text-primary-light">{copy.titleParts[3]}</span>
+            <span className="text-accent">{copy.titleParts[3]}</span>
           </h2>
         </RevealOnScroll>
 
