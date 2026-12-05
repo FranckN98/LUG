@@ -14,6 +14,7 @@ import { DocumentLang } from '@/components/DocumentLang';
 import { TicketBubbleVideo } from '@/components/TicketBubbleVideo';
 import { buildLocaleLayoutMetadata } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
+import { isWhoWeArePathname } from '@/lib/whoWeAreRoutes';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -75,6 +76,10 @@ export default async function LocaleLayout({
   const h = await headers();
   const pathname = h.get('x-pathname') ?? '';
   const hideFooter = pathname.endsWith('/buy-ticket');
+  const fullBleedHero =
+    pathname.startsWith(`/${validLocale}/events`) ||
+    pathname.startsWith(`/${validLocale}/partners`) ||
+    isWhoWeArePathname(pathname);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -82,7 +87,7 @@ export default async function LocaleLayout({
       <JsonLdSite locale={validLocale} />
       <ScrollToHash />
       <Header locale={validLocale} joinWhatsAppUrl={joinWhatsAppUrl} siteConfig={siteConfig} />
-      <main className="flex-1 w-full pt-16 sm:pt-20 md:pt-[5.5rem]">{children}</main>
+      <main className={`flex-1 w-full ${fullBleedHero ? '' : 'pt-16 sm:pt-20 md:pt-[5.5rem]'}`}>{children}</main>
       {!hideFooter && <Footer locale={validLocale} joinWhatsAppUrl={joinWhatsAppUrl} />}
       <TicketBubbleVideo ticketingActive={isTicketingActive} />
       <EventCommunicationPopupGate locale={validLocale} />
