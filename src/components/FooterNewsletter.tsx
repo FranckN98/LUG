@@ -91,11 +91,11 @@ export function FooterNewsletter({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex min-w-0 flex-col">
-      <p className="mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/45">
+      <p className="mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/45" data-reveal>
         {t.title}
       </p>
-      <p className="mb-3 text-xs text-white/55 leading-snug">{t.subtitle}</p>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">
+      <p className="mb-3 text-xs text-white/55 leading-snug" data-reveal>{t.subtitle}</p>
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2" data-reveal>
         {/* Honeypot */}
         <input
           type="text"

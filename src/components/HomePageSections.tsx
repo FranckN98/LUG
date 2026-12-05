@@ -59,36 +59,48 @@ function FloatingShapes({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 
 // Section "Moments" labels (inline — no need to touch home.ts)
 const momentsCopy: Record<Locale, {
-  eyebrow: string;
   title: string;
-  intro: string;
   region: string;
   carouselDescription: string;
-  advanceFrom: (photo: string) => string;
+  photoAlt: (current: number, total: number) => string;
+  openImage: (current: number, total: number) => string;
+  imagePosition: (current: number, total: number) => string;
+  close: string;
+  previous: string;
+  next: string;
 }> = {
   de: {
-    eyebrow: 'Vergangene Veranstaltungen',
-    title: 'Momente, die uns verbinden',
-    intro: 'Ein Rückblick auf Veranstaltungen, Begegnungen und Ideen, die unsere Community stärken.',
+    title: 'Highlights vergangener Veranstaltungen',
     region: 'Höhepunkte vergangener Veranstaltungen',
     carouselDescription: 'Karussell',
-    advanceFrom: (photo) => `Weiter zum nächsten Foto nach: ${photo}`,
+    photoAlt: (current, total) => `Foto von einer Level Up in Germany Community-Veranstaltung ${current} von ${total}`,
+    openImage: (current, total) => `Bild ${current} von ${total} vergrößern`,
+    imagePosition: (current, total) => `Bild ${current} von ${total}`,
+    close: 'Schließen',
+    previous: 'Vorheriges Bild',
+    next: 'Nächstes Bild',
   },
   en: {
-    eyebrow: 'Past Events',
-    title: 'Moments That Bring Us Together',
-    intro: 'A look back at the events, people and ideas shaping our community.',
+    title: 'Past Event Highlights',
     region: 'Past event highlights',
     carouselDescription: 'carousel',
-    advanceFrom: (photo) => `Advance to the next photo after: ${photo}`,
+    photoAlt: (current, total) => `Level Up in Germany community event photo ${current} of ${total}`,
+    openImage: (current, total) => `Enlarge image ${current} of ${total}`,
+    imagePosition: (current, total) => `Image ${current} of ${total}`,
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
   },
   fr: {
-    eyebrow: 'Événements passés',
-    title: 'Les moments qui nous rassemblent',
-    intro: 'Retour sur les événements, les rencontres et les idées qui font grandir notre communauté.',
+    title: 'Temps forts des événements passés',
     region: 'Temps forts des événements passés',
     carouselDescription: 'carrousel',
-    advanceFrom: (photo) => `Passer à la photo suivante après : ${photo}`,
+    photoAlt: (current, total) => `Photo d’un événement de la communauté Level Up in Germany, ${current} sur ${total}`,
+    openImage: (current, total) => `Agrandir l’image ${current} sur ${total}`,
+    imagePosition: (current, total) => `Image ${current} sur ${total}`,
+    close: 'Fermer',
+    previous: 'Image précédente',
+    next: 'Image suivante',
   },
 };
 
@@ -329,32 +341,22 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
 
       {/* ——— PAST EVENT HIGHLIGHTS GALLERY ——— */}
       {photos.length > 0 && (
-        <section className="relative overflow-hidden bg-gradient-to-b from-white via-orange-50/40 to-white py-12 sm:py-16">
-          <div className="relative mx-auto mb-5 max-w-6xl px-4 sm:mb-6 sm:px-6">
-            <RevealOnScroll>
-              <div className="mb-4 flex items-center gap-4 sm:mb-5">
-                <span className="h-px flex-1 bg-primary/15" />
-                <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-                  {moments.eyebrow}
-                </span>
-                <span className="h-px flex-1 bg-primary/15" />
-              </div>
-              <h2 className="text-balance text-center font-display text-3xl font-semibold text-brand-dark sm:text-4xl">
-                {moments.title}
-              </h2>
-              <p className="mx-auto mt-2 max-w-2xl text-center text-sm leading-relaxed text-gray-600 sm:text-base">
-                {moments.intro}
-              </p>
-            </RevealOnScroll>
-          </div>
-
-          <div className="relative sm:px-6">
+        <section className="peh" aria-labelledby="peh-title">
+          <div className="peh-inner">
+            <h2 id="peh-title" className="peh-title" data-reveal>
+              {moments.title}
+            </h2>
             <PhotoStrip
               photos={photos}
               labels={{
                 region: moments.region,
                 carouselDescription: moments.carouselDescription,
-                advanceFrom: moments.advanceFrom,
+                photoAlt: moments.photoAlt,
+                openImage: moments.openImage,
+                imagePosition: moments.imagePosition,
+                close: moments.close,
+                previous: moments.previous,
+                next: moments.next,
               }}
             />
           </div>

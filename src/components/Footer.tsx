@@ -23,7 +23,7 @@ function NavColumn({
   ariaLabel: string;
 }) {
   return (
-    <nav className="flex min-w-0 flex-col" aria-label={ariaLabel}>
+    <nav className="flex min-w-0 flex-col" aria-label={ariaLabel} data-reveal>
       <p className="mb-2 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/45">{title}</p>
       <ul className="flex flex-col gap-1.5 text-sm">{children}</ul>
     </nav>
@@ -99,19 +99,20 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
             <div className="flex max-w-xl flex-col items-start text-left">
               <FooterLogo homeHref={base} />
               <span className="sr-only">Level Up in Germany</span>
-              <p className="mt-3 max-w-sm text-xs leading-snug text-white/65">{tagline}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <p className="mt-3 max-w-sm text-xs leading-snug text-white/65" data-reveal>{tagline}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-3" data-reveal>
                 <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/40">{followLabel}</p>
                 <SocialIcons compact labels={socialLabels} whatsappHref={joinWhatsAppUrl} className="justify-start" />
               </div>
               <Link
                 href={contactPageHref}
+                data-reveal
                 className="mt-4 inline-flex w-fit items-center justify-center rounded-full border border-accent/45 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent hover:text-brand-dark"
               >
                 {contactCtaLabel}
               </Link>
             </div>
-            <div className="sm:pl-6 sm:border-l sm:border-white/10">
+            <div className="sm:pl-6 sm:border-l sm:border-white/10" data-reveal>
               <FooterNewsletter locale={locale} />
             </div>
           </div>
@@ -181,11 +182,11 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
             id="contact"
             className="mt-8 scroll-mt-24 flex flex-col gap-3 border-t border-white/10 pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
-            <div className="min-w-0">
+            <div className="min-w-0" data-reveal>
               <p className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-accent/90">{t.contactEyebrow}</p>
               <h2 className="mt-1 text-base font-semibold tracking-tight text-white">{t.contactTitle}</h2>
             </div>
-            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2" data-reveal>
               <Link
                 href={`${base}/partners`}
                 className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/90 transition hover:border-white/25 hover:bg-white/[0.1]"
@@ -202,10 +203,10 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
           </div>
 
           <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-            <p className="text-center text-[0.7rem] text-white/35 sm:text-left">
+            <p className="text-center text-[0.7rem] text-white/35 sm:text-left" data-reveal>
               © {new Date().getFullYear()} Level Up in Germany
             </p>
-            <p className="text-center text-[0.6rem] uppercase tracking-wider text-white/25">
+            <p className="text-center text-[0.6rem] uppercase tracking-wider text-white/25" data-reveal>
               {locale === 'de' && 'Gemeinsam stark'}
               {locale === 'en' && 'Stronger together'}
               {locale === 'fr' && 'Ensemble, plus forts'}

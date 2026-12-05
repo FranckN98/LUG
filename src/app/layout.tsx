@@ -56,10 +56,15 @@ export default async function RootLayout({
   const lang = headerLocale === 'de' || headerLocale === 'fr' ? headerLocale : 'en';
 
   return (
-    <html lang={lang} className={`${dmSans.variable} ${cormorant.variable}`}>
+    <html lang={lang} className={`${dmSans.variable} ${cormorant.variable}`} suppressHydrationWarning>
       <head>
         {/* Disable automatic browser translation (Chrome / Edge / Safari). */}
         <meta name="google" content="notranslate" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('reveal-ready');setTimeout(function(){if(!window.__revealOK)document.documentElement.classList.remove('reveal-ready')},2500);",
+          }}
+        />
       </head>
       <body className="paper-texture antialiased min-h-screen font-sans">
         <InitialBrandLoader />
