@@ -182,41 +182,12 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             <h2 className="mx-auto max-w-6xl text-center font-display text-3xl font-semibold leading-[1.14] text-balance sm:text-4xl md:text-5xl lg:text-6xl">
               <span className="block">
                 <span className="text-accent">{locale === 'fr' ? 'Connecter' : locale === 'de' ? 'Talente verbinden.' : 'Connect talents.'}</span>{locale === 'fr' ? ' les talents.' : ''}
-                {photos[1] && (
-                  <img
-                    src={photos[1].src}
-                    alt={photos[1].alt || (locale === 'fr' ? 'Rencontre de la communauté Level Up' : locale === 'de' ? 'Begegnung der Level-Up-Community' : 'Level Up community gathering')}
-                    className="ml-3 hidden h-10 w-16 rounded-full border border-white/20 object-cover align-middle shadow-lg md:inline-block lg:ml-5 lg:h-12 lg:w-20"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
               </span>
               <span className="mt-2 block sm:mt-3">
                 <span className="text-accent">{locale === 'fr' ? 'Transmettre' : locale === 'de' ? 'Erfahrung weitergeben.' : 'Pass on experience.'}</span>{locale === 'fr' ? ' l’expérience.' : ''}
-                {photos[0] && (
-                  <img
-                    src={photos[0].src}
-                    alt={photos[0].alt || (locale === 'fr' ? 'Rencontre de la communauté Level Up' : locale === 'de' ? 'Begegnung der Level-Up-Community' : 'Level Up community gathering')}
-                    className="ml-3 hidden h-10 w-16 rounded-full border border-white/20 object-cover align-middle shadow-lg md:inline-block lg:ml-5 lg:h-12 lg:w-20"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
               </span>
               <span className="mt-2 block sm:mt-3"><span className="text-accent">{locale === 'fr' ? 'Faire grandir' : locale === 'de' ? 'Ambitionen wachsen lassen.' : 'Grow ambition.'}</span>{locale === 'fr' ? ' les ambitions.' : ''}</span>
             </h2>
-            {photos[1] && (
-              <div className="mt-6 flex justify-center md:hidden">
-                <img
-                  src={photos[1].src}
-                  alt={photos[1].alt || (locale === 'fr' ? 'Moment partagé lors d’un événement Level Up' : locale === 'de' ? 'Gemeinsamer Moment bei einer Level-Up-Veranstaltung' : 'A shared moment at a Level Up event')}
-                  className="h-12 w-20 rounded-full border border-white/20 object-cover shadow-lg"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            )}
           </RevealOnScroll>
 
           <div className="mx-auto mt-12 grid max-w-6xl gap-10 border-t border-white/10 pt-9 sm:mt-14 sm:grid-cols-2 sm:gap-12 sm:pt-12 lg:mt-16 lg:gap-20">
@@ -237,12 +208,8 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
 
       {/* Level Up Business Tour */}
       <section className="relative py-24 sm:py-36 overflow-hidden bg-[#0c0c0c] text-white">
-        {/* Background texture */}
-        <div className="absolute inset-0 opacity-[0.06] bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_80%_50%,rgba(233,140,11,0.12),transparent)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_10%_30%,rgba(140,26,26,0.18),transparent)]" />
-
-        <FloatingShapes tone="dark" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
