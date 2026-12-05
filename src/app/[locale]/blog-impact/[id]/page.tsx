@@ -107,7 +107,7 @@ export default async function ArticlePage({
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section className="relative min-h-[42vh] flex items-end overflow-hidden">
+      <section data-header-hero className="relative min-h-[42vh] flex items-end overflow-hidden">
         {coverImageSrc ? (
           <>
             <img src={coverImageSrc} alt={tr.title} className="absolute inset-0 w-full h-full object-cover" />
