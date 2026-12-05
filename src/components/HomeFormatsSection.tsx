@@ -25,9 +25,11 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
             <h2 className="font-display text-3xl font-semibold leading-tight text-white text-balance sm:text-4xl md:text-5xl">
               {content.title}
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/65 sm:text-base md:text-lg">
-              {content.subtitle}
-            </p>
+            {content.subtitle && (
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/65 sm:text-base md:text-lg">
+                {content.subtitle}
+              </p>
+            )}
           </div>
         </RevealOnScroll>
 

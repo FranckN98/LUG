@@ -74,7 +74,7 @@ export const homeFormatsContent: Record<Locale, HomeFormatsCopy> = {
   },
   de: {
     title: 'Drei Formate, um ins Handeln zu kommen',
-    subtitle: 'Begegnungen, Entwicklungswege und Austausch für den nächsten Schritt in Karriere und eigenen Projekten.',
+    subtitle: '',
     cards: [
       {
         slot: 0,
