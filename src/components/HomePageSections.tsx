@@ -89,9 +89,6 @@ const momentsCopy: Record<Locale, {
   intro: string;
   region: string;
   carouselDescription: string;
-  previous: string;
-  next: string;
-  position: (current: number, total: number) => string;
   advanceFrom: (photo: string) => string;
 }> = {
   de: {
@@ -100,9 +97,6 @@ const momentsCopy: Record<Locale, {
     intro: 'Ein Rückblick auf Veranstaltungen, Begegnungen und Ideen, die unsere Community stärken.',
     region: 'Höhepunkte vergangener Veranstaltungen',
     carouselDescription: 'Karussell',
-    previous: 'Vorheriges Foto',
-    next: 'Nächstes Foto',
-    position: (current, total) => `Foto ${current} von ${total}`,
     advanceFrom: (photo) => `Weiter zum nächsten Foto nach: ${photo}`,
   },
   en: {
@@ -111,9 +105,6 @@ const momentsCopy: Record<Locale, {
     intro: 'A look back at the events, people and ideas shaping our community.',
     region: 'Past event highlights',
     carouselDescription: 'carousel',
-    previous: 'Previous photo',
-    next: 'Next photo',
-    position: (current, total) => `Photo ${current} of ${total}`,
     advanceFrom: (photo) => `Advance to the next photo after: ${photo}`,
   },
   fr: {
@@ -122,9 +113,6 @@ const momentsCopy: Record<Locale, {
     intro: 'Retour sur les événements, les rencontres et les idées qui font grandir notre communauté.',
     region: 'Temps forts des événements passés',
     carouselDescription: 'carrousel',
-    previous: 'Photo précédente',
-    next: 'Photo suivante',
-    position: (current, total) => `Photo ${current} sur ${total}`,
     advanceFrom: (photo) => `Passer à la photo suivante après : ${photo}`,
   },
 };
@@ -497,23 +485,20 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
 
       {/* ——— PAST EVENT HIGHLIGHTS GALLERY ——— */}
       {photos.length > 0 && (
-        <section className="relative py-20 sm:py-28 overflow-hidden bg-[#081b33]">
-          <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-
-          <div className="relative mx-auto mb-10 max-w-6xl px-4 sm:px-6">
+        <section className="relative overflow-hidden bg-gradient-to-b from-white via-orange-50/40 to-white py-12 sm:py-16">
+          <div className="relative mx-auto mb-5 max-w-6xl px-4 sm:mb-6 sm:px-6">
             <RevealOnScroll>
-              <div className="mb-6 flex items-center gap-4">
-                <span className="h-px flex-1 bg-white/10" />
-                <span className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
+              <div className="mb-4 flex items-center gap-4 sm:mb-5">
+                <span className="h-px flex-1 bg-primary/15" />
+                <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
                   {moments.eyebrow}
                 </span>
-                <span className="h-px flex-1 bg-white/10" />
+                <span className="h-px flex-1 bg-primary/15" />
               </div>
-              <h2 className="text-balance text-center font-display text-3xl font-semibold text-white sm:text-4xl">
+              <h2 className="text-balance text-center font-display text-3xl font-semibold text-brand-dark sm:text-4xl">
                 {moments.title}
               </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-white/65 sm:text-base">
+              <p className="mx-auto mt-2 max-w-2xl text-center text-sm leading-relaxed text-gray-600 sm:text-base">
                 {moments.intro}
               </p>
             </RevealOnScroll>
@@ -525,9 +510,6 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
               labels={{
                 region: moments.region,
                 carouselDescription: moments.carouselDescription,
-                previous: moments.previous,
-                next: moments.next,
-                position: moments.position,
                 advanceFrom: moments.advanceFrom,
               }}
             />
