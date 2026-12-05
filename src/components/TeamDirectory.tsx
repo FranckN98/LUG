@@ -35,7 +35,7 @@ export function TeamDirectory({ members, locale, categories }: Props) {
   const [activeCategory, setActiveCategory] = useState('all');
 
   const filters = useMemo(() => {
-    if (categories && categories.length > 0) {
+    if (categories !== undefined) {
       return categories.map((category) => ({
         id: category.id,
         label: locale === 'de' ? category.nameDe : locale === 'fr' ? category.nameFr : category.nameEn,

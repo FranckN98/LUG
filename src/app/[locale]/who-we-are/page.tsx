@@ -39,13 +39,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
     // DB not yet migrated — use static data only
   }
 
-  let publicCategories: { id: string; nameDe: string; nameEn: string; nameFr: string; sortOrder: number; memberNames: string[] }[] = [
-    { id: 'board-management', nameDe: 'Leitungsteam', nameEn: 'Board Management', nameFr: 'Équipe dirigeante', sortOrder: 10, memberNames: ['Franck Ngami', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'] },
-    { id: 'it', nameDe: 'IT', nameEn: 'IT', nameFr: 'Informatique', sortOrder: 20, memberNames: ['Franck Ngami', 'Ryan Curtis Doumbeu'] },
-    { id: 'event-coordination', nameDe: 'Eventkoordination', nameEn: 'Event Coordination', nameFr: 'Coordination événementielle', sortOrder: 30, memberNames: ['Nelly Ateba', 'Sonia Nguembou'] },
-    { id: 'marketing', nameDe: 'Marketing', nameEn: 'Marketing', nameFr: 'Marketing', sortOrder: 40, memberNames: ['Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'] },
-    { id: 'partnerships', nameDe: 'Partnerschaften', nameEn: 'Partnerships', nameFr: 'Partenariats', sortOrder: 50, memberNames: ['Franck Ngami', 'Daniela Tcheinwo'] },
-  ];
+  let publicCategories: { id: string; nameDe: string; nameEn: string; nameFr: string; sortOrder: number; memberNames: string[] }[] = [];
 
   try {
     const categoryRows = await prisma.teamCategory.findMany({
@@ -63,30 +57,26 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
       }));
     }
   } catch {
-    // Keep the canonical fallback categories.
+    // Keep categories empty if the admin category table is unavailable.
   }
 
-  const dbByName = new Map(dbRows.map((db) => [db.name, db]));
-
-  const sourceMembers = CORE_TEAM_MEMBERS.map((canonical) => {
-    const db = dbByName.get(canonical.name);
-    return {
-      ...canonical,
-      name: canonical.name,
-      image: db?.imageUrl || canonical.image,
-      role: {
-        de: canonical.role.de,
-        en: canonical.role.en,
-        fr: canonical.role.fr,
-      },
-      bio: {
-        de: db?.bioDe ?? '',
-        en: db?.bioEn ?? '',
-        fr: db?.bioFr ?? '',
-      },
-      linkedin: db?.linkedin || undefined,
-    };
-  });
+  const staticMemberByName = new Map(CORE_TEAM_MEMBERS.map((member) => [member.name, member]));
+  const sourceMembers = dbRows.length > 0
+    ? dbRows.map((db) => {
+        const fallback = staticMemberByName.get(db.name);
+        return {
+          name: db.name,
+          image: db.imageUrl || fallback?.image || '/team/core-01.png',
+          role: {
+            de: db.roleDe || fallback?.role.de || 'Teammitglied',
+            en: db.roleEn || fallback?.role.en || 'Team member',
+            fr: db.roleFr || fallback?.role.fr || 'Membre de l’équipe',
+          },
+          bio: { de: db.bioDe ?? '', en: db.bioEn ?? '', fr: db.bioFr ?? '' },
+          linkedin: db.linkedin || undefined,
+        };
+      })
+    : CORE_TEAM_MEMBERS;
 
   return (
     <div className="overflow-hidden">
