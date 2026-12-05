@@ -12,6 +12,7 @@ import type { Locale } from '@/i18n/config';
 import { whoWeAreHref } from '@/lib/whoWeAreRoutes';
 import { BusinessTourVideoPlayer } from '@/components/BusinessTourVideoPlayer';
 import { HomeFormatsSection } from '@/components/HomeFormatsSection';
+import { HomeTopicsSection } from '@/components/HomeTopicsSection';
 
 /* ── Decorative animated shapes (abstract, desktop only, non-intrusive) ──────────
    Rings, blobs, dots and rotating squares that gently float around a section.
@@ -198,6 +199,8 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
           </div>
         </div>
       </section>
+
+      <HomeTopicsSection locale={locale} />
 
       {/* Level Up Business Tour */}
       <section className="relative py-24 sm:py-36 overflow-hidden bg-[#0c0c0c] text-white">
