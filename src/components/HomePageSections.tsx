@@ -134,6 +134,11 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/4 blur-[100px]" />
         <div className="relative z-10">
           {/* Proof points — first section immediately after the hero */}
+          <RevealOnScroll className="px-4 pt-5 text-center sm:px-6 sm:pt-7">
+            <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+              {locale === 'fr' ? 'Nos chiffres depuis 2025' : locale === 'de' ? 'Unsere Zahlen seit 2025' : 'Our numbers since 2025'}
+            </h2>
+          </RevealOnScroll>
           <section className="flex shrink-0 items-center py-3 sm:py-4 lg:py-5">
             <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 px-4 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:px-6 lg:grid-cols-6 lg:gap-3">
               {stats.slice(0, 6).map((stat, index) => (
