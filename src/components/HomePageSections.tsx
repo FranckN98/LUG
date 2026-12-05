@@ -137,7 +137,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
     <>
       {/* Shared background block for the KPI banner and formats section */}
       <div
-        className="relative isolate overflow-hidden text-white"
+        className="relative isolate flex min-h-[88vh] flex-col overflow-hidden text-white sm:min-h-screen"
         style={{ background: 'linear-gradient(160deg, #1a0a0a 0%, #2a1010 35%, #1a1a2e 70%, #0f0f1a 100%)' }}
       >
         <div className="pointer-events-none absolute top-0 left-1/4 h-72 w-96 rounded-full bg-accent/8 blur-[80px]" />
@@ -145,7 +145,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/4 blur-[100px]" />
         <div className="relative z-10">
           {/* Proof points — first section immediately after the hero */}
-          <section className="flex min-h-[88vh] items-center py-6 sm:min-h-screen sm:py-8 lg:py-10">
+          <section className="flex shrink-0 items-center py-4 sm:py-5 lg:py-6">
             <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 px-4 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:px-6 lg:grid-cols-6 lg:gap-3">
               {stats.slice(0, 6).map((stat, index) => (
                 <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">

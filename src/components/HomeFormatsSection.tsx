@@ -14,11 +14,11 @@ const PLACEHOLDER_LABEL: Record<Locale, string> = {
 export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCopy; locale: Locale }) {
   return (
     <section
-      className="relative flex py-16 sm:py-20 lg:min-h-[75vh] lg:items-center lg:py-24"
+      className="relative flex flex-1 items-center py-8 sm:py-10 lg:py-12"
     >
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
         <RevealOnScroll>
-          <div className="mx-auto mb-9 max-w-3xl text-center sm:mb-12">
+          <div className="mx-auto mb-6 max-w-3xl text-center sm:mb-8">
             <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-[0.3em] text-accent">
               Level Up in Germany
             </span>
