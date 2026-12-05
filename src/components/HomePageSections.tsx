@@ -200,8 +200,6 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         </div>
       </section>
 
-      <HomeTopicsSection locale={locale} />
-
       {/* Level Up Business Tour */}
       <section className="relative py-24 sm:py-36 overflow-hidden bg-[#0c0c0c] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_80%_50%,rgba(233,140,11,0.12),transparent)]" />
@@ -283,6 +281,8 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
           </div>
         </div>
       </section>
+
+      <HomeTopicsSection locale={locale} />
 
       {/* CTA band */}
       <section className="py-20 sm:py-28 bg-gradient-to-br from-white via-orange-50/30 to-white relative overflow-hidden">
