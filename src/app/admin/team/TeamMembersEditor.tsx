@@ -633,7 +633,11 @@ export function TeamMembersEditor({ initialData, initialPageCopy }: Props) {
 
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        {data[roleField] && <p className="text-xs text-accent/70 mt-0.5">{data[roleField]}</p>}
+                        {data[roleField] && (
+                          <p className="mt-0.5 text-xs text-accent/70">
+                            {data[roleField].split(' / ').map((title) => <span key={title} className="block">{title}</span>)}
+                          </p>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -717,6 +721,7 @@ export function TeamMembersEditor({ initialData, initialPageCopy }: Props) {
                     <label className="block text-[10px] font-semibold uppercase tracking-wider text-white/30 mb-1">
                       Rôle ({LANG_LABELS[activeLang]})
                     </label>
+                    <p className="mb-1 text-[10px] text-white/35">Pour plusieurs fonctions, séparez les intitulés par « / ».</p>
                     <input
                       type="text"
                       value={data[roleField]}

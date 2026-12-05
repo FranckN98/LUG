@@ -34,6 +34,11 @@ export function TeamDirectory({ members, locale, categories, allLabel, filterLab
     memberNames: category.memberNames.map(normalizeName),
   })), [categories, locale]);
 
+  const categorizedNames = useMemo(
+    () => new Set(filters.flatMap((category) => category.memberNames)),
+    [filters],
+  );
+
   const uniqueMembers = useMemo(() => {
     const seen = new Set<string>();
     return members.filter((member) => {
@@ -45,12 +50,14 @@ export function TeamDirectory({ members, locale, categories, allLabel, filterLab
   }, [members]);
 
   const visibleMembers = useMemo(() => {
-    if (activeCategory === 'all') return uniqueMembers;
+    if (activeCategory === 'all') {
+      return uniqueMembers.filter((member) => categorizedNames.has(normalizeName(member.name)));
+    }
     const category = filters.find((item) => item.id === activeCategory);
     if (!category) return uniqueMembers;
     const names = new Set(category.memberNames);
     return uniqueMembers.filter((member) => names.has(normalizeName(member.name)));
-  }, [activeCategory, filters, uniqueMembers]);
+  }, [activeCategory, categorizedNames, filters, uniqueMembers]);
 
   return (
     <div>
@@ -73,7 +80,11 @@ export function TeamDirectory({ members, locale, categories, allLabel, filterLab
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
               <div className="absolute left-0 top-0 h-[3px] w-0 bg-gradient-to-r from-accent to-primary transition-all duration-500 group-hover:w-full" />
               <div className="absolute bottom-0 left-0 right-0 px-3 pb-3 sm:px-4 sm:pb-4">
-                {member.role[locale] && <p className="mb-1 text-[10px] font-semibold leading-none uppercase tracking-widest text-accent sm:text-xs">{member.role[locale]}</p>}
+                {member.role[locale] && (
+                  <p className="mb-1 text-[10px] font-semibold leading-tight uppercase tracking-widest text-accent sm:text-xs">
+                    {member.role[locale].split(' / ').map((title) => <span key={title} className="block">{title}</span>)}
+                  </p>
+                )}
                 <h3 className="font-display text-sm font-bold leading-tight text-white sm:text-[0.95rem]">{member.name}</h3>
               </div>
             </div>

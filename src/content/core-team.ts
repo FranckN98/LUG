@@ -11,6 +11,58 @@ export type CoreTeamMember = {
   linkedin?: string;
 };
 
+export type CoreTeamCategory = {
+  id: string;
+  nameDe: string;
+  nameEn: string;
+  nameFr: string;
+  sortOrder: number;
+  memberNames: string[];
+};
+
+export const CORE_TEAM_CATEGORIES: CoreTeamCategory[] = [
+  {
+    id: 'team-board-management',
+    nameDe: 'Leitungsteam',
+    nameEn: 'Board Management',
+    nameFr: 'Équipe dirigeante',
+    sortOrder: 10,
+    memberNames: ['Franck Ngami', 'Dani Wankeu', 'Vayesma Kamte', 'Valdo Djeumo', 'Ryan Curtis Doumbeu'],
+  },
+  {
+    id: 'team-it',
+    nameDe: 'IT',
+    nameEn: 'IT',
+    nameFr: 'Informatique',
+    sortOrder: 20,
+    memberNames: ['Franck Ngami', 'Ryan Curtis Doumbeu'],
+  },
+  {
+    id: 'team-event-coordination',
+    nameDe: 'Eventkoordination',
+    nameEn: 'Event Coordination',
+    nameFr: 'Coordination événementielle',
+    sortOrder: 30,
+    memberNames: ['Nelly Ateba', 'Sonia Nguembou'],
+  },
+  {
+    id: 'team-marketing',
+    nameDe: 'Marketing',
+    nameEn: 'Marketing',
+    nameFr: 'Marketing',
+    sortOrder: 40,
+    memberNames: ['Dani Wankeu', 'Sharone Binyom', 'Armelle Nechi', 'Valdo Djeumo', 'Tsague Serena Noumedem', 'Florent Ateba'],
+  },
+  {
+    id: 'team-partnerships',
+    nameDe: 'Partnerschaften',
+    nameEn: 'Partnerships',
+    nameFr: 'Partenariats',
+    sortOrder: 50,
+    memberNames: ['Franck Ngami', 'Daniela Tcheinwo'],
+  },
+];
+
 export const CORE_TEAM_MEMBERS: CoreTeamMember[] = [
   {
     image: '/team/core-03.png',
@@ -23,11 +75,11 @@ export const CORE_TEAM_MEMBERS: CoreTeamMember[] = [
   },
   {
     image: '/team/core-08.png',
-    name: 'Ange Wankeu',
+    name: 'Dani Wankeu',
     role: {
-      de: 'Vizepräsidentin, Strategie und Operations',
-      en: 'Vice President, Strategy & Operations',
-      fr: 'Vice-présidente, stratégie et opérations',
+      de: 'Vizepräsidentin, Strategie und Operations / Marketingleiterin',
+      en: 'Vice President, Strategy & Operations / Marketing Director',
+      fr: 'Vice-présidente, stratégie et opérations / Directrice marketing',
     },
   },
   {

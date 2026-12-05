@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
-import { CORE_TEAM_MEMBERS } from '@/content/core-team';
+import { CORE_TEAM_CATEGORIES, CORE_TEAM_MEMBERS } from '@/content/core-team';
 import { whoWeAreContent, type WhoWeArePageCopy } from '@/content/who-we-are';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { generateMetadataForPath } from '@/lib/seo';
@@ -56,18 +56,18 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
       orderBy: { sortOrder: 'asc' },
       include: { members: { select: { name: true } } },
     });
-    if (categoryRows.length > 0) {
-      publicCategories = categoryRows.map((category) => ({
+    publicCategories = categoryRows.length > 0
+      ? categoryRows.map((category) => ({
         id: category.id,
         nameDe: category.nameDe,
         nameEn: category.nameEn,
         nameFr: category.nameFr,
         sortOrder: category.sortOrder,
         memberNames: category.members.map((member) => member.name),
-      }));
-    }
+      }))
+      : CORE_TEAM_CATEGORIES;
   } catch {
-    // Keep categories empty if the admin category table is unavailable.
+    publicCategories = CORE_TEAM_CATEGORIES;
   }
 
   const staticMemberByName = new Map(CORE_TEAM_MEMBERS.map((member) => [member.name, member]));
