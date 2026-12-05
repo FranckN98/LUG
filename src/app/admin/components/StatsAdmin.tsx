@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
+import { STAT_ICON_OPTIONS, StatIcon } from '@/components/StatIcon';
 
 type Stat = {
   id: string;
@@ -12,7 +13,7 @@ type Stat = {
   complementDe: string | null;
   complementEn: string | null;
   complementFr: string | null;
-  emoji: string | null;
+  icon: string | null;
   valueNumber: number | null;
   suffix: string | null;
   valueText: string | null;
@@ -41,7 +42,7 @@ const EMPTY: Omit<Stat, 'id'> = {
   complementDe: '',
   complementEn: '',
   complementFr: '',
-  emoji: '',
+  icon: 'mic',
   valueNumber: null,
   suffix: '',
   valueText: '',
@@ -307,7 +308,7 @@ function StatRow({
             complementDe: draft.complementDe,
             complementEn: draft.complementEn,
             complementFr: draft.complementFr,
-            emoji: draft.emoji,
+            icon: draft.icon,
             valueNumber: draft.valueNumber,
             suffix: draft.suffix,
             valueText: draft.valueText,
@@ -337,23 +338,25 @@ function StatFields({
       {page === 'home' && (
         <div className="max-w-sm">
           <label className="mb-1.5 block text-[0.65rem] font-semibold uppercase tracking-wider text-white/45">
-            Emoji représentatif
+            Icône représentative
           </label>
           <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={value.emoji ?? ''}
-              onChange={(e) => onChange({ emoji: e.target.value })}
-              placeholder="Ex : 🎤"
-              maxLength={16}
+            <select
+              value={value.icon ?? ''}
+              onChange={(e) => onChange({ icon: e.target.value || null })}
               className={inputCls}
-              aria-label="Emoji représentatif du KPI"
-            />
-            <span className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-2xl" aria-hidden="true">
-              {value.emoji || '✨'}
+              aria-label="Icône représentative du KPI"
+            >
+              <option value="">Aucune icône</option>
+              {STAT_ICON_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <span className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
+              <StatIcon name={value.icon} className="h-6 w-6 text-accent" />
             </span>
           </div>
-          <p className="mt-1 text-[0.65rem] text-white/30">Vous pouvez coller un emoji depuis votre clavier.</p>
+          <p className="mt-1 text-[0.65rem] text-white/30">Choisissez une icône pour illustrer ce KPI.</p>
         </div>
       )}
 

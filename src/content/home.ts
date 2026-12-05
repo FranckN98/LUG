@@ -3,7 +3,7 @@ import type { Locale } from '@/i18n/config';
 export type HomeProgram = { title: string; desc: string; hrefKey: 'workshops' | 'mentoring' | 'conference' | 'events' | 'partners' };
 export type HomeProfile = { title: string; role: string; body: string };
 export type HomeValue = { title: string; desc: string };
-export type HomeStat = { value: number; suffix: string; label: string; complement?: string; emoji?: string };
+export type HomeStat = { value: number; suffix: string; label: string; complement?: string; icon?: string };
 
 export type HomeCopy = {
   heroTitle: string;
@@ -171,12 +171,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Mut', desc: 'Zu den eigenen Ambitionen stehen und den eigenen Weg gehen.' },
     ],
     stats: [
-      { value: 45, suffix: '', label: 'Eingeladene Speaker', emoji: '🎤' },
-      { value: 50, suffix: '', label: 'Versammelte Teilnehmende', emoji: '👥' },
-      { value: 20, suffix: '', label: 'Mobilisierte Partner', emoji: '🤝' },
-      { value: 4, suffix: '', label: 'Produzierte Dokumentationen', emoji: '🎬' },
-      { value: 2, suffix: '', label: 'Ausgaben', complement: '3 Wochen vorher ausverkauft', emoji: '📅' },
-      { value: 7500, suffix: '', label: 'Follower insgesamt', emoji: '🌐' },
+      { value: 45, suffix: '', label: 'Eingeladene Speaker', icon: 'mic' },
+      { value: 50, suffix: '', label: 'Versammelte Teilnehmende', icon: 'users' },
+      { value: 20, suffix: '', label: 'Mobilisierte Partner', icon: 'handshake' },
+      { value: 4, suffix: '', label: 'Produzierte Dokumentationen', icon: 'clapperboard' },
+      { value: 2, suffix: '', label: 'Ausgaben', complement: '3 Wochen vorher ausverkauft', icon: 'calendar' },
+      { value: 7500, suffix: '', label: 'Follower insgesamt', icon: 'globe' },
     ],
     ctaBandTitle: 'Deine Ambitionen verdienen die richtigen Begegnungen.',
     ctaBandSubtitle: 'Schließe dich Menschen an, die lernen, unternehmen und Erfahrungen weitergeben wollen.',
@@ -291,12 +291,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Boldness', desc: 'Own your ambitions and dare to shape your path.' },
     ],
     stats: [
-      { value: 45, suffix: '', label: 'Guest speakers', emoji: '🎤' },
-      { value: 50, suffix: '', label: 'Participants gathered', emoji: '👥' },
-      { value: 20, suffix: '', label: 'Partners mobilised', emoji: '🤝' },
-      { value: 4, suffix: '', label: 'Documentaries produced', emoji: '🎬' },
-      { value: 2, suffix: '', label: 'Editions', complement: 'Sold out 3 weeks in advance', emoji: '📅' },
-      { value: 7500, suffix: '', label: 'Total followers', emoji: '🌐' },
+      { value: 45, suffix: '', label: 'Guest speakers', icon: 'mic' },
+      { value: 50, suffix: '', label: 'Participants gathered', icon: 'users' },
+      { value: 20, suffix: '', label: 'Partners mobilised', icon: 'handshake' },
+      { value: 4, suffix: '', label: 'Documentaries produced', icon: 'clapperboard' },
+      { value: 2, suffix: '', label: 'Editions', complement: 'Sold out 3 weeks in advance', icon: 'calendar' },
+      { value: 7500, suffix: '', label: 'Total followers', icon: 'globe' },
     ],
     ctaBandTitle: 'Your ambitions deserve the right encounters.',
     ctaBandSubtitle: 'Join people who want to learn, build and pass experience on.',
@@ -411,12 +411,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Audace', desc: 'Assumer ses ambitions et oser sa propre voie.' },
     ],
     stats: [
-      { value: 45, suffix: '', label: 'Intervenants invités', emoji: '🎤' },
-      { value: 50, suffix: '', label: 'Participants réunis', emoji: '👥' },
-      { value: 20, suffix: '', label: 'Partenaires mobilisés', emoji: '🤝' },
-      { value: 4, suffix: '', label: 'Documentaires réalisés', emoji: '🎬' },
-      { value: 2, suffix: '', label: 'Éditions', complement: 'Complet 3 semaines avant', emoji: '📅' },
-      { value: 7500, suffix: '', label: 'Abonnés cumulés', emoji: '🌐' },
+      { value: 45, suffix: '', label: 'Intervenants invités', icon: 'mic' },
+      { value: 50, suffix: '', label: 'Participants réunis', icon: 'users' },
+      { value: 20, suffix: '', label: 'Partenaires mobilisés', icon: 'handshake' },
+      { value: 4, suffix: '', label: 'Documentaires réalisés', icon: 'clapperboard' },
+      { value: 2, suffix: '', label: 'Éditions', complement: 'Complet 3 semaines avant', icon: 'calendar' },
+      { value: 7500, suffix: '', label: 'Abonnés cumulés', icon: 'globe' },
     ],
     ctaBandTitle: 'Tes ambitions méritent les bonnes rencontres.',
     ctaBandSubtitle: 'Rejoins celles et ceux qui veulent apprendre, entreprendre et transmettre.',

@@ -155,7 +155,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                     suffix={stat.suffix}
                     label={stat.label}
                     complement={stat.complement}
-                    emoji={stat.emoji}
+                    icon={stat.icon}
                     locale={locale}
                     className="h-full rounded-xl border-white/10 bg-white/[0.045] px-3 py-4 shadow-none sm:px-4 sm:py-5"
                   />

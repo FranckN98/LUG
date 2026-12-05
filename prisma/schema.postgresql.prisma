@@ -119,7 +119,7 @@ model SiteStat {
   complementDe String?  @map("complement_de")
   complementEn String?  @map("complement_en")
   complementFr String?  @map("complement_fr")
-  emoji        String?
+  icon         String?
   valueNumber  Int?
   suffix       String?  @default("")
   valueText    String?

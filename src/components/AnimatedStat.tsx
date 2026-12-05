@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/config';
+import { StatIcon } from '@/components/StatIcon';
 
 type AnimatedStatProps = {
   value: number;
@@ -9,12 +10,12 @@ type AnimatedStatProps = {
   suffix?: string;
   label: string;
   complement?: string;
-  emoji?: string;
+  icon?: string;
   locale: Locale;
   className?: string;
 };
 
-export function AnimatedStat({ value, prefix = '', suffix = '', label, complement, emoji, locale, className = '' }: AnimatedStatProps) {
+export function AnimatedStat({ value, prefix = '', suffix = '', label, complement, icon, locale, className = '' }: AnimatedStatProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState(0);
   const [done, setDone] = useState(false);
@@ -64,7 +65,7 @@ export function AnimatedStat({ value, prefix = '', suffix = '', label, complemen
       ref={ref}
       className={`rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
     >
-      {emoji && <p className="mb-1.5 text-xl leading-none sm:text-2xl" aria-hidden="true">{emoji}</p>}
+      {icon && <StatIcon name={icon} className="mx-auto mb-1.5 h-6 w-6 text-accent sm:h-7 sm:w-7" />}
       <p className={`text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl xl:text-4xl ${done ? 'stat-pop' : ''}`}>
         <span className="inline-block text-center" style={{ minWidth: `${finalValueWidth}ch` }}>
           {prefix}{formattedValue}{suffix}
