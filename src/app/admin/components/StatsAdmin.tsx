@@ -12,6 +12,7 @@ type Stat = {
   complementDe: string | null;
   complementEn: string | null;
   complementFr: string | null;
+  emoji: string | null;
   valueNumber: number | null;
   suffix: string | null;
   valueText: string | null;
@@ -40,6 +41,7 @@ const EMPTY: Omit<Stat, 'id'> = {
   complementDe: '',
   complementEn: '',
   complementFr: '',
+  emoji: '',
   valueNumber: null,
   suffix: '',
   valueText: '',
@@ -305,6 +307,7 @@ function StatRow({
             complementDe: draft.complementDe,
             complementEn: draft.complementEn,
             complementFr: draft.complementFr,
+            emoji: draft.emoji,
             valueNumber: draft.valueNumber,
             suffix: draft.suffix,
             valueText: draft.valueText,
@@ -331,6 +334,29 @@ function StatFields({
 }) {
   return (
     <div className="space-y-3">
+      {page === 'home' && (
+        <div className="max-w-sm">
+          <label className="mb-1.5 block text-[0.65rem] font-semibold uppercase tracking-wider text-white/45">
+            Emoji représentatif
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={value.emoji ?? ''}
+              onChange={(e) => onChange({ emoji: e.target.value })}
+              placeholder="Ex : 🎤"
+              maxLength={16}
+              className={inputCls}
+              aria-label="Emoji représentatif du KPI"
+            />
+            <span className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-2xl" aria-hidden="true">
+              {value.emoji || '✨'}
+            </span>
+          </div>
+          <p className="mt-1 text-[0.65rem] text-white/30">Vous pouvez coller un emoji depuis votre clavier.</p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
           <label className="block text-[0.65rem] font-semibold text-white/45 uppercase tracking-wider mb-1.5">

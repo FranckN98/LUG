@@ -20,7 +20,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
   }
   const updateData: Record<string, unknown> = {};
-  for (const key of ['page', 'labelDe', 'labelEn', 'labelFr', 'complementDe', 'complementEn', 'complementFr', 'suffix', 'valueText', 'isActive']) {
+  for (const key of ['page', 'labelDe', 'labelEn', 'labelFr', 'complementDe', 'complementEn', 'complementFr', 'emoji', 'suffix', 'valueText', 'isActive']) {
     if (Object.prototype.hasOwnProperty.call(data, key)) updateData[key] = data[key];
   }
   if (Object.prototype.hasOwnProperty.call(data, 'valueNumber')) {

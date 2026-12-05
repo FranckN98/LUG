@@ -9,11 +9,12 @@ type AnimatedStatProps = {
   suffix?: string;
   label: string;
   complement?: string;
+  emoji?: string;
   locale: Locale;
   className?: string;
 };
 
-export function AnimatedStat({ value, prefix = '', suffix = '', label, complement, locale, className = '' }: AnimatedStatProps) {
+export function AnimatedStat({ value, prefix = '', suffix = '', label, complement, emoji, locale, className = '' }: AnimatedStatProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState(0);
   const [done, setDone] = useState(false);
@@ -63,6 +64,7 @@ export function AnimatedStat({ value, prefix = '', suffix = '', label, complemen
       ref={ref}
       className={`rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
     >
+      {emoji && <p className="mb-2 text-2xl leading-none sm:text-3xl" aria-hidden="true">{emoji}</p>}
       <p className={`text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl xl:text-5xl ${done ? 'stat-pop' : ''}`}>
         <span className="inline-block text-center" style={{ minWidth: `${finalValueWidth}ch` }}>
           {prefix}{formattedValue}{suffix}

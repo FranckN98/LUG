@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n/config';
 import { prisma } from '@/lib/prisma';
 
-export type HomeStat = { value: number; suffix: string; label: string; complement?: string };
+export type HomeStat = { value: number; suffix: string; label: string; complement?: string; emoji?: string };
 export type BlogStat = { value: string; label: string };
 
 type DefaultStat = {
@@ -12,6 +12,7 @@ type DefaultStat = {
   complementDe?: string | null;
   complementEn?: string | null;
   complementFr?: string | null;
+  emoji?: string | null;
   valueNumber: number | null;
   suffix: string;
   valueText: string | null;
@@ -29,6 +30,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     labelDe: 'Eingeladene Speaker',
     labelEn: 'Guest speakers',
     labelFr: 'Intervenants invités',
+    emoji: '🎤',
   },
   {
     page: 'home',
@@ -39,6 +41,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     labelDe: 'Versammelte Teilnehmende',
     labelEn: 'Participants gathered',
     labelFr: 'Participants réunis',
+    emoji: '👥',
   },
   {
     page: 'home',
@@ -49,6 +52,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     labelDe: 'Mobilisierte Partner',
     labelEn: 'Partners mobilised',
     labelFr: 'Partenaires mobilisés',
+    emoji: '🤝',
   },
   {
     page: 'home',
@@ -58,6 +62,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     displayOrder: 3,
     labelDe: 'Produzierte Dokumentationen', labelEn: 'Documentaries produced', labelFr: 'Documentaires réalisés',
     complementDe: 'Unternehmertum und Business', complementEn: 'Entrepreneurship and business', complementFr: 'Entrepreneuriat et business',
+    emoji: '🎬',
   },
   {
     page: 'home',
@@ -67,6 +72,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     displayOrder: 4,
     labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions',
     complementDe: 'Vor jeder Veranstaltung abgeschlossen', complementEn: 'Completed before each event', complementFr: 'Complètes avant chaque événement',
+    emoji: '📅',
   },
   {
     page: 'home',
@@ -76,6 +82,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     displayOrder: 5,
     labelDe: 'Follower insgesamt', labelEn: 'Total followers', labelFr: 'Abonnés cumulés',
     complementDe: 'Auf unseren verschiedenen Netzwerken', complementEn: 'Across our different social networks', complementFr: 'Sur nos différents réseaux',
+    emoji: '🌐',
   },
   // Blog
   {
@@ -136,6 +143,7 @@ export async function ensureDefaultStats(page?: 'home' | 'blog'): Promise<void> 
               complementDe: s.complementDe,
               complementEn: s.complementEn,
               complementFr: s.complementFr,
+              emoji: s.emoji,
               valueNumber: s.valueNumber,
               suffix: s.suffix,
               valueText: s.valueText,
@@ -164,6 +172,7 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
       suffix: r.suffix ?? '',
       label: loc === 'fr' ? r.labelFr : loc === 'de' ? r.labelDe : r.labelEn,
       complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
+      emoji: r.emoji ?? '',
     }));
   } catch {
     return null;
