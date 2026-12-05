@@ -14,13 +14,8 @@ const PLACEHOLDER_LABEL: Record<Locale, string> = {
 export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCopy; locale: Locale }) {
   return (
     <section
-      className="relative flex overflow-hidden py-16 text-white sm:py-20 lg:min-h-[75vh] lg:items-center lg:py-24"
-      style={{ background: 'linear-gradient(160deg, #1a0a0a 0%, #2a1010 35%, #1a1a2e 70%, #0f0f1a 100%)' }}
+      className="relative flex py-16 sm:py-20 lg:min-h-[75vh] lg:items-center lg:py-24"
     >
-      <div className="pointer-events-none absolute top-0 left-1/4 h-72 w-96 rounded-full bg-accent/8 blur-[80px]" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 h-60 w-80 rounded-full bg-primary/15 blur-[70px]" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/4 blur-[100px]" />
-
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
         <RevealOnScroll>
           <div className="mx-auto mb-9 max-w-3xl text-center sm:mb-12">
