@@ -136,14 +136,19 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
   return (
     <>
       {/* Proof points — first section immediately after the hero */}
-      <section className="relative overflow-hidden py-8 text-white sm:py-10 lg:py-12">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-dark via-primary to-primary-dark" />
-        <div className="pointer-events-none absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(255,255,255,.25), transparent 35%), radial-gradient(circle at 80% 70%, rgba(233,140,11,.25), transparent 38%)' }} />
+      <section
+        className="relative overflow-hidden py-8 text-white sm:py-10 lg:py-12"
+        style={{ background: 'linear-gradient(160deg, #1a0a0a 0%, #2a1010 35%, #1a1a2e 70%, #0f0f1a 100%)' }}
+      >
+        <div className="pointer-events-none absolute top-0 left-1/4 h-72 w-96 rounded-full bg-accent/8 blur-[80px]" />
+        <div className="pointer-events-none absolute bottom-0 right-1/4 h-60 w-80 rounded-full bg-primary/15 blur-[70px]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/4 blur-[100px]" />
         <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:gap-4 sm:px-6 lg:grid-cols-6 lg:gap-3">
           {stats.slice(0, 6).map((stat, index) => (
             <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">
               <AnimatedStat
                 value={stat.value}
+                prefix="+"
                 suffix={stat.suffix}
                 label={stat.label}
                 complement={stat.complement}
