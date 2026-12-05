@@ -145,7 +145,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/4 blur-[100px]" />
         <div className="relative z-10">
           {/* Proof points — first section immediately after the hero */}
-          <section className="flex shrink-0 items-center py-4 sm:py-5 lg:py-6">
+          <section className="flex shrink-0 items-center py-3 sm:py-4 lg:py-5">
             <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 px-4 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:px-6 lg:grid-cols-6 lg:gap-3">
               {stats.slice(0, 6).map((stat, index) => (
                 <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">
@@ -157,7 +157,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                     complement={stat.complement}
                     icon={stat.icon}
                     locale={locale}
-                    className="h-full rounded-xl border-white/10 bg-white/[0.045] px-3 py-4 shadow-none sm:px-4 sm:py-5"
+                    className="h-full rounded-xl border-white/10 bg-white/[0.045] px-2.5 py-3 shadow-none sm:px-3 sm:py-4"
                   />
                 </RevealOnScroll>
               ))}
