@@ -180,10 +180,14 @@ export function Header({
   const [surface, setSurface] = useState<HeaderSurface>(() =>
     startsWithDarkHero ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
   );
+  const [isHeroSurface, setIsHeroSurface] = useState(startsWithDarkHero);
   const headerRef = useRef<HTMLElement>(null);
 
   const updateSurface = useCallback(() => {
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
+    const hero = document.querySelector('[data-header-hero], [aria-label="Hero carousel"]');
+    const heroBounds = hero?.getBoundingClientRect();
+    setIsHeroSurface(Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0));
     if (menuOpen) return;
 
     const sampleY = Math.min(window.innerHeight - 1, Math.ceil(headerHeight + 2));
@@ -228,10 +232,13 @@ export function Header({
     };
   }, [pathname, updateSurface]);
 
-  const darkSurface = menuOpen ? false : surface.dark;
+  const transparentHero = isHeroSurface;
+  const darkSurface = menuOpen ? false : transparentHero ? true : surface.dark;
   const headerStyle: React.CSSProperties = menuOpen
     ? { backgroundColor: 'rgba(255, 255, 255, 0.97)' }
-    : { backgroundColor: surface.color };
+    : transparentHero
+      ? { backgroundColor: 'transparent' }
+      : { backgroundColor: surface.color };
 
   const base = `/${locale}`;
   const joinTarget = siteConfig?.headerJoinLink?.trim() || '/contact';
@@ -262,9 +269,11 @@ export function Header({
       className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter,color] duration-500 ${
         menuOpen
           ? 'border-gray-200/80 bg-white/95 shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
-          : darkSurface
-            ? 'border-white/10 shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)] backdrop-blur-xl'
-            : 'border-gray-200/70 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
+          : transparentHero
+            ? 'border-transparent shadow-none backdrop-blur-none'
+            : darkSurface
+              ? 'border-white/10 shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)] backdrop-blur-xl'
+              : 'border-gray-200/70 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
