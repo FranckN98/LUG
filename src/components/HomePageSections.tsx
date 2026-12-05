@@ -132,6 +132,8 @@ type Props = {
 export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos, stats, formats }: Props) {
   const moments = momentsCopy[locale];
   const photos = communityPhotos ?? [];
+  const visionTitleParts = t.visionTitle.split(/(?<=\.)\s+/);
+  const missionTitleParts = t.missionTitle.split(/(?<=\.)\s+/);
 
   return (
     <>
@@ -175,31 +177,36 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_60%_50%_at_0%_50%,rgba(140,26,26,0.3),transparent)]" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <RevealOnScroll>
-            <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent sm:mb-8">
+          <RevealOnScroll className="relative">
+            <span className="vision-quote-mark pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 select-none font-display text-[13rem] font-bold leading-[0.7] text-accent/[0.12] sm:top-0 sm:text-[18rem]" aria-hidden="true">“</span>
+            <p className="vision-heading-kicker relative z-10 mb-6 text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent sm:mb-8">
               {locale === 'fr' ? 'Notre ambition commune' : locale === 'de' ? 'Unsere gemeinsame Ambition' : 'Our shared ambition'}
             </p>
-            <h2 className="mx-auto max-w-6xl text-center font-display text-3xl font-semibold leading-[1.14] text-balance sm:text-4xl md:text-5xl lg:text-6xl">
-              <span className="block">
-                <span className="text-accent">{locale === 'fr' ? 'Connecter' : locale === 'de' ? 'Talente verbinden.' : 'Connect talents.'}</span>{locale === 'fr' ? ' les talents.' : ''}
+            <h2 className="relative z-10 mx-auto max-w-6xl text-center font-display text-3xl font-semibold leading-[1.14] text-balance sm:text-4xl md:text-5xl lg:text-6xl">
+              <span className="vision-heading-line block" style={{ animationDelay: '100ms' }}>
+                <span className="vision-heading-accent">{locale === 'fr' ? 'Connecter' : locale === 'de' ? 'Talente verbinden.' : 'Connect talents.'}</span>{locale === 'fr' ? ' les talents.' : ''}
               </span>
-              <span className="mt-2 block sm:mt-3">
-                <span className="text-accent">{locale === 'fr' ? 'Transmettre' : locale === 'de' ? 'Erfahrung weitergeben.' : 'Pass on experience.'}</span>{locale === 'fr' ? ' l’expérience.' : ''}
+              <span className="vision-heading-line mt-2 block sm:mt-3" style={{ animationDelay: '240ms' }}>
+                <span className="vision-heading-accent">{locale === 'fr' ? 'Transmettre' : locale === 'de' ? 'Erfahrung weitergeben.' : 'Pass on experience.'}</span>{locale === 'fr' ? ' l’expérience.' : ''}
               </span>
-              <span className="mt-2 block sm:mt-3"><span className="text-accent">{locale === 'fr' ? 'Faire grandir' : locale === 'de' ? 'Ambitionen wachsen lassen.' : 'Grow ambition.'}</span>{locale === 'fr' ? ' les ambitions.' : ''}</span>
+              <span className="vision-heading-line mt-2 block sm:mt-3" style={{ animationDelay: '380ms' }}><span className="vision-heading-accent">{locale === 'fr' ? 'Faire grandir' : locale === 'de' ? 'Ambitionen wachsen lassen.' : 'Grow ambition.'}</span>{locale === 'fr' ? ' les ambitions.' : ''}</span>
             </h2>
           </RevealOnScroll>
 
           <div className="mx-auto mt-12 grid max-w-6xl gap-10 border-t border-white/10 pt-9 sm:mt-14 sm:grid-cols-2 sm:gap-12 sm:pt-12 lg:mt-16 lg:gap-20">
             <RevealOnScroll delayMs={80}>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-accent">{t.visionEyebrow}</p>
-              <h3 className="font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">{t.visionTitle}</h3>
+              <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-accent"><span className="h-px w-8 bg-accent" />{t.visionEyebrow}</p>
+              <h3 className="vision-card-title font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">
+                <span className="vision-heading-accent">{visionTitleParts[0]}</span>{visionTitleParts.length > 1 ? ` ${visionTitleParts.slice(1).join(' ')}` : ''}
+              </h3>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{t.visionBody}</p>
             </RevealOnScroll>
 
             <RevealOnScroll delayMs={150}>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-accent">{t.missionEyebrow}</p>
-              <h3 className="font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">{t.missionTitle}</h3>
+              <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-accent"><span className="h-px w-8 bg-accent" />{t.missionEyebrow}</p>
+              <h3 className="vision-card-title font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">
+                <span className="vision-heading-accent">{missionTitleParts[0]}</span>{missionTitleParts.length > 1 ? ` ${missionTitleParts.slice(1).join(' ')}` : ''}
+              </h3>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{t.missionLead}</p>
             </RevealOnScroll>
           </div>
