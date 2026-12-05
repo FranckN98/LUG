@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import type { Locale } from '@/i18n/config';
 
 type AnimatedStatProps = {
   value: number;
   suffix?: string;
   label: string;
+  complement?: string;
+  locale: Locale;
   className?: string;
 };
 
-export function AnimatedStat({ value, suffix = '', label, className = '' }: AnimatedStatProps) {
+export function AnimatedStat({ value, suffix = '', label, complement, locale, className = '' }: AnimatedStatProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState(0);
   const [done, setDone] = useState(false);
@@ -54,13 +57,12 @@ export function AnimatedStat({ value, suffix = '', label, className = '' }: Anim
       ref={ref}
       className={`rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
     >
-      <p
-        className={`text-4xl sm:text-5xl font-bold text-white tabular-nums tracking-tight ${done ? 'stat-pop' : ''}`}
-      >
-        {display}
+      <p className={`text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl xl:text-5xl ${done ? 'stat-pop' : ''}`}>
+        {display.toLocaleString(locale === 'fr' ? 'fr-FR' : locale === 'de' ? 'de-DE' : 'en-US')}
         {suffix}
       </p>
-      <p className="mt-2 text-sm text-white/75 max-w-[14rem] mx-auto leading-snug">{label}</p>
+      <p className="mx-auto mt-2 max-w-[14rem] text-xs font-semibold leading-snug text-white/80 sm:text-sm">{label}</p>
+      {complement && <p className="mx-auto mt-1.5 max-w-[14rem] text-[10px] leading-snug text-white/50 sm:text-xs">{complement}</p>}
     </div>
   );
 }

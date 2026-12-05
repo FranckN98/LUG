@@ -27,6 +27,9 @@ export async function POST(req: NextRequest) {
     labelDe,
     labelEn,
     labelFr,
+    complementDe,
+    complementEn,
+    complementFr,
     valueNumber,
     suffix,
     valueText,
@@ -37,8 +40,8 @@ export async function POST(req: NextRequest) {
   if (!page || (page !== 'home' && page !== 'blog')) {
     return NextResponse.json({ error: 'Page invalide (home|blog).' }, { status: 400 });
   }
-  if (!labelEn?.trim()) {
-    return NextResponse.json({ error: 'Le libellé EN est requis.' }, { status: 400 });
+  if (!labelEn?.trim() || (page === 'home' && (!labelFr?.trim() || !labelDe?.trim()))) {
+    return NextResponse.json({ error: 'Chaque KPI de l’accueil doit avoir un libellé dans les trois langues.' }, { status: 400 });
   }
 
   const stat = await prisma.siteStat.create({
@@ -47,6 +50,9 @@ export async function POST(req: NextRequest) {
       labelDe: labelDe ?? labelEn,
       labelEn,
       labelFr: labelFr ?? labelEn,
+      complementDe: complementDe ?? null,
+      complementEn: complementEn ?? null,
+      complementFr: complementFr ?? null,
       valueNumber: typeof valueNumber === 'number' ? valueNumber : (valueNumber ? Number(valueNumber) : null),
       suffix: suffix ?? '',
       valueText: valueText ?? null,

@@ -7,8 +7,20 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (unauthorized) return unauthorized;
 
   const data = await req.json();
+  const existing = await prisma.siteStat.findUnique({ where: { id: params.id } });
+  if (!existing) return NextResponse.json({ error: 'KPI introuvable.' }, { status: 404 });
+  if (existing.page === 'home') {
+    const labels = {
+      labelDe: data.labelDe ?? existing.labelDe,
+      labelEn: data.labelEn ?? existing.labelEn,
+      labelFr: data.labelFr ?? existing.labelFr,
+    };
+    if (!labels.labelDe.trim() || !labels.labelEn.trim() || !labels.labelFr.trim()) {
+      return NextResponse.json({ error: 'Chaque KPI de l’accueil doit avoir un libellé dans les trois langues.' }, { status: 400 });
+    }
+  }
   const updateData: Record<string, unknown> = {};
-  for (const key of ['page', 'labelDe', 'labelEn', 'labelFr', 'suffix', 'valueText', 'isActive']) {
+  for (const key of ['page', 'labelDe', 'labelEn', 'labelFr', 'complementDe', 'complementEn', 'complementFr', 'suffix', 'valueText', 'isActive']) {
     if (Object.prototype.hasOwnProperty.call(data, key)) updateData[key] = data[key];
   }
   if (Object.prototype.hasOwnProperty.call(data, 'valueNumber')) {

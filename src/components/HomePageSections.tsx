@@ -9,9 +9,11 @@ import { AnimatedStat } from '@/components/AnimatedStat';
 import { PhotoStrip } from '@/components/PhotoStrip';
 import type { HomeCopy } from '@/content/home';
 import { programHref } from '@/content/home';
+import type { HomeFormatsCopy } from '@/content/home-formats';
 import type { Locale } from '@/i18n/config';
 import { whoWeAreHref } from '@/lib/whoWeAreRoutes';
 import { BusinessTourVideoPlayer } from '@/components/BusinessTourVideoPlayer';
+import { HomeFormatsSection } from '@/components/HomeFormatsSection';
 
 function IconUsers() {
   return (
@@ -123,40 +125,37 @@ type Props = {
   joinWhatsAppUrl: string;
   locale: Locale;
   communityPhotos?: Array<{ src: string; alt?: string }>;
+  stats: HomeCopy['stats'];
+  formats: HomeFormatsCopy;
 };
 
-export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos }: Props) {
+export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos, stats, formats }: Props) {
   const moments = momentsCopy[locale];
   const photos = communityPhotos ?? [];
 
   return (
     <>
-      {/* Problem */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-gray-50/80 to-white py-20 sm:py-28">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(140,26,26,0.08),transparent)]" />
-        <FloatingShapes tone="light" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
-          <RevealOnScroll>
-            <SectionHeading
-              eyebrow={t.problemEyebrow}
-              title={t.problemTitle}
-              subtitle={t.problemLead}
-            />
-          </RevealOnScroll>
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
-            {t.problemPoints.map((point, i) => (
-              <RevealOnScroll key={i} delayMs={i * 80} className="h-full">
-                <div className="h-full rounded-2xl border border-gray-100/80 border-t-2 border-t-accent/60 bg-white p-7 sm:p-8 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] backdrop-blur-sm card-hover-lift">
-                  <span className="text-accent font-display text-3xl font-bold tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <p className="mt-3 text-gray-700 leading-relaxed">{point}</p>
-                </div>
-              </RevealOnScroll>
-            ))}
-          </div>
+      {/* Proof points — first section immediately after the hero */}
+      <section className="relative overflow-hidden py-8 text-white sm:py-10 lg:py-12">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary-dark via-primary to-primary-dark" />
+        <div className="pointer-events-none absolute inset-0 opacity-15" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(255,255,255,.25), transparent 35%), radial-gradient(circle at 80% 70%, rgba(233,140,11,.25), transparent 38%)' }} />
+        <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:grid-cols-3 sm:gap-4 sm:px-6 lg:grid-cols-6 lg:gap-3">
+          {stats.slice(0, 6).map((stat, index) => (
+            <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">
+              <AnimatedStat
+                value={stat.value}
+                suffix={stat.suffix}
+                label={stat.label}
+                complement={stat.complement}
+                locale={locale}
+                className="h-full rounded-xl border-white/10 bg-white/[0.045] px-3 py-5 shadow-none sm:px-4 sm:py-6"
+              />
+            </RevealOnScroll>
+          ))}
         </div>
       </section>
+
+      <HomeFormatsSection content={formats} locale={locale} />
 
       {/* Vision — bold full-bleed statement */}
       <section className="relative py-24 sm:py-36 text-white overflow-hidden">
@@ -326,21 +325,14 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
       </section>
 
       {/* Programs */}
-      <section className="relative py-20 sm:py-28 bg-white overflow-hidden">
-        {/* subtle grid pattern */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] [background-size:42px_42px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
-        />
-        {/* soft ambient backdrop */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(140,26,26,0.05),transparent_55%),radial-gradient(circle_at_85%_80%,rgba(245,184,46,0.06),transparent_55%)]" />
-        {/* floating orbs */}
-        <div aria-hidden className="pointer-events-none absolute top-1/4 -left-24 h-72 w-72 rounded-full bg-primary/[0.04] blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute bottom-1/4 -right-24 h-80 w-80 rounded-full bg-accent/[0.05] blur-3xl" />
-        {/* top & bottom hairline gradients */}
+      <section className="relative overflow-hidden bg-white py-20 sm:py-28">
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] [background-size:42px_42px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(140,26,26,0.05),transparent_55%),radial-gradient(circle_at_85%_80%,rgba(245,184,46,0.06),transparent_55%)]" />
+        <div aria-hidden className="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-primary/[0.04] blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 bottom-1/4 h-80 w-80 rounded-full bg-accent/[0.05] blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/25 to-transparent" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <RevealOnScroll>
             <SectionHeading
               eyebrow={t.programsEyebrow}
@@ -422,24 +414,6 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                   </p>
                 </div>
               </RevealOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="relative py-20 sm:py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-dark via-primary to-primary-dark" />
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.07'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {t.stats.map((s) => (
-              <AnimatedStat key={s.label} value={s.value} suffix={s.suffix} label={s.label} />
             ))}
           </div>
         </div>

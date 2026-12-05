@@ -3,7 +3,7 @@ import type { Locale } from '@/i18n/config';
 export type HomeProgram = { title: string; desc: string; hrefKey: 'workshops' | 'mentoring' | 'conference' | 'events' | 'partners' };
 export type HomeProfile = { title: string; role: string; body: string };
 export type HomeValue = { title: string; desc: string };
-export type HomeStat = { value: number; suffix: string; label: string };
+export type HomeStat = { value: number; suffix: string; label: string; complement?: string };
 
 export type HomeCopy = {
   heroTitle: string;
@@ -171,9 +171,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Mut', desc: 'Zu den eigenen Ambitionen stehen und den eigenen Weg gehen.' },
     ],
     stats: [
-      { value: 500, suffix: '+', label: 'Community-Mitglieder & Teilnehmende' },
-      { value: 50, suffix: '+', label: 'Mentor:innen & Speaker:innen' },
-      { value: 15, suffix: '+', label: 'Partner & Universitäten' },
+      { value: 45, suffix: '', label: 'Eingeladene Speaker' },
+      { value: 50, suffix: '', label: 'Versammelte Teilnehmende' },
+      { value: 20, suffix: '', label: 'Mobilisierte Partner' },
+      { value: 4, suffix: '', label: 'Produzierte Dokumentationen', complement: 'Unternehmertum und Business' },
+      { value: 2, suffix: '', label: 'Ausgaben', complement: 'Vor jeder Veranstaltung abgeschlossen' },
+      { value: 7500, suffix: '', label: 'Follower insgesamt', complement: 'Auf unseren verschiedenen Netzwerken' },
     ],
     ctaBandTitle: 'Deine Ambitionen verdienen die richtigen Begegnungen.',
     ctaBandSubtitle: 'Schließe dich Menschen an, die lernen, unternehmen und Erfahrungen weitergeben wollen.',
@@ -288,9 +291,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Boldness', desc: 'Own your ambitions and dare to shape your path.' },
     ],
     stats: [
-      { value: 500, suffix: '+', label: 'Community members reached' },
-      { value: 50, suffix: '+', label: 'Mentors & speakers' },
-      { value: 15, suffix: '+', label: 'Partners & universities' },
+      { value: 45, suffix: '', label: 'Guest speakers' },
+      { value: 50, suffix: '', label: 'Participants gathered' },
+      { value: 20, suffix: '', label: 'Partners mobilised' },
+      { value: 4, suffix: '', label: 'Documentaries produced', complement: 'Entrepreneurship and business' },
+      { value: 2, suffix: '', label: 'Editions', complement: 'Completed before each event' },
+      { value: 7500, suffix: '', label: 'Total followers', complement: 'Across our different social networks' },
     ],
     ctaBandTitle: 'Your ambitions deserve the right encounters.',
     ctaBandSubtitle: 'Join people who want to learn, build and pass experience on.',
@@ -405,9 +411,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Audace', desc: 'Assumer ses ambitions et oser sa propre voie.' },
     ],
     stats: [
-      { value: 500, suffix: '+', label: 'Membres et participant.e.s' },
-      { value: 50, suffix: '+', label: 'Mentors et intervenant.e.s' },
-      { value: 15, suffix: '+', label: 'Partenaires et universités' },
+      { value: 45, suffix: '', label: 'Intervenants invités' },
+      { value: 50, suffix: '', label: 'Participants réunis' },
+      { value: 20, suffix: '', label: 'Partenaires mobilisés' },
+      { value: 4, suffix: '', label: 'Documentaires réalisés', complement: 'Entrepreneuriat et business' },
+      { value: 2, suffix: '', label: 'Éditions', complement: 'Complètes avant chaque événement' },
+      { value: 7500, suffix: '', label: 'Abonnés cumulés', complement: 'Sur nos différents réseaux' },
     ],
     ctaBandTitle: 'Tes ambitions méritent les bonnes rencontres.',
     ctaBandSubtitle: 'Rejoins celles et ceux qui veulent apprendre, entreprendre et transmettre.',

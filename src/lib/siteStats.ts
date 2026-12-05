@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n/config';
 import { prisma } from '@/lib/prisma';
 
-export type HomeStat = { value: number; suffix: string; label: string };
+export type HomeStat = { value: number; suffix: string; label: string; complement?: string };
 export type BlogStat = { value: string; label: string };
 
 type DefaultStat = {
@@ -9,6 +9,9 @@ type DefaultStat = {
   labelDe: string;
   labelEn: string;
   labelFr: string;
+  complementDe?: string | null;
+  complementEn?: string | null;
+  complementFr?: string | null;
   valueNumber: number | null;
   suffix: string;
   valueText: string | null;
@@ -16,36 +19,63 @@ type DefaultStat = {
 };
 
 const DEFAULT_STATS: DefaultStat[] = [
-  // Home
+  // Home: approved proof points shown directly below the hero.
   {
     page: 'home',
-    valueNumber: 500,
-    suffix: '+',
+    valueNumber: 45,
+    suffix: '',
     valueText: null,
     displayOrder: 0,
-    labelDe: 'Community-Mitglieder & Teilnehmende',
-    labelEn: 'Community members reached',
-    labelFr: 'Membres et participant.e.s',
+    labelDe: 'Eingeladene Speaker',
+    labelEn: 'Guest speakers',
+    labelFr: 'Intervenants invités',
   },
   {
     page: 'home',
     valueNumber: 50,
-    suffix: '+',
+    suffix: '',
     valueText: null,
     displayOrder: 1,
-    labelDe: 'Mentor:innen & Speaker:innen',
-    labelEn: 'Mentors & speakers',
-    labelFr: 'Mentors et intervenant.e.s',
+    labelDe: 'Versammelte Teilnehmende',
+    labelEn: 'Participants gathered',
+    labelFr: 'Participants réunis',
   },
   {
     page: 'home',
-    valueNumber: 15,
-    suffix: '+',
+    valueNumber: 20,
+    suffix: '',
     valueText: null,
     displayOrder: 2,
-    labelDe: 'Partner & Universitäten',
-    labelEn: 'Partners & universities',
-    labelFr: 'Partenaires et universités',
+    labelDe: 'Mobilisierte Partner',
+    labelEn: 'Partners mobilised',
+    labelFr: 'Partenaires mobilisés',
+  },
+  {
+    page: 'home',
+    valueNumber: 4,
+    suffix: '',
+    valueText: null,
+    displayOrder: 3,
+    labelDe: 'Produzierte Dokumentationen', labelEn: 'Documentaries produced', labelFr: 'Documentaires réalisés',
+    complementDe: 'Unternehmertum und Business', complementEn: 'Entrepreneurship and business', complementFr: 'Entrepreneuriat et business',
+  },
+  {
+    page: 'home',
+    valueNumber: 2,
+    suffix: '',
+    valueText: null,
+    displayOrder: 4,
+    labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions',
+    complementDe: 'Vor jeder Veranstaltung abgeschlossen', complementEn: 'Completed before each event', complementFr: 'Complètes avant chaque événement',
+  },
+  {
+    page: 'home',
+    valueNumber: 7500,
+    suffix: '',
+    valueText: null,
+    displayOrder: 5,
+    labelDe: 'Follower insgesamt', labelEn: 'Total followers', labelFr: 'Abonnés cumulés',
+    complementDe: 'Auf unseren verschiedenen Netzwerken', complementEn: 'Across our different social networks', complementFr: 'Sur nos différents réseaux',
   },
   // Blog
   {
@@ -103,6 +133,9 @@ export async function ensureDefaultStats(page?: 'home' | 'blog'): Promise<void> 
               labelDe: s.labelDe,
               labelEn: s.labelEn,
               labelFr: s.labelFr,
+              complementDe: s.complementDe,
+              complementEn: s.complementEn,
+              complementFr: s.complementFr,
               valueNumber: s.valueNumber,
               suffix: s.suffix,
               valueText: s.valueText,
@@ -129,7 +162,8 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
     return rows.map((r) => ({
       value: r.valueNumber ?? 0,
       suffix: r.suffix ?? '',
-      label: pickLabel(loc, r),
+      label: loc === 'fr' ? r.labelFr : loc === 'de' ? r.labelDe : r.labelEn,
+      complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
     }));
   } catch {
     return null;

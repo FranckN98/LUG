@@ -3,6 +3,7 @@ import HeroCarousel from '@/components/HeroCarousel';
 import { HomePageSections } from '@/components/HomePageSections';
 import type { Locale } from '@/i18n/config';
 import { homeContent } from '@/content/home';
+import { homeFormatsContent, type HomeFormatsCopy } from '@/content/home-formats';
 import { getWhatsAppJoinUrl } from '@/config/whatsapp';
 import { generateMetadataForPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
@@ -10,6 +11,7 @@ import { getPublicCommunityGallery } from '@/lib/communityGallery';
 import { getPublicEventGallery } from '@/lib/eventGallery';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
+import { getHomeStats } from '@/lib/siteStats';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -26,9 +28,40 @@ export default async function LocaleHomePage({
   const { locale } = await params;
   const loc = (locale === 'de' || locale === 'en' || locale === 'fr' ? locale : 'en') as Locale;
   const t = homeContent[loc];
+  const stats = await getHomeStats(loc) ?? t.stats;
+  let formats: HomeFormatsCopy = homeFormatsContent[loc];
   const base = `/${loc}`;
   const joinWhatsAppUrl = getWhatsAppJoinUrl(loc);
   const communityPhotos = await getPublicCommunityGallery();
+
+  try {
+    const [sectionCopy, cardRows] = await Promise.all([
+      prisma.homeFormatsContent.findUnique({ where: { locale: loc } }),
+      prisma.homeFormatCard.findMany({ orderBy: { slot: 'asc' } }),
+    ]);
+    const savedBySlot = new Map(cardRows.map((card) => [card.slot, card]));
+    formats = {
+      title: sectionCopy?.title ?? formats.title,
+      subtitle: sectionCopy?.subtitle ?? formats.subtitle,
+      cards: formats.cards.map((fallback) => {
+        const card = savedBySlot.get(fallback.slot);
+        if (!card) return fallback;
+        const suffix = loc.charAt(0).toUpperCase() + loc.slice(1);
+        return {
+          slot: card.slot,
+          title: card[`title${suffix}` as 'titleFr' | 'titleDe' | 'titleEn'],
+          subtitle: card[`subtitle${suffix}` as 'subtitleFr' | 'subtitleDe' | 'subtitleEn'],
+          description: card[`description${suffix}` as 'descriptionFr' | 'descriptionDe' | 'descriptionEn'],
+          imageUrl: card.imageUrl,
+          focalPointX: card.focalPointX,
+          focalPointY: card.focalPointY,
+          altText: card[`altText${suffix}` as 'altTextFr' | 'altTextDe' | 'altTextEn'],
+        };
+      }) as HomeFormatsCopy['cards'],
+    };
+  } catch {
+    // Keep the trilingual placeholder content until the new admin content is available.
+  }
 
   // ── Hero images ─────────────────────────────────────────────────────────────
   let heroImages: string[] = [];
@@ -156,7 +189,7 @@ export default async function LocaleHomePage({
         tagline={HERO_EYEBROW[loc]}
         title={heroTitle}
         subtitle={countdownHidesSubtitle ? undefined : heroSubtitle}
-        stats={t.stats}
+        stats={stats}
         primaryButton={primaryButton}
         buttons={buttons}
         autoplayInterval={6000}
@@ -168,6 +201,8 @@ export default async function LocaleHomePage({
         joinWhatsAppUrl={joinWhatsAppUrl}
         locale={loc}
         communityPhotos={communityPhotos}
+        stats={stats}
+        formats={formats}
       />
     </>
   );

@@ -116,6 +116,9 @@ model SiteStat {
   labelDe      String
   labelEn      String
   labelFr      String
+  complementDe String?  @map("complement_de")
+  complementEn String?  @map("complement_en")
+  complementFr String?  @map("complement_fr")
   valueNumber  Int?
   suffix       String?  @default("")
   valueText    String?
@@ -126,6 +129,41 @@ model SiteStat {
 
   @@index([page, displayOrder])
   @@map("site_stats")
+}
+
+model HomeFormatsContent {
+  id        String   @id @default(uuid())
+  locale    String   @unique
+  title     String
+  subtitle  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("home_formats_contents")
+}
+
+model HomeFormatCard {
+  id             String   @id @default(uuid())
+  slot           Int      @unique
+  titleDe        String
+  titleEn        String
+  titleFr        String
+  subtitleDe     String
+  subtitleEn     String
+  subtitleFr     String
+  descriptionDe  String
+  descriptionEn  String
+  descriptionFr  String
+  imageUrl       String   @default("") @map("image_url")
+  focalPointX    Int      @default(50) @map("focal_point_x")
+  focalPointY    Int      @default(50) @map("focal_point_y")
+  altTextDe      String   @default("") @map("alt_text_de")
+  altTextEn      String   @default("") @map("alt_text_en")
+  altTextFr      String   @default("") @map("alt_text_fr")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("home_format_cards")
 }
 
 model TeamMember {

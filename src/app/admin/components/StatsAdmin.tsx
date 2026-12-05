@@ -9,6 +9,9 @@ type Stat = {
   labelDe: string;
   labelEn: string;
   labelFr: string;
+  complementDe: string | null;
+  complementEn: string | null;
+  complementFr: string | null;
   valueNumber: number | null;
   suffix: string | null;
   valueText: string | null;
@@ -20,7 +23,7 @@ const PAGES: Array<{ key: 'home' | 'blog'; title: string; subtitle: string }> = 
   {
     key: 'home',
     title: "Page d'accueil",
-    subtitle: 'Compteurs animés affichés sur la section Stats de la home (3 attendus).',
+    subtitle: 'Six compteurs animés affichés immédiatement sous le hero de la page d’accueil.',
   },
   {
     key: 'blog',
@@ -34,6 +37,9 @@ const EMPTY: Omit<Stat, 'id'> = {
   labelDe: '',
   labelEn: '',
   labelFr: '',
+  complementDe: '',
+  complementEn: '',
+  complementFr: '',
   valueNumber: null,
   suffix: '',
   valueText: '',
@@ -73,9 +79,10 @@ export default function StatsAdmin() {
   }
 
   async function createStat() {
-    if (!draft.labelEn.trim()) {
-      setError('Le libellé (EN) est obligatoire.');
-      adminNotify.error('Le libellé (EN) est obligatoire.');
+    if (!draft.labelEn.trim() || (draft.page === 'home' && (!draft.labelFr.trim() || !draft.labelDe.trim()))) {
+      const message = draft.page === 'home' ? 'Renseignez le libellé dans les trois langues.' : 'Le libellé (EN) est obligatoire.';
+      setError(message);
+      adminNotify.error(message);
       return;
     }
     setSavingId('__new');
@@ -295,6 +302,9 @@ function StatRow({
             labelDe: draft.labelDe,
             labelEn: draft.labelEn,
             labelFr: draft.labelFr,
+            complementDe: draft.complementDe,
+            complementEn: draft.complementEn,
+            complementFr: draft.complementFr,
             valueNumber: draft.valueNumber,
             suffix: draft.suffix,
             valueText: draft.valueText,
@@ -370,13 +380,35 @@ function StatFields({
         </div>
       </div>
 
+      {page === 'home' && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(['Fr', 'En', 'De'] as const).map((lang) => {
+            const key = `complement${lang}` as 'complementFr' | 'complementEn' | 'complementDe';
+            return (
+              <div key={lang}>
+                <label className="mb-1.5 block text-[0.65rem] font-semibold uppercase tracking-wider text-white/45">
+                  Complément ({lang.toUpperCase()})
+                </label>
+                <input
+                  type="text"
+                  value={value[key] ?? ''}
+                  onChange={(e) => onChange({ [key]: e.target.value } as Partial<Stat>)}
+                  placeholder="(optionnel)"
+                  className={inputCls}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {(['Fr', 'En', 'De'] as const).map((lang) => {
           const key = `label${lang}` as 'labelFr' | 'labelEn' | 'labelDe';
           return (
             <div key={lang}>
               <label className="block text-[0.65rem] font-semibold text-white/45 uppercase tracking-wider mb-1.5">
-                Libellé ({lang.toUpperCase()}){lang === 'En' && <span className="text-accent/70"> *</span>}
+                Libellé ({lang.toUpperCase()}){(page === 'home' || lang === 'En') && <span className="text-accent/70"> *</span>}
               </label>
               <input
                 type="text"

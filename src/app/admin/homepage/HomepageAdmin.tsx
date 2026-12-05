@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import SiteConfigAdmin from './SiteConfigAdmin';
+import HomepageFormatsAdmin from './HomepageFormatsAdmin';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -642,11 +643,11 @@ function HeroButtonsAdmin() {
 // Main component — tabbed
 // ═══════════════════════════════════════════════════════════════════════════════
 
-type TabKey = 'hero-images' | 'hero-buttons' | 'header';
+type TabKey = 'hero-images' | 'hero-buttons' | 'formats' | 'header';
 
 function parseTabFromHash(hash: string): TabKey {
   const v = hash.replace(/^/, '');
-  if (v === 'hero-buttons' || v === 'header' || v === 'hero-images') return v;
+  if (v === 'hero-buttons' || v === 'formats' || v === 'header' || v === 'hero-images') return v;
   return 'hero-images';
 }
 
@@ -683,6 +684,7 @@ export default function HomepageAdmin() {
   const TABS: { key: TabKey; label: string; icon: string; badge: string | number | null }[] = [
     { key: 'hero-images',  label: 'Images Hero',         icon: '🖼️', badge: imageCount },
     { key: 'hero-buttons', label: 'Boutons Hero',        icon: '🔘', badge: 3 },
+    { key: 'formats',      label: 'Formats & images',    icon: '🎬', badge: 3 },
     { key: 'header',       label: 'Header & Membership', icon: '⚙️', badge: 2 },
   ];
 
@@ -728,6 +730,7 @@ export default function HomepageAdmin() {
 
       {tab === 'hero-images'  && <HeroAdmin />}
       {tab === 'hero-buttons' && <HeroButtonsAdmin />}
+      {tab === 'formats'      && <HomepageFormatsAdmin />}
       {tab === 'header'       && <SiteConfigAdmin />}
     </div>
   );
