@@ -61,7 +61,6 @@ const DEFAULT_STATS: DefaultStat[] = [
     valueText: null,
     displayOrder: 3,
     labelDe: 'Produzierte Dokumentationen', labelEn: 'Documentaries produced', labelFr: 'Documentaires réalisés',
-    complementDe: 'Unternehmertum und Business', complementEn: 'Entrepreneurship and business', complementFr: 'Entrepreneuriat et business',
     emoji: '🎬',
   },
   {
@@ -71,7 +70,7 @@ const DEFAULT_STATS: DefaultStat[] = [
     valueText: null,
     displayOrder: 4,
     labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions',
-    complementDe: 'Vor jeder Veranstaltung abgeschlossen', complementEn: 'Completed before each event', complementFr: 'Complètes avant chaque événement',
+    complementDe: '3 Wochen vorher ausverkauft', complementEn: 'Sold out 3 weeks in advance', complementFr: 'Complet 3 semaines avant',
     emoji: '📅',
   },
   {
@@ -81,7 +80,6 @@ const DEFAULT_STATS: DefaultStat[] = [
     valueText: null,
     displayOrder: 5,
     labelDe: 'Follower insgesamt', labelEn: 'Total followers', labelFr: 'Abonnés cumulés',
-    complementDe: 'Auf unseren verschiedenen Netzwerken', complementEn: 'Across our different social networks', complementFr: 'Sur nos différents réseaux',
     emoji: '🌐',
   },
   // Blog

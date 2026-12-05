@@ -64,14 +64,14 @@ export function AnimatedStat({ value, prefix = '', suffix = '', label, complemen
       ref={ref}
       className={`rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
     >
-      {emoji && <p className="mb-2 text-2xl leading-none sm:text-3xl" aria-hidden="true">{emoji}</p>}
-      <p className={`text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl xl:text-5xl ${done ? 'stat-pop' : ''}`}>
+      {emoji && <p className="mb-1.5 text-xl leading-none sm:text-2xl" aria-hidden="true">{emoji}</p>}
+      <p className={`text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl xl:text-4xl ${done ? 'stat-pop' : ''}`}>
         <span className="inline-block text-center" style={{ minWidth: `${finalValueWidth}ch` }}>
           {prefix}{formattedValue}{suffix}
         </span>
       </p>
-      <p className="mx-auto mt-2 max-w-[14rem] text-xs font-semibold leading-snug text-white/80 sm:text-sm">{label}</p>
-      {complement && <p className="mx-auto mt-1.5 max-w-[14rem] text-[10px] leading-snug text-white/50 sm:text-xs">{complement}</p>}
+      <p className="mx-auto mt-1.5 max-w-[14rem] text-xs font-semibold leading-snug text-white/80 sm:text-sm">{label}</p>
+      {complement && <p className="mx-auto mt-1 max-w-[14rem] text-[10px] leading-snug text-white/50 sm:text-xs">{complement}</p>}
     </div>
   );
 }
