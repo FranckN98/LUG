@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { locales, localeNames, type Locale } from '@/i18n/config';
@@ -175,6 +175,7 @@ export function Header({
     isHomePage ||
     pathname.startsWith(`/${locale}/events`) ||
     pathname.startsWith(`/${locale}/partners`) ||
+    pathname.startsWith(`/${locale}/blog-impact`) ||
     isWhoWeArePathname(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [surface, setSurface] = useState<HeaderSurface>(() =>
@@ -215,6 +216,15 @@ export function Header({
       dark: luminance < 0.56,
     });
   }, [menuOpen]);
+
+  useLayoutEffect(() => {
+    setSurface(startsWithDarkHero ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE);
+    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
+    const hero = document.querySelector('[data-header-hero], [aria-label="Hero carousel"]');
+    const heroBounds = hero?.getBoundingClientRect();
+    setIsHeroSurface(Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0));
+    updateSurface();
+  }, [pathname, startsWithDarkHero, updateSurface]);
 
   useEffect(() => {
     let frame = 0;
@@ -272,8 +282,8 @@ export function Header({
           : transparentHero
             ? 'border-transparent shadow-none backdrop-blur-none'
             : darkSurface
-              ? 'border-white/10 shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)] backdrop-blur-xl'
-              : 'border-gray-200/70 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
+                    ? 'border-transparent shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)] backdrop-blur-xl'
+                    : 'border-transparent shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
