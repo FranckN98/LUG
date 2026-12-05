@@ -100,7 +100,7 @@ function Logo({ logoUrl, darkSurface }: { logoUrl?: string | null; darkSurface: 
         <img
           src={logoSrc}
           alt="Level Up in Germany"
-          className={`relative transition-[filter] duration-500 ${error ? 'hidden' : ''}`}
+          className={`relative origin-left scale-[1.11] transition-[filter] duration-500 ${error ? 'hidden' : ''}`}
           style={{ filter: darkSurface && isDefaultLogo ? 'brightness(0) invert(1) drop-shadow(0 1px 5px rgba(0,0,0,.35))' : undefined }}
           width={120}
           height={120}
