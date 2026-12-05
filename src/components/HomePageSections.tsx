@@ -145,7 +145,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                 <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">
                   <AnimatedStat
                     value={stat.value}
-                    prefix="+"
+                    prefix={index < 3 ? '+' : ''}
                     suffix={stat.suffix}
                     label={stat.label}
                     complement={stat.complement}
