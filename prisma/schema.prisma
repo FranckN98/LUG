@@ -424,6 +424,38 @@ model TeamCategory {
   @@map("team_categories")
 }
 
+model WhoWeAreContent {
+  id                 String   @id @default(uuid())
+  locale             String   @unique
+  title              String
+  heroWatermark      String   @map("hero_watermark")
+  heroEyebrow        String   @map("hero_eyebrow")
+  heroLead           String   @map("hero_lead")
+  allCategoriesLabel String   @map("all_categories_label")
+  teamFilterLabel    String   @map("team_filter_label")
+  storyHeading       String   @map("story_heading")
+  storyWatermark     String   @map("story_watermark")
+  storyLeftFirst     String   @map("story_left_first")
+  storyLeftSecond    String   @map("story_left_second")
+  storyHighlight     String   @map("story_highlight")
+  storyRightFirst    String   @map("story_right_first")
+  storyRightSecond   String   @map("story_right_second")
+  visionHeading      String   @map("vision_heading")
+  visionLead         String   @map("vision_lead")
+  visionEmphasisOne  String   @map("vision_emphasis_one")
+  visionMiddle       String   @map("vision_middle")
+  visionEmphasisTwo  String   @map("vision_emphasis_two")
+  visionEnding       String   @map("vision_ending")
+  ctaEyebrow         String   @map("cta_eyebrow")
+  ctaHeading         String   @map("cta_heading")
+  ctaContactLabel    String   @map("cta_contact_label")
+  ctaMembershipLabel String   @map("cta_membership_label")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("who_we_are_contents")
+}
+
 model Media {
   id        String   @id @default(uuid())
   filename  String

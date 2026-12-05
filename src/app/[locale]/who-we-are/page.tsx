@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
 import { CORE_TEAM_MEMBERS } from '@/content/core-team';
-import { whoWeAreContent } from '@/content/who-we-are';
+import { whoWeAreContent, type WhoWeArePageCopy } from '@/content/who-we-are';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { generateMetadataForPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
@@ -17,7 +17,17 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 export default async function WhoWeArePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const loc = (locale === 'de' || locale === 'en' || locale === 'fr' ? locale : 'de') as Locale;
-  const t = whoWeAreContent[loc];
+  let t: WhoWeArePageCopy = whoWeAreContent[loc];
+
+  try {
+    const storedCopy = await prisma.whoWeAreContent.findUnique({ where: { locale: loc } });
+    if (storedCopy) {
+      const { id: _id, locale: _locale, createdAt: _createdAt, updatedAt: _updatedAt, ...pageCopy } = storedCopy;
+      t = pageCopy;
+    }
+  } catch {
+    // Use the current translated copy until the content table is migrated.
+  }
 
   // Fetch DB bios and merge with static data
   let dbRows: {
@@ -68,9 +78,9 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           name: db.name,
           image: db.imageUrl || fallback?.image || '/team/core-01.png',
           role: {
-            de: db.roleDe || fallback?.role.de || 'Teammitglied',
-            en: db.roleEn || fallback?.role.en || 'Team member',
-            fr: db.roleFr || fallback?.role.fr || 'Membre de l’équipe',
+            de: db.roleDe ?? '',
+            en: db.roleEn ?? '',
+            fr: db.roleFr ?? '',
           },
           bio: { de: db.bioDe ?? '', en: db.bioEn ?? '', fr: db.bioFr ?? '' },
           linkedin: db.linkedin || undefined,
@@ -100,19 +110,19 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           className="pointer-events-none select-none absolute right-6 top-1/2 -translate-y-1/2 text-[12rem] sm:text-[18rem] font-black leading-none text-white/[0.03]"
           aria-hidden
         >
-          TEAM
+          {t.heroWatermark}
         </span>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 pt-20 sm:pt-24 w-full">
           <RevealOnScroll>
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] text-accent mb-4">
-              {t.team.heading}
+              {t.heroEyebrow}
             </p>
             <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-white text-balance leading-[1.02] max-w-3xl font-display">
               {t.title}
             </h1>
             <p className="mt-5 text-base sm:text-lg text-white/65 max-w-xl leading-relaxed font-sans">
-              {t.team.lead}
+              {t.heroLead}
             </p>
           </RevealOnScroll>
         </div>
@@ -131,7 +141,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
           <RevealOnScroll>
-            <TeamDirectory members={sourceMembers} locale={loc} categories={publicCategories} />
+            <TeamDirectory members={sourceMembers} locale={loc} categories={publicCategories} allLabel={t.allCategoriesLabel} filterLabel={t.teamFilterLabel} />
           </RevealOnScroll>
         </div>
       </section>
@@ -148,7 +158,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           className="pointer-events-none select-none absolute -bottom-8 right-0 text-[10rem] sm:text-[16rem] font-black leading-none text-white/[0.025] tracking-tighter"
           aria-hidden
         >
-          STORY
+          {t.storyWatermark}
         </span>
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
@@ -158,7 +168,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
             <div className="flex items-center gap-4 mb-14">
               <div className="h-px w-10 bg-accent" />
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
-                {t.story.heading}
+                {t.storyHeading}
               </p>
             </div>
           </RevealOnScroll>
@@ -167,7 +177,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           <RevealOnScroll delayMs={60}>
             <blockquote className="text-3xl sm:text-4xl md:text-5xl font-display font-semibold text-white leading-[1.2] text-balance mb-10 max-w-3xl">
               <span className="text-accent">&ldquo;</span>
-              {t.story.highlight}
+              {t.storyHighlight}
               <span className="text-accent">&rdquo;</span>
             </blockquote>
             <div className="h-[2px] w-20 bg-gradient-to-r from-accent to-primary mb-14" />
@@ -177,28 +187,15 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           <div className="grid sm:grid-cols-2 gap-8 sm:gap-16">
             <RevealOnScroll delayMs={100}>
               <div className="space-y-5">
-                {t.story.lines.map((line, i) => (
-                  <p key={i} className="text-base sm:text-lg text-white/70 leading-relaxed">
-                    {line}
-                  </p>
-                ))}
+                <p className="text-base sm:text-lg text-white/70 leading-relaxed">{t.storyLeftFirst}</p>
+                <p className="text-base sm:text-lg text-white/70 leading-relaxed">{t.storyLeftSecond}</p>
               </div>
             </RevealOnScroll>
 
             <RevealOnScroll delayMs={160}>
               <div className="space-y-5">
-                {t.story.afterHighlight.map((line, i) => (
-                  <p
-                    key={i}
-                    className={`leading-relaxed ${
-                      i === t.story.afterHighlight.length - 1
-                        ? 'text-base sm:text-lg font-semibold text-accent'
-                        : 'text-base sm:text-lg text-white/70'
-                    }`}
-                  >
-                    {line}
-                  </p>
-                ))}
+                <p className="text-base sm:text-lg text-white/70 leading-relaxed">{t.storyRightFirst}</p>
+                <p className="text-base sm:text-lg font-semibold text-accent leading-relaxed">{t.storyRightSecond}</p>
               </div>
             </RevealOnScroll>
           </div>
@@ -214,40 +211,18 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
           <RevealOnScroll>
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-accent mb-6">
-              {t.vision.heading}
+              {t.visionHeading}
             </p>
           </RevealOnScroll>
 
           <RevealOnScroll delayMs={80}>
             <div className="max-w-3xl">
               <p className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-white leading-snug text-balance">
-                {locale === 'de' && (
-                  <>
-                    Wir bauen die Brücke zwischen denen, die{' '}
-                    <span className="text-accent">schon weiter sind</span>, und denen,
-                    die gerade ankommen. Damit Erfahrung weitergeht,
-                    Fehler kleiner werden und{' '}
-                    <span className="text-accent">Chancen erreichbar</span> bleiben.
-                  </>
-                )}
-                {locale === 'en' && (
-                  <>
-                    We build the bridge between people who{' '}
-                    <span className="text-accent">are already further along</span> and
-                    people who are just arriving. So that experience gets passed on,
-                    mistakes get smaller, and{' '}
-                    <span className="text-accent">opportunities stay within reach</span>.
-                  </>
-                )}
-                {locale === 'fr' && (
-                  <>
-                    Nous faisons le pont entre ceux qui{' '}
-                    <span className="text-accent">ont déjà avancé</span> et ceux qui
-                    arrivent. Pour que l&apos;expérience se partage, que les erreurs
-                    coûtent moins cher et que les{' '}
-                    <span className="text-accent">opportunités restent accessibles</span>.
-                  </>
-                )}
+                {t.visionLead}
+                <span className="text-accent">{t.visionEmphasisOne}</span>
+                {t.visionMiddle}
+                <span className="text-accent">{t.visionEmphasisTwo}</span>
+                {t.visionEnding}
               </p>
               <div className="mt-8 h-px bg-gradient-to-r from-accent/60 via-primary/40 to-transparent" />
             </div>
@@ -262,32 +237,24 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <RevealOnScroll>
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-accent mb-4">
-              {loc === 'de' ? 'Kontakt' : loc === 'fr' ? 'Contact' : 'Get in touch'}
+              {t.ctaEyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-brand-dark mb-6 text-balance">
-              {loc === 'de'
-                ? 'Treten Sie mit uns in Kontakt'
-                : loc === 'fr'
-                ? 'Entrez en contact avec nous'
-                : 'Reach out to us'}
+              {t.ctaHeading}
             </h2>
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <Link
                 href={`/${loc}/contact`}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 hover:bg-primary-light hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
               >
-                {t.ctaContact} →
+                {t.ctaContactLabel} →
               </Link>
               <Link
                 href={`/${loc}/membership`}
                 className="group inline-flex items-center justify-center gap-2 rounded-full border-2 border-accent bg-white px-8 py-3.5 text-sm font-semibold text-accent-dark shadow-sm hover:bg-accent hover:text-black hover:scale-[1.02] hover:shadow-lg hover:shadow-accent/30 active:scale-[0.98] transition-all duration-300"
               >
                 <span aria-hidden className="text-base leading-none">★</span>
-                {loc === 'de'
-                  ? 'Mitglied werden'
-                  : loc === 'fr'
-                  ? 'Devenir membre'
-                  : 'Become a member'}
+                {t.ctaMembershipLabel}
               </Link>
             </div>
           </RevealOnScroll>

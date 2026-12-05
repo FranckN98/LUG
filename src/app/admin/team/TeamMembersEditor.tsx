@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { CORE_TEAM_MEMBERS } from '@/content/core-team';
+import type { WhoWeArePageCopy } from '@/content/who-we-are';
 import { MediaPicker } from '@/app/admin/components/MediaPicker';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 
@@ -31,11 +32,38 @@ type TeamCategory = {
 
 type Props = {
   initialData: DbMember[];
+  initialPageCopy: Record<LangTab, WhoWeArePageCopy>;
 };
 
 type LangTab = 'fr' | 'de' | 'en';
 
 const LANG_LABELS: Record<LangTab, string> = { fr: 'Français', de: 'Deutsch', en: 'English' };
+
+const PAGE_COPY_FIELDS: { key: keyof WhoWeArePageCopy; label: string; rows?: number }[] = [
+  { key: 'title', label: 'Titre principal' },
+  { key: 'heroWatermark', label: 'Mot décoratif du bandeau' },
+  { key: 'heroEyebrow', label: 'Sur-titre du bandeau' },
+  { key: 'heroLead', label: 'Texte d’introduction', rows: 3 },
+  { key: 'allCategoriesLabel', label: 'Libellé « toutes les catégories »' },
+  { key: 'teamFilterLabel', label: 'Libellé accessible du filtre équipe' },
+  { key: 'storyHeading', label: 'Titre de la section histoire' },
+  { key: 'storyWatermark', label: 'Mot décoratif de l’histoire' },
+  { key: 'storyLeftFirst', label: 'Histoire — paragraphe gauche 1', rows: 3 },
+  { key: 'storyLeftSecond', label: 'Histoire — paragraphe gauche 2', rows: 3 },
+  { key: 'storyHighlight', label: 'Histoire — citation principale', rows: 3 },
+  { key: 'storyRightFirst', label: 'Histoire — paragraphe droit 1', rows: 3 },
+  { key: 'storyRightSecond', label: 'Histoire — paragraphe droit 2', rows: 3 },
+  { key: 'visionHeading', label: 'Titre de la vision' },
+  { key: 'visionLead', label: 'Vision — début de la phrase', rows: 2 },
+  { key: 'visionEmphasisOne', label: 'Vision — premier passage mis en valeur' },
+  { key: 'visionMiddle', label: 'Vision — texte central', rows: 3 },
+  { key: 'visionEmphasisTwo', label: 'Vision — second passage mis en valeur' },
+  { key: 'visionEnding', label: 'Vision — fin de la phrase' },
+  { key: 'ctaEyebrow', label: 'Contact — sur-titre' },
+  { key: 'ctaHeading', label: 'Contact — titre', rows: 2 },
+  { key: 'ctaContactLabel', label: 'Bouton contact' },
+  { key: 'ctaMembershipLabel', label: 'Bouton adhésion' },
+];
 
 function createDraftMember(index: number): DbMember {
   return {
@@ -54,20 +82,44 @@ function createDraftMember(index: number): DbMember {
   };
 }
 
-const roleByName = Object.fromEntries(CORE_TEAM_MEMBERS.map((m) => [m.name, m.role.fr]));
-
-export function TeamMembersEditor({ initialData }: Props) {
+export function TeamMembersEditor({ initialData, initialPageCopy }: Props) {
   const [members, setMembers] = useState<DbMember[]>(() => initialData);
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [activeLang, setActiveLang] = useState<LangTab>('fr');
+  const [pageCopy, setPageCopy] = useState<Record<LangTab, WhoWeArePageCopy>>(() => initialPageCopy);
+  const [savingPageCopy, setSavingPageCopy] = useState(false);
   const [categories, setCategories] = useState<TeamCategory[]>([]);
   const [categoryDraft, setCategoryDraft] = useState({ nameDe: '', nameEn: '', nameFr: '' });
   const [savingAll, setSavingAll] = useState(false);
   const [translating, setTranslating] = useState(false);
   const [translateProvider, setTranslateProvider] = useState<string | null>(null);
+
+  function updatePageCopy(field: keyof WhoWeArePageCopy, value: string) {
+    setPageCopy((prev) => ({
+      ...prev,
+      [activeLang]: { ...prev[activeLang], [field]: value },
+    }));
+  }
+
+  async function savePageCopy() {
+    setSavingPageCopy(true);
+    try {
+      const response = await fetch('/api/admin/who-we-are', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale: activeLang, ...pageCopy[activeLang] }),
+      });
+      if (!response.ok) throw new Error('Erreur serveur');
+      adminNotify.success(`Texte Who are we enregistré en ${LANG_LABELS[activeLang]}.`);
+    } catch {
+      adminNotify.error('Impossible d’enregistrer le texte de la page.');
+    } finally {
+      setSavingPageCopy(false);
+    }
+  }
 
   useEffect(() => {
     fetch('/api/admin/team-categories')
@@ -376,11 +428,11 @@ export function TeamMembersEditor({ initialData }: Props) {
     <div className="max-w-5xl px-4 py-5 sm:px-6 sm:py-6 lg:p-8">
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent/70 mb-1">
-          À PROPOS
+          PAGE PUBLIQUE
         </p>
-        <h1 className="text-2xl font-bold text-white">À PROPOS</h1>
+        <h1 className="text-2xl font-bold text-white">Who are we &amp; équipe</h1>
         <p className="mt-2 text-sm text-white/40">
-          Modifiez, ajoutez ou supprimez des membres de l&apos;équipe.
+          Gérez le texte de la page publique, les personnes, leurs rôles et les catégories.
         </p>
       </div>
 
@@ -461,12 +513,54 @@ export function TeamMembersEditor({ initialData }: Props) {
         )}
       </div>
 
+      <section className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent">Contenu Who are we</p>
+            <h2 className="mt-1 text-lg font-semibold text-white">Textes visibles sur la page publique</h2>
+            <p className="mt-1 text-xs text-white/45">Langue en cours : {LANG_LABELS[activeLang]}. Chaque version se sauvegarde séparément.</p>
+          </div>
+          <button
+            type="button"
+            onClick={savePageCopy}
+            disabled={savingPageCopy}
+            className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:bg-accent/90 disabled:cursor-wait disabled:opacity-50"
+          >
+            {savingPageCopy ? 'Enregistrement…' : `Enregistrer le texte (${activeLang.toUpperCase()})`}
+          </button>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {PAGE_COPY_FIELDS.map((field) => (
+            <label key={field.key} className="block">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                {field.label} · {activeLang.toUpperCase()}
+              </span>
+              {field.rows ? (
+                <textarea
+                  rows={field.rows}
+                  value={pageCopy[activeLang][field.key]}
+                  onChange={(event) => updatePageCopy(field.key, event.target.value)}
+                  className="w-full resize-y rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm leading-relaxed text-white placeholder-white/25 focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/40"
+                />
+              ) : (
+                <input
+                  type="text"
+                  value={pageCopy[activeLang][field.key]}
+                  onChange={(event) => updatePageCopy(field.key, event.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-white/25 focus:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/40"
+                />
+              )}
+            </label>
+          ))}
+        </div>
+      </section>
+
       {/* Category management panel */}
       <div className="mb-6 rounded-2xl border border-white/8 bg-white/3 p-4">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-accent">Catégories d’équipe</p>
-            <p className="mt-1 text-xs text-white/40">La vue « Level Up Team » affiche automatiquement tous les membres.</p>
+            <p className="mt-1 text-xs text-white/40">Ces catégories, leurs traductions et leur ordre sont partagés avec la page publique Who are we.</p>
           </div>
         </div>
 
@@ -488,8 +582,8 @@ export function TeamMembersEditor({ initialData }: Props) {
               <div className="flex items-center gap-1">
                 <button type="button" onClick={() => moveCategory(index, -1)} disabled={index === 0} className="rounded-lg border border-white/10 px-2 py-1 text-white/60 disabled:opacity-25">↑</button>
                 <button type="button" onClick={() => moveCategory(index, 1)} disabled={index === categories.length - 1} className="rounded-lg border border-white/10 px-2 py-1 text-white/60 disabled:opacity-25">↓</button>
-                <button type="button" onClick={() => updateCategory(category)} className="rounded-lg border border-primary/30 px-2 py-1 text-xs text-white">OK</button>
-                <button type="button" onClick={() => deleteCategory(category)} className="rounded-lg border border-red-500/30 px-2 py-1 text-xs text-red-400">×</button>
+                <button type="button" onClick={() => updateCategory(category)} className="rounded-lg border border-primary/30 px-2 py-1 text-xs text-white">Enregistrer</button>
+                <button type="button" onClick={() => deleteCategory(category)} aria-label="Supprimer la catégorie" className="rounded-lg border border-red-500/30 px-2 py-1 text-xs text-red-400">×</button>
               </div>
             </div>
           ))}
@@ -539,9 +633,7 @@ export function TeamMembersEditor({ initialData }: Props) {
 
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs text-accent/70 mt-0.5">
-                          {data[roleField] || roleByName[data.name] || 'Membre de l\'équipe'}
-                        </p>
+                        {data[roleField] && <p className="text-xs text-accent/70 mt-0.5">{data[roleField]}</p>}
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -690,138 +782,6 @@ export function TeamMembersEditor({ initialData }: Props) {
         })}
       </div>
 
-      {/* Categories section */}
-      <div className="mt-8">
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent/70 mb-1">
-            CATÉGORIES
-          </p>
-          <h2 className="text-xl font-bold text-white">Catégories</h2>
-          <p className="mt-2 text-sm text-white/40">
-            Gérez les catégories des membres de l&apos;équipe.
-          </p>
-        </div>
-
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="text-xs text-white/35">
-            {categories.length} catégorie{categories.length > 1 ? 's' : ''}
-          </div>
-          <button
-            type="button"
-            onClick={addMember}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-accent/25 bg-accent/15 px-3 py-2 text-xs font-semibold text-accent transition hover:bg-accent/25"
-          >
-            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            Ajouter une catégorie
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          {categories.map((category, index) => {
-            const isFirst = index === 0;
-            const isLast = index === categories.length - 1;
-
-            return (
-              <div key={category.id} className="overflow-hidden rounded-2xl border border-white/8 bg-white/3">
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold text-white truncate">
-                        {category.nameFr}
-                      </div>
-                      <div className="flex gap-2 text-xs">
-                        <span className="rounded-full bg-white/10 px-3 py-1.5 font-medium text-white">
-                          {category._count?.members ?? 0} membre{(category._count?.members ?? 0) > 1 ? 's' : ''}
-                        </span>
-                        <span className="rounded-full bg-white/10 px-3 py-1.5 font-medium text-white">
-                          Ordre: {category.sortOrder}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => moveCategory(index, -1)}
-                        disabled={isFirst}
-                        className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
-                        title="Déplacer vers le haut"
-                      >
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v8m4-4H8" />
-                        </svg>
-                      </button>
-                      <button
-                        onClick={() => moveCategory(index, 1)}
-                        disabled={isLast}
-                        className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
-                        title="Déplacer vers le bas"
-                      >
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 16V8m4 4H8" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Editable fields: name in 3 languages */}
-                  <div className="grid grid-cols-3 gap-3 mb-4">
-                    <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-white/30 mb-1">
-                        Nom (FR)
-                      </label>
-                      <input
-                        type="text"
-                        value={category.nameFr}
-                        onChange={(e) => updateCategory({ ...category, nameFr: e.target.value })}
-                        className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/40 transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-white/30 mb-1">
-                        Nom (EN)
-                      </label>
-                      <input
-                        type="text"
-                        value={category.nameEn}
-                        onChange={(e) => updateCategory({ ...category, nameEn: e.target.value })}
-                        className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/40 transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-white/30 mb-1">
-                        Nom (DE)
-                      </label>
-                      <input
-                        type="text"
-                        value={category.nameDe}
-                        onChange={(e) => updateCategory({ ...category, nameDe: e.target.value })}
-                        className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/40 transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Buttons: save, delete */}
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => deleteCategory(category)}
-                      className="flex-1 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition hover:bg-red-500/20"
-                    >
-                      Supprimer la catégorie
-                    </button>
-                    <button
-                      onClick={() => updateCategory(category)}
-                      className="flex-1 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary/20"
-                    >
-                      Sauvegarder les modifications
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 }
