@@ -83,24 +83,49 @@ function FloatingShapes({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 }
 
 // Section "Moments" labels (inline — no need to touch home.ts)
-const momentsCopy: Record<Locale, { eyebrow: string; title: string; intro: string; hint: string }> = {
+const momentsCopy: Record<Locale, {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  region: string;
+  carouselDescription: string;
+  previous: string;
+  next: string;
+  position: (current: number, total: number) => string;
+  advanceFrom: (photo: string) => string;
+}> = {
   de: {
     eyebrow: 'Vergangene Veranstaltungen',
     title: 'Momente, die uns verbinden',
     intro: 'Ein Rückblick auf Veranstaltungen, Begegnungen und Ideen, die unsere Community stärken.',
-    hint: 'Ziehen oder wischen zum Erkunden',
+    region: 'Höhepunkte vergangener Veranstaltungen',
+    carouselDescription: 'Karussell',
+    previous: 'Vorheriges Foto',
+    next: 'Nächstes Foto',
+    position: (current, total) => `Foto ${current} von ${total}`,
+    advanceFrom: (photo) => `Weiter zum nächsten Foto nach: ${photo}`,
   },
   en: {
     eyebrow: 'Past Events',
     title: 'Moments That Bring Us Together',
     intro: 'A look back at the events, people and ideas shaping our community.',
-    hint: 'Drag or swipe to explore',
+    region: 'Past event highlights',
+    carouselDescription: 'carousel',
+    previous: 'Previous photo',
+    next: 'Next photo',
+    position: (current, total) => `Photo ${current} of ${total}`,
+    advanceFrom: (photo) => `Advance to the next photo after: ${photo}`,
   },
   fr: {
     eyebrow: 'Événements passés',
     title: 'Les moments qui nous rassemblent',
     intro: 'Retour sur les événements, les rencontres et les idées qui font grandir notre communauté.',
-    hint: 'Glisser ou balayer pour explorer',
+    region: 'Temps forts des événements passés',
+    carouselDescription: 'carrousel',
+    previous: 'Photo précédente',
+    next: 'Photo suivante',
+    position: (current, total) => `Photo ${current} sur ${total}`,
+    advanceFrom: (photo) => `Passer à la photo suivante après : ${photo}`,
   },
 };
 
@@ -494,17 +519,19 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             </RevealOnScroll>
           </div>
 
-          <div className="relative">
-            <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-16 bg-gradient-to-r from-[#081b33] to-transparent sm:w-24" />
-            <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-16 bg-gradient-to-l from-[#081b33] to-transparent sm:w-24" />
-            <div className="pl-4 sm:pl-6">
-              <PhotoStrip photos={photos} />
-            </div>
+          <div className="relative px-4 sm:px-6">
+            <PhotoStrip
+              photos={photos}
+              labels={{
+                region: moments.region,
+                carouselDescription: moments.carouselDescription,
+                previous: moments.previous,
+                next: moments.next,
+                position: moments.position,
+                advanceFrom: moments.advanceFrom,
+              }}
+            />
           </div>
-
-          <p className="mt-6 select-none text-center text-xs uppercase tracking-widest text-white/30">
-            ← {moments.hint} →
-          </p>
         </section>
       )}
     </>
