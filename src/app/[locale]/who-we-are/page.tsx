@@ -92,7 +92,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section className="relative min-h-[52vh] sm:min-h-[60vh] flex items-end overflow-hidden">
+      <section data-header-hero className="relative min-h-[52vh] sm:min-h-[60vh] flex items-end overflow-hidden">
         {/* Dark-red background with ambient glows */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
         <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />

@@ -171,16 +171,21 @@ export function Header({
 }) {
   const pathname = usePathname();
   const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
+  const startsWithDarkHero =
+    isHomePage ||
+    pathname.startsWith(`/${locale}/events`) ||
+    pathname.startsWith(`/${locale}/partners`) ||
+    isWhoWeArePathname(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [surface, setSurface] = useState<HeaderSurface>(() =>
-    isHomePage ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
+    startsWithDarkHero ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
   );
-  const [isHeroSurface, setIsHeroSurface] = useState(isHomePage);
+  const [isHeroSurface, setIsHeroSurface] = useState(startsWithDarkHero);
   const headerRef = useRef<HTMLElement>(null);
 
   const updateSurface = useCallback(() => {
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
-    const hero = document.querySelector('[aria-label="Hero carousel"]');
+    const hero = document.querySelector('[data-header-hero], [aria-label="Hero carousel"]');
     const heroBounds = hero?.getBoundingClientRect();
     const overHero = Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0);
     setIsHeroSurface(overHero);
@@ -226,7 +231,7 @@ export function Header({
     };
   }, [pathname, updateSurface]);
 
-  const transparentHero = isHomePage && isHeroSurface;
+  const transparentHero = isHeroSurface;
   const darkSurface = menuOpen ? false : transparentHero ? true : surface.dark;
   const headerStyle: React.CSSProperties = menuOpen
     ? { backgroundColor: 'rgba(255, 255, 255, 0.97)' }

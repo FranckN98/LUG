@@ -35,7 +35,7 @@ export async function EventsLanding({ locale, focusEdition }: Props) {
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section className="relative min-h-[50vh] flex items-end overflow-hidden">
+      <section data-header-hero className="relative min-h-[50vh] flex items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
         <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />
         <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_85%_80%,rgba(140,26,26,0.5),transparent_45%)]" />
