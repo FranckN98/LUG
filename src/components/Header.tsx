@@ -170,15 +170,22 @@ export function Header({
   } | null;
 }) {
   const pathname = usePathname();
+  const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
   const [menuOpen, setMenuOpen] = useState(false);
   const [surface, setSurface] = useState<HeaderSurface>(() =>
-    pathname === `/${locale}` || pathname === `/${locale}/` ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
+    isHomePage ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
   );
+  const [isHeroSurface, setIsHeroSurface] = useState(isHomePage);
   const headerRef = useRef<HTMLElement>(null);
 
   const updateSurface = useCallback(() => {
-    if (menuOpen) return;
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
+    const hero = document.querySelector('[aria-label="Hero carousel"]');
+    const heroBounds = hero?.getBoundingClientRect();
+    const overHero = Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0);
+    setIsHeroSurface(overHero);
+    if (menuOpen) return;
+
     const sampleY = Math.min(window.innerHeight - 1, Math.ceil(headerHeight + 2));
     const surfaces: HeaderSurface[] = [];
     for (const fraction of [0.18, 0.5, 0.82]) {
@@ -219,10 +226,13 @@ export function Header({
     };
   }, [pathname, updateSurface]);
 
-  const darkSurface = menuOpen ? false : surface.dark;
+  const transparentHero = isHomePage && isHeroSurface;
+  const darkSurface = menuOpen ? false : transparentHero ? true : surface.dark;
   const headerStyle: React.CSSProperties = menuOpen
     ? { backgroundColor: 'rgba(255, 255, 255, 0.97)' }
-    : { backgroundColor: `color-mix(in srgb, ${surface.color} 84%, transparent)` };
+    : transparentHero
+      ? { backgroundColor: 'transparent' }
+      : { backgroundColor: `color-mix(in srgb, ${surface.color} 84%, transparent)` };
 
   const base = `/${locale}`;
   const joinTarget = siteConfig?.headerJoinLink?.trim() || '/contact';
@@ -250,12 +260,14 @@ export function Header({
     <header
       ref={headerRef}
       style={headerStyle}
-      className={`fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow,color] duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter,color] duration-500 ${
         menuOpen
-          ? 'border-gray-200/80 shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)]'
-          : darkSurface
-            ? 'border-white/10 shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)]'
-            : 'border-gray-200/70 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)]'
+          ? 'border-gray-200/80 bg-white/95 shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
+          : transparentHero
+            ? 'border-transparent shadow-none backdrop-blur-none'
+            : darkSurface
+              ? 'border-white/10 shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)] backdrop-blur-xl'
+              : 'border-gray-200/70 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
