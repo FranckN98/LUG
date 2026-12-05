@@ -83,20 +83,23 @@ function FloatingShapes({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 }
 
 // Section "Moments" labels (inline — no need to touch home.ts)
-const momentsCopy: Record<Locale, { eyebrow: string; title: string; hint: string }> = {
+const momentsCopy: Record<Locale, { eyebrow: string; title: string; intro: string; hint: string }> = {
   de: {
-    eyebrow: 'Momente unserer Community',
-    title: 'Momente, die Level Up ausmachen.',
-    hint: 'Ziehen oder wischen zum Blättern',
+    eyebrow: 'Vergangene Veranstaltungen',
+    title: 'Momente, die uns verbinden',
+    intro: 'Ein Rückblick auf Veranstaltungen, Begegnungen und Ideen, die unsere Community stärken.',
+    hint: 'Ziehen oder wischen zum Erkunden',
   },
   en: {
-    eyebrow: 'Community Moments',
-    title: 'Moments that define Level Up.',
+    eyebrow: 'Past Events',
+    title: 'Moments That Bring Us Together',
+    intro: 'A look back at the events, people and ideas shaping our community.',
     hint: 'Drag or swipe to explore',
   },
   fr: {
-    eyebrow: 'Moments de la communauté',
-    title: 'Les moments qui font Level Up.',
+    eyebrow: 'Événements passés',
+    title: 'Les moments qui nous rassemblent',
+    intro: 'Retour sur les événements, les rencontres et les idées qui font grandir notre communauté.',
     hint: 'Glisser ou balayer pour explorer',
   },
 };
@@ -431,7 +434,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
 
       {/* ——— PHOTO GALLERY STRIP ——— */}
       {photos.length > 0 && (
-      <section className="relative py-20 sm:py-28 bg-brand-dark overflow-hidden">
+      <section className="relative py-20 sm:py-28 overflow-hidden bg-[#081b33]">
         {/* Ambient glows */}
         <div className="pointer-events-none absolute -top-32 -left-32 w-80 h-80 rounded-full bg-accent/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-primary/20 blur-3xl" />
@@ -449,6 +452,9 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white text-balance text-center">
               {moments.title}
             </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-white/65 sm:text-base">
+              {moments.intro}
+            </p>
           </RevealOnScroll>
         </div>
 

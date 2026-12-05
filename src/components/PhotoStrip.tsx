@@ -115,17 +115,37 @@ export function PhotoStrip({ photos }: { photos: Photo[] }) {
 
   const onTouchEnd = () => resume(2500);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    isPausedRef.current = mediaQuery.matches;
+    const onChange = () => { isPausedRef.current = mediaQuery.matches; };
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
+
   return (
     <div
       ref={containerRef}
       role="region"
-      aria-label="Galerie photos Level Up in Germany 2025"
-      className={`flex overflow-x-scroll gap-3 sm:gap-4 select-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+      aria-label="Past event photo gallery"
+      tabIndex={0}
+      className={`flex overflow-x-scroll gap-3 sm:gap-4 select-none outline-none focus-visible:ring-2 focus-visible:ring-accent ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+      onMouseEnter={pause}
+      onMouseLeave={() => { onMouseUp(); resume(1200); }}
       onMouseDown={onMouseDown}
       onMouseMove={onMouseMove}
       onMouseUp={onMouseUp}
-      onMouseLeave={onMouseUp}
+      onFocus={pause}
+      onBlur={() => resume(1200)}
+      onKeyDown={(event) => {
+        const el = containerRef.current;
+        if (!el) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          el.scrollBy({ left: event.key === 'ArrowLeft' ? -280 : 280, behavior: 'smooth' });
+        }
+      }}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -133,14 +153,14 @@ export function PhotoStrip({ photos }: { photos: Photo[] }) {
       {tripled.map((photo, i) => (
         <div
           key={`${photo.src}-${i}`}
-          className="shrink-0 h-60 sm:h-72 md:h-84 rounded-xl sm:rounded-2xl overflow-hidden shadow-xl ring-1 ring-white/10"
+          className="shrink-0 h-48 sm:h-60 md:h-72 rounded-xl sm:rounded-2xl overflow-hidden shadow-xl ring-1 ring-white/10"
           style={{ width: `${WIDTHS[i % WIDTHS.length]}px` }}
           aria-hidden={i >= photos.length || i < photos.length ? undefined : true}
         >
           <img
             src={photo.src}
             alt={photo.alt ?? 'Level Up in Germany'}
-            className="h-full w-full object-cover pointer-events-none transition-transform duration-700 hover:scale-[1.04]"
+            className="h-full w-full object-cover object-[center_32%] pointer-events-none transition-transform duration-700 hover:scale-[1.04]"
             draggable={false}
             loading="lazy"
           />

@@ -7,6 +7,7 @@ import { getWhatsAppJoinUrl } from '@/config/whatsapp';
 import { generateMetadataForPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
 import { getPublicCommunityGallery } from '@/lib/communityGallery';
+import { getPublicEventGallery } from '@/lib/eventGallery';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 
