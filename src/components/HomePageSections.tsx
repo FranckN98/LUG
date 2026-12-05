@@ -270,7 +270,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                 <h3 className="mb-4 text-center font-display text-xl font-semibold text-white sm:mb-5 sm:text-2xl">
                   {locale === 'fr' ? 'Découvrez les autres épisodes' : locale === 'de' ? 'Entdecke die weiteren Episoden' : 'Discover the other episodes'}
                 </h3>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
                   {businessTourEpisodes.map((episode) => (
                     <a
                       key={episode.videoId}
@@ -278,7 +278,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${episode.title} — ${locale === 'fr' ? 'ouvrir la vidéo sur YouTube' : locale === 'de' ? 'Video auf YouTube öffnen' : 'open video on YouTube'}`}
-                      className="group overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-1 hover:border-accent/50 hover:bg-white/[0.07] hover:shadow-[0_18px_42px_rgba(233,140,11,0.16)] motion-reduce:transform-none motion-reduce:transition-none"
+                      className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-1 hover:border-accent/50 hover:bg-white/[0.07] hover:shadow-[0_18px_42px_rgba(233,140,11,0.16)] motion-reduce:transform-none motion-reduce:transition-none"
                     >
                       <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -297,7 +297,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                           </svg>
                         </span>
                       </div>
-                      <p className="px-2 pb-2 pt-2.5 text-left text-xs font-semibold leading-snug text-white/85 transition-colors group-hover:text-white sm:text-sm">
+                      <p className="px-1.5 pb-2 pt-2.5 text-left text-[11px] font-semibold leading-snug text-white/85 transition-colors group-hover:text-white sm:px-2 sm:text-sm">
                         {episode.title}
                       </p>
                     </a>
@@ -489,7 +489,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             </RevealOnScroll>
           </div>
 
-          <div className="relative px-4 sm:px-6">
+          <div className="relative sm:px-6">
             <PhotoStrip
               photos={photos}
               labels={{

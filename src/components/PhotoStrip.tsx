@@ -13,10 +13,8 @@ type Labels = {
 type Props = { photos: Photo[]; labels: Labels };
 
 const ARC = [
-  { mobile: 0, desktop: 0, y: 20, scale: 1 },
-  { mobile: 31, desktop: 17, y: 8, scale: 0.9 },
-  { mobile: 60, desktop: 33, y: -10, scale: 0.78 },
-  { mobile: 85, desktop: 48, y: -22, scale: 0.66 },
+  { mobile: 0, desktop: 0, y: 16, scale: 1, rotate: 0 },
+  { mobile: 30, desktop: 29, y: 6, scale: 0.86, rotate: 7 },
 ];
 
 export function PhotoStrip({ photos, labels }: Props) {
@@ -49,7 +47,7 @@ export function PhotoStrip({ photos, labels }: Props) {
       aria-roledescription={labels.carouselDescription}
       aria-label={labels.region}
       tabIndex={0}
-      className="mx-auto max-w-6xl"
+      className="mx-auto w-full max-w-[1440px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
@@ -66,7 +64,7 @@ export function PhotoStrip({ photos, labels }: Props) {
         }
       }}
     >
-      <div className="relative mx-auto h-[250px] w-full overflow-hidden sm:h-[340px]">
+      <div className="event-orbit-stage relative mx-auto h-[280px] w-full overflow-hidden sm:h-[400px] lg:h-[420px]">
         {photos.map((photo, index) => {
           let offset = index - activeIndex;
           if (offset > photos.length / 2) offset -= photos.length;
@@ -75,6 +73,11 @@ export function PhotoStrip({ photos, labels }: Props) {
           const visible = distance < ARC.length;
           const slot = ARC[Math.min(distance, ARC.length - 1)];
           const sign = Math.sign(offset);
+          const desktopOffset = slot.desktop === 0
+            ? '0px'
+            : sign > 0
+              ? `min(${slot.desktop}vw, 408px)`
+              : `max(-${slot.desktop}vw, -408px)`;
           const alt = photo.alt || `Level Up in Germany ${index + 1}`;
 
           return (
@@ -84,16 +87,17 @@ export function PhotoStrip({ photos, labels }: Props) {
               aria-label={labels.advanceFrom(alt)}
               aria-hidden={!visible}
               tabIndex={visible ? 0 : -1}
-              onClick={() => advance(1)}
+              onClick={() => advance(offset === 0 ? 1 : Math.sign(offset))}
               className="event-orbit-card group absolute overflow-hidden rounded-xl shadow-xl ring-1 ring-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:rounded-2xl"
               style={{
                 '--orbit-x-mobile': `${slot.mobile * sign}vw`,
-                '--orbit-x-desktop': `${slot.desktop * sign}%`,
+                '--orbit-x-desktop': desktopOffset,
                 '--orbit-y': `${slot.y}px`,
+                '--orbit-rotate': `${slot.rotate * sign}deg`,
                 '--orbit-scale': slot.scale,
                 zIndex: ARC.length - distance,
                 opacity: visible ? 1 : 0,
-                visibility: visible ? 'visible' : 'hidden',
+                visibility: 'visible',
                 pointerEvents: visible ? 'auto' : 'none',
               } as React.CSSProperties}
             >
@@ -113,17 +117,19 @@ export function PhotoStrip({ photos, labels }: Props) {
         .event-orbit-card {
           left: 50%;
           top: 50%;
-          width: min(82vw, 360px);
+          width: min(42vw, 190px);
           aspect-ratio: 3 / 2;
-          transform: translate3d(calc(-50% + var(--orbit-x-mobile)), calc(-50% + var(--orbit-y)), 0) scale(var(--orbit-scale));
+          transform: translate3d(calc(-50% + var(--orbit-x-mobile)), calc(-50% + var(--orbit-y)), 0) rotateY(var(--orbit-rotate)) scale(var(--orbit-scale));
           transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease;
+          transform-style: preserve-3d;
         }
         @media (min-width: 640px) {
           .event-orbit-card {
-            width: min(34vw, 390px);
-            transform: translate3d(calc(-50% + var(--orbit-x-desktop)), calc(-50% + var(--orbit-y)), 0) scale(var(--orbit-scale));
+            width: min(40vw, 560px);
+            transform: translate3d(calc(-50% + var(--orbit-x-desktop)), calc(-50% + var(--orbit-y)), 0) rotateY(var(--orbit-rotate)) scale(var(--orbit-scale));
           }
         }
+        .event-orbit-stage { perspective: 1400px; }
         @media (prefers-reduced-motion: reduce) {
           .event-orbit-card { transition: none; }
           .event-orbit-card img { transition: none; }
