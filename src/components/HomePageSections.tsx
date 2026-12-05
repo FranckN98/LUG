@@ -134,6 +134,20 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
   const photos = communityPhotos ?? [];
   const visionTitleParts = t.visionTitle.split(/(?<=\.)\s+/);
   const missionTitleParts = t.missionTitle.split(/(?<=\.)\s+/);
+  const businessTourEpisodes = [
+    {
+      videoId: 'pBsKIKgfYSo',
+      title: 'Créer sa marque de vin : dans les coulisses avec Arnaud Djoumbou de la Cave des Montagnes #4',
+    },
+    {
+      videoId: 'ErXAl7SEKlM',
+      title: 'Comment elle a fait du Bissap et du kossam une marque qui dépasse les frontières',
+    },
+    {
+      videoId: 'ydIX4BLidUU',
+      title: 'Comment Audrey a transformé sa passion en entreprise artisanale',
+    },
+  ];
 
   return (
     <>
@@ -252,34 +266,41 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             <RevealOnScroll delayMs={60} className="lg:col-span-7 w-full">
               <BusinessTourVideoPlayer videoId="VZ6tcyH1RDY" locale={locale} title={t.businessTourTitle} />
 
-              {/* Description + emoji highlights below the video */}
-              <div className="mt-8 sm:mt-10">
-                <p className="text-white/75 text-base sm:text-lg leading-relaxed text-center max-w-2xl mx-auto mb-6">
-                  {locale === 'fr'
-                    ? 'Découvre le travail, les choix et les personnes derrière chaque entreprise.'
-                    : locale === 'de'
-                    ? 'Entdecke die Arbeit, Entscheidungen und Menschen hinter jedem Unternehmen.'
-                    : 'Discover the work, choices and people behind every business.'}
-                </p>
-                <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto">
-                  {[
-                    {
-                      icon: '🏭',
-                      label:
-                        locale === 'fr' ? 'Entrepreneurs' : locale === 'de' ? 'Unternehmer:innen' : 'Entrepreneurs',
-                    },
-                    { icon: '🎥', label: locale === 'fr' ? 'Immersion' : locale === 'de' ? 'Einblicke' : 'Immersion' },
-                    { icon: '🌍', label: locale === 'fr' ? 'Transmission' : locale === 'de' ? 'Weitergabe' : 'Passing it on' },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm py-4 px-2 text-center transition-all duration-300 hover:border-accent/40 hover:bg-white/[0.07] hover:-translate-y-0.5"
+              <div className="mt-7 sm:mt-9">
+                <h3 className="mb-4 text-center font-display text-xl font-semibold text-white sm:mb-5 sm:text-2xl">
+                  {locale === 'fr' ? 'Découvrez les autres épisodes' : locale === 'de' ? 'Entdecke die weiteren Episoden' : 'Discover the other episodes'}
+                </h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                  {businessTourEpisodes.map((episode) => (
+                    <a
+                      key={episode.videoId}
+                      href={`https://www.youtube.com/watch?v=${episode.videoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${episode.title} — ${locale === 'fr' ? 'ouvrir la vidéo sur YouTube' : locale === 'de' ? 'Video auf YouTube öffnen' : 'open video on YouTube'}`}
+                      className="group overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-1 hover:border-accent/50 hover:bg-white/[0.07] hover:shadow-[0_18px_42px_rgba(233,140,11,0.16)] motion-reduce:transform-none motion-reduce:transition-none"
                     >
-                      <div className="text-2xl sm:text-3xl mb-1">{item.icon}</div>
-                      <div className="text-xs sm:text-sm text-white/70 font-semibold tracking-wide">
-                        {item.label}
+                      <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`https://i.ytimg.com/vi/${episode.videoId}/hqdefault.jpg`}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+                        />
+                        <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/10 transition-colors group-hover:from-black/60" />
+                        <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-dark text-black shadow-[0_6px_22px_rgba(233,140,11,0.45)] ring-1 ring-white/35 transition duration-300 group-hover:scale-110 sm:h-12 sm:w-12">
+                          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5 translate-x-[1px]">
+                            <path d="M8 5.5v13a1 1 0 0 0 1.54.84l10-6.5a1 1 0 0 0 0-1.68l-10-6.5A1 1 0 0 0 8 5.5Z" />
+                          </svg>
+                        </span>
                       </div>
-                    </div>
+                      <p className="px-2 pb-2 pt-2.5 text-left text-xs font-semibold leading-snug text-white/85 transition-colors group-hover:text-white sm:text-sm">
+                        {episode.title}
+                      </p>
+                    </a>
                   ))}
                 </div>
               </div>
