@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import SiteConfigAdmin from './SiteConfigAdmin';
 import HomepageFormatsAdmin from './HomepageFormatsAdmin';
+import StatsAdmin from '@/app/admin/components/StatsAdmin';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -643,11 +644,11 @@ function HeroButtonsAdmin() {
 // Main component — tabbed
 // ═══════════════════════════════════════════════════════════════════════════════
 
-type TabKey = 'hero-images' | 'hero-buttons' | 'formats' | 'header';
+type TabKey = 'hero-images' | 'hero-buttons' | 'kpis' | 'formats' | 'header';
 
 function parseTabFromHash(hash: string): TabKey {
   const v = hash.replace(/^/, '');
-  if (v === 'hero-buttons' || v === 'formats' || v === 'header' || v === 'hero-images') return v;
+  if (v === 'hero-buttons' || v === 'kpis' || v === 'formats' || v === 'header' || v === 'hero-images') return v;
   return 'hero-images';
 }
 
@@ -684,6 +685,7 @@ export default function HomepageAdmin() {
   const TABS: { key: TabKey; label: string; icon: string; badge: string | number | null }[] = [
     { key: 'hero-images',  label: 'Images Hero',         icon: '🖼️', badge: imageCount },
     { key: 'hero-buttons', label: 'Boutons Hero',        icon: '🔘', badge: 3 },
+    { key: 'kpis',         label: 'KPIs',                icon: '▦', badge: 6 },
     { key: 'formats',      label: 'Formats & images',    icon: '🎬', badge: 3 },
     { key: 'header',       label: 'Header & Membership', icon: '⚙️', badge: 2 },
   ];
@@ -695,7 +697,7 @@ export default function HomepageAdmin() {
           <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-accent/60 mb-1">Configuration</p>
           <h1 className="text-2xl font-bold text-white">Page d&apos;accueil</h1>
           <p className="text-sm text-white/40 mt-1">
-            Gérez les images du carousel, les 3 boutons du Hero et les 2 boutons du Header.
+            Gérez le hero, les KPI, les formats et les boutons de la page d’accueil.
           </p>
         </div>
         <a
@@ -730,6 +732,7 @@ export default function HomepageAdmin() {
 
       {tab === 'hero-images'  && <HeroAdmin />}
       {tab === 'hero-buttons' && <HeroButtonsAdmin />}
+      {tab === 'kpis'         && <StatsAdmin scope="home" />}
       {tab === 'formats'      && <HomepageFormatsAdmin />}
       {tab === 'header'       && <SiteConfigAdmin />}
     </div>

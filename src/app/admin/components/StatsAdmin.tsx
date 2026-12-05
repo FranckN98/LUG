@@ -50,7 +50,7 @@ const EMPTY: Omit<Stat, 'id'> = {
   isActive: true,
 };
 
-export default function StatsAdmin() {
+export default function StatsAdmin({ scope = 'all' }: { scope?: 'all' | 'home' }) {
   const [stats, setStats] = useState<Stat[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -143,10 +143,11 @@ export default function StatsAdmin() {
     <div className="px-4 py-5 sm:px-6 sm:py-6 lg:p-8">
       <div className="mb-6 sm:mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent/70 mb-1">Contenu</p>
-        <h1 className="text-xl font-bold text-white sm:text-2xl">KPIs & Statistiques</h1>
+        <h1 className="text-xl font-bold text-white sm:text-2xl">{scope === 'home' ? 'KPIs de la page d’accueil' : 'KPIs & Statistiques'}</h1>
         <p className="mt-1 text-sm leading-relaxed text-white/35">
-          Gérez les chiffres affichés sur la page d&apos;accueil et la page Blog & Impact.
-          Astuce : sur la home, utilisez « valeur numérique + suffixe » (ex. <code>500</code> + <code>+</code>) pour bénéficier de l&apos;animation. Sur la page blog, vous pouvez aussi saisir un texte libre (« 1 », « 10+ »).
+          {scope === 'home'
+            ? 'Modifiez les chiffres, les titres et les sous-titres affichés dans le bandeau KPI de la page d’accueil. Les textes se règlent en français, anglais et allemand.'
+            : <>Gérez les chiffres affichés sur la page d&apos;accueil et la page Blog & Impact. Astuce : sur la home, utilisez « valeur numérique + suffixe » (ex. <code>500</code> + <code>+</code>) pour bénéficier de l&apos;animation. Sur la page blog, vous pouvez aussi saisir un texte libre (« 1 », « 10+ »).</>}
         </p>
       </div>
 
@@ -161,7 +162,7 @@ export default function StatsAdmin() {
         </div>
       ) : (
         <div className="space-y-8">
-          {PAGES.map((p) => {
+          {PAGES.filter((p) => scope === 'all' || p.key === 'home').map((p) => {
             const list = stats.filter((s) => s.page === p.key);
             return (
               <section key={p.key} className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-6">
