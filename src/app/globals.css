@@ -487,13 +487,7 @@ body.paper-texture::after {
 }
 
 .reveal-on-scroll-visible .vision-heading-accent {
-  background: linear-gradient(100deg, #e98c0b 0%, #ffd27a 42%, #e98c0b 72%);
-  background-size: 220% 100%;
-  background-position: 100% 0;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: visionAccentReveal 1.4s ease-out both;
+  color: var(--accent);
 }
 
 .vision-card-title {
