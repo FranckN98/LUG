@@ -168,65 +168,70 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         </div>
       </div>
 
-      {/* Vision — bold full-bleed statement */}
-      <section className="relative py-24 sm:py-36 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
-        <div className="absolute inset-0 opacity-60 bg-[radial-gradient(circle_at_25%_15%,rgba(233,140,11,0.28),transparent_48%)]" />
-        <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_80%_85%,rgba(140,26,26,0.45),transparent_45%)]" />
-        {/* Subtle grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)`,
-            backgroundSize: '60px 60px',
-          }}
-        />
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          {/* Decorative quote mark */}
-          <div
-            className="pointer-events-none select-none absolute -top-4 left-1/2 -translate-x-1/2 text-[10rem] sm:text-[14rem] font-bold leading-none text-accent/15"
-            aria-hidden
-          >
-            &ldquo;
-          </div>
-          <RevealOnScroll>
-            <p className="relative z-10 text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] text-accent mb-6">
-              {t.visionEyebrow}
-            </p>
-            <h2 className="relative z-10 font-display text-3xl sm:text-4xl md:text-5xl font-semibold text-white leading-tight mb-6 text-balance">
-              {t.visionTitle}
-            </h2>
-            <p className="relative z-10 text-lg sm:text-xl text-white/75 leading-relaxed max-w-2xl mx-auto">
-              {t.visionBody}
-            </p>
-          </RevealOnScroll>
-        </div>
-      </section>
+      {/* Vision + mission: one shared composition on the story-section background */}
+      <section className="relative isolate overflow-hidden py-20 text-white sm:py-24 lg:py-28">
+        <div className="absolute inset-0 bg-[#0d0806]" />
+        <div className="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_80%_60%_at_50%_100%,rgba(233,140,11,0.12),transparent)]" />
+        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_60%_50%_at_0%_50%,rgba(140,26,26,0.3),transparent)]" />
 
-      {/* Mission */}
-      <section className="relative overflow-hidden py-20 sm:py-28 bg-white">
-        <FloatingShapes tone="light" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <RevealOnScroll>
-            <SectionHeading
-              eyebrow={t.missionEyebrow}
-              title={t.missionTitle}
-              subtitle={t.missionLead}
-              align="left"
-            />
+            <p className="mb-6 text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent sm:mb-8">
+              {locale === 'fr' ? 'Notre ambition commune' : locale === 'de' ? 'Unsere gemeinsame Ambition' : 'Our shared ambition'}
+            </p>
+            <h2 className="mx-auto max-w-6xl text-center font-display text-3xl font-semibold leading-[1.14] text-balance sm:text-4xl md:text-5xl lg:text-6xl">
+              <span className="block">
+                <span className="text-accent">{locale === 'fr' ? 'Connecter' : locale === 'de' ? 'Talente verbinden.' : 'Connect talents.'}</span>{locale === 'fr' ? ' les talents.' : ''}
+                {photos[1] && (
+                  <img
+                    src={photos[1].src}
+                    alt={photos[1].alt || (locale === 'fr' ? 'Rencontre de la communauté Level Up' : locale === 'de' ? 'Begegnung der Level-Up-Community' : 'Level Up community gathering')}
+                    className="ml-3 hidden h-10 w-16 rounded-full border border-white/20 object-cover align-middle shadow-lg md:inline-block lg:ml-5 lg:h-12 lg:w-20"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </span>
+              <span className="mt-2 block sm:mt-3">
+                <span className="text-accent">{locale === 'fr' ? 'Transmettre' : locale === 'de' ? 'Erfahrung weitergeben.' : 'Pass on experience.'}</span>{locale === 'fr' ? ' l’expérience.' : ''}
+                {photos[0] && (
+                  <img
+                    src={photos[0].src}
+                    alt={photos[0].alt || (locale === 'fr' ? 'Rencontre de la communauté Level Up' : locale === 'de' ? 'Begegnung der Level-Up-Community' : 'Level Up community gathering')}
+                    className="ml-3 hidden h-10 w-16 rounded-full border border-white/20 object-cover align-middle shadow-lg md:inline-block lg:ml-5 lg:h-12 lg:w-20"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </span>
+              <span className="mt-2 block sm:mt-3"><span className="text-accent">{locale === 'fr' ? 'Faire grandir' : locale === 'de' ? 'Ambitionen wachsen lassen.' : 'Grow ambition.'}</span>{locale === 'fr' ? ' les ambitions.' : ''}</span>
+            </h2>
+            {photos[1] && (
+              <div className="mt-6 flex justify-center md:hidden">
+                <img
+                  src={photos[1].src}
+                  alt={photos[1].alt || (locale === 'fr' ? 'Moment partagé lors d’un événement Level Up' : locale === 'de' ? 'Gemeinsamer Moment bei einer Level-Up-Veranstaltung' : 'A shared moment at a Level Up event')}
+                  className="h-12 w-20 rounded-full border border-white/20 object-cover shadow-lg"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
           </RevealOnScroll>
-          <RevealOnScroll delayMs={60}>
-            <ul className="space-y-4 max-w-3xl">
-              {t.missionBullets.map((item, i) => (
-                <li key={i} className="flex gap-4 items-start">
-                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent text-sm font-bold">
-                    ✓
-                  </span>
-                  <span className="text-gray-700 leading-relaxed">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </RevealOnScroll>
+
+          <div className="mx-auto mt-12 grid max-w-6xl gap-10 border-t border-white/10 pt-9 sm:mt-14 sm:grid-cols-2 sm:gap-12 sm:pt-12 lg:mt-16 lg:gap-20">
+            <RevealOnScroll delayMs={80}>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-accent">{t.visionEyebrow}</p>
+              <h3 className="font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">{t.visionTitle}</h3>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{t.visionBody}</p>
+            </RevealOnScroll>
+
+            <RevealOnScroll delayMs={150}>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-accent">{t.missionEyebrow}</p>
+              <h3 className="font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">{t.missionTitle}</h3>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{t.missionLead}</p>
+            </RevealOnScroll>
+          </div>
         </div>
       </section>
 

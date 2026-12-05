@@ -101,14 +101,14 @@ export const homeContent: Record<Locale, HomeCopy> = {
       'Lerne von Menschen, die sich bewährt haben.',
       'Triff Menschen, mit denen du weiterkommst.',
     ],
-    visionEyebrow: 'Vision',
-    visionTitle: 'Eine Diaspora, die mutig ist und sichtbar wird.',
+    visionEyebrow: 'Unsere Vision',
+    visionTitle: 'Sichtbare Exzellenz. Anerkannte Talente. Eine Generation, die die nächste wachsen lässt.',
     visionBody:
-      'Wir lassen unsere Erfolge sichtbar werden und inspirieren eine Generation, die zu ihren Ambitionen steht, ihren Weg geht und Erfahrungen weitergibt.',
-    missionEyebrow: 'Mission',
-    missionTitle: 'Erfolge mit Ambitionen verbinden.',
+      'Ein Ökosystem, in dem die afrikanische Community und Menschen afrikanischer Herkunft in Deutschland ihren Platz finden, ihre Talente sichtbar machen und neue Perspektiven für kommende Generationen eröffnen.',
+    missionEyebrow: 'Unsere Mission',
+    missionTitle: 'Menschen verbinden. Wissen weitergeben. Allen ermöglichen, voranzukommen.',
     missionLead:
-      'Wir bringen Professionals, Unternehmer:innen und ambitionierte junge Menschen zusammen, um Erfahrungen zu teilen, ihr Netzwerk auszubauen und in Karriere oder Business voranzukommen.',
+      'Wir bringen diejenigen zusammen, die ihren Weg bereits gegangen sind, und diejenigen, die ihren eigenen gestalten. Mit Konferenzen, Veranstaltungen und persönlichem Austausch schaffen wir Möglichkeiten, zu lernen, zusammenzuarbeiten und Ambitionen in konkrete Projekte zu verwandeln.',
     missionBullets: [
       'Business Tour: Von Unternehmer:innen in ihrem Alltag lernen.',
       'Treffen und Webinare: Austausch über Karriere und Business.',
@@ -221,14 +221,14 @@ export const homeContent: Record<Locale, HomeCopy> = {
       'Learn from people who have proven themselves.',
       'Meet people who can help you go further.',
     ],
-    visionEyebrow: 'Vision',
-    visionTitle: 'A diaspora that dares and shines.',
+    visionEyebrow: 'Our vision',
+    visionTitle: 'Visible excellence. Recognised talent. A generation helping the next one grow.',
     visionBody:
-      'We make our achievements visible and inspire a generation to own its ambitions, shape its path and pass experience on.',
-    missionEyebrow: 'Mission',
-    missionTitle: 'Connecting achievement with ambition.',
+      'An ecosystem where the African community and people of African descent in Germany find their place, make their talents shine and open new perspectives for generations to come.',
+    missionEyebrow: 'Our mission',
+    missionTitle: 'Connect people. Pass on knowledge. Empower everyone to move forward.',
     missionLead:
-      'We bring together professionals, entrepreneurs and ambitious young people to share experience, grow their network and move forward in their career or business.',
+      'We bring together those who have already found their path and those building their own. Through our conferences, events and conversations, we create opportunities to learn, collaborate and turn ambitions into tangible projects.',
     missionBullets: [
       'Business Tour: learn from entrepreneurs in their daily work.',
       'Meet-ups and webinars: exchange ideas about career and business.',
@@ -341,14 +341,14 @@ export const homeContent: Record<Locale, HomeCopy> = {
       'Apprendre de ceux qui ont fait leurs preuves.',
       'Rencontrer des personnes avec qui aller plus loin.',
     ],
-    visionEyebrow: 'Vision',
-    visionTitle: 'Une diaspora qui ose et qui rayonne.',
+    visionEyebrow: 'Notre vision',
+    visionTitle: 'Une excellence visible. Des talents reconnus. Une génération qui fait grandir la suivante.',
     visionBody:
-      'Faire briller nos réussites et inspirer une génération qui assume ses ambitions, trace sa voie et transmet à son tour.',
-    missionEyebrow: 'Mission',
-    missionTitle: 'Connecter les réussites aux ambitions.',
+      'Un écosystème où la communauté africaine et les personnes d’origine africaine en Allemagne trouvent leur place, font rayonner leurs talents et ouvrent de nouvelles perspectives aux générations suivantes.',
+    missionEyebrow: 'Notre mission',
+    missionTitle: 'Connecter les personnes. Transmettre les connaissances. Donner à chacun les moyens d’avancer.',
     missionLead:
-      'Nous réunissons professionnels, entrepreneurs et jeunes ambitieux pour partager des expériences, développer leur réseau et avancer dans leur carrière ou leur business.',
+      'Nous réunissons celles et ceux qui ont tracé leur voie et celles et ceux qui construisent la leur. À travers nos conférences, nos événements et nos échanges, nous créons des occasions d’apprendre, de collaborer et de transformer les ambitions en projets concrets.',
     missionBullets: [
       'Business Tour : apprendre au contact d’entrepreneurs dans leur quotidien.',
       'Rencontres et webinaires : échanger sur la carrière et le business.',
