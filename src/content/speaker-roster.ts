@@ -105,6 +105,28 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
   ],
 };
 
+// Put established employers and senior corporate roles first for sponsor-facing discovery.
+const sponsorRelevanceOrder = [
+  'Eric Nges',
+  'Franklin Djingue',
+  'Gael Djoukang Necdem, MBA',
+  'Ange Simo',
+  'Ted Nguelemo',
+  'Christian Mbiafeu',
+  'Souleymane Niang',
+  'Prof. Dr Giles Nana',
+  'Raphelin Ndongmo',
+  'Lydie Fonkwe',
+  'Arnaud Djoumbou, MBA',
+  'Michèle Tchatchou',
+  'Dr. Oscard Domguia',
+  'Dr Constantin Fahom',
+  'Joel Tumamo',
+  'Marina Kengne',
+  'Aurélien Donkeng',
+  'Franc Fotso',
+];
+
 const moderatorDefinitions: Record<'2026', Array<ProfileDefinition & { track: LocalizedText; aliases?: string[] }>> = {
   '2026': [
     {
@@ -137,7 +159,9 @@ function findPortrait(definition: ProfileDefinition, eventSpeakers: Speaker[]) {
 
 export function getEditionSpeakerProfiles(edition: string, locale: Locale, eventSpeakers: Speaker[] = []): SpeakerProfile[] {
   if (edition !== '2026') return [];
-  return speakerDefinitions['2026'].map((definition) => {
+  return [...speakerDefinitions['2026']]
+    .sort((a, b) => sponsorRelevanceOrder.indexOf(a.name) - sponsorRelevanceOrder.indexOf(b.name))
+    .map((definition) => {
     const portrait = findPortrait(definition, eventSpeakers);
     return {
       name: definition.name,
@@ -148,7 +172,7 @@ export function getEditionSpeakerProfiles(edition: string, locale: Locale, event
       photoPositionX: portrait?.photoPositionX ?? 50,
       photoPositionY: portrait?.photoPositionY ?? 50,
     };
-  });
+    });
 }
 
 export function getEditionModeratorProfiles(edition: string, locale: Locale, eventSpeakers: Speaker[] = []): ModeratorProfile[] {
