@@ -138,16 +138,15 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
     <>
       {/* Shared background block for the KPI banner and formats section */}
       <div
-        className="relative isolate flex min-h-[88vh] flex-col overflow-hidden text-white sm:min-h-screen"
-        style={{ background: 'linear-gradient(160deg, #1a0a0a 0%, #2a1010 35%, #1a1a2e 70%, #0f0f1a 100%)' }}
+        className="relative isolate flex min-h-[88vh] flex-col overflow-hidden bg-[#f2efe8] text-[#1a1a1a] sm:min-h-screen"
       >
         <div className="pointer-events-none absolute top-0 left-1/4 h-72 w-96 rounded-full bg-accent/8 blur-[80px]" />
-        <div className="pointer-events-none absolute bottom-0 right-1/4 h-60 w-80 rounded-full bg-primary/15 blur-[70px]" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/4 blur-[100px]" />
+        <div className="pointer-events-none absolute bottom-0 right-1/4 h-60 w-80 rounded-full bg-primary/8 blur-[70px]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/5 blur-[100px]" />
         <div className="relative z-10">
           {/* Proof points — first section immediately after the hero */}
           <RevealOnScroll className="px-4 pt-5 text-center sm:px-6 sm:pt-7">
-            <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+            <h2 className="font-display text-2xl font-semibold text-[#1a1a1a] sm:text-3xl">
               {locale === 'fr' ? 'Nos chiffres depuis 2025' : locale === 'de' ? 'Unsere Zahlen seit 2025' : 'Our numbers since 2025'}
             </h2>
           </RevealOnScroll>
@@ -163,7 +162,8 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                     complement={stat.complement}
                     icon={stat.icon}
                     locale={locale}
-                    className="h-full rounded-xl border-white/10 bg-white/[0.045] px-2.5 py-3 shadow-none sm:px-3 sm:py-4"
+                    tone="light"
+                    className="h-full rounded-xl border-black/10 bg-white/70 px-2.5 py-3 shadow-sm sm:px-3 sm:py-4"
                   />
                 </RevealOnScroll>
               ))}
@@ -175,7 +175,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
       </div>
 
       {/* Vision + mission: one shared composition on the story-section background */}
-      <section className="relative isolate overflow-hidden py-20 text-white sm:py-24 lg:py-28">
+      <section className="relative isolate overflow-hidden bg-[#0d0806] py-20 text-white sm:py-24 lg:py-28">
         <div className="absolute inset-0 bg-[#0d0806]" />
         <div className="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_80%_60%_at_50%_100%,rgba(233,140,11,0.12),transparent)]" />
         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_60%_50%_at_0%_50%,rgba(140,26,26,0.3),transparent)]" />

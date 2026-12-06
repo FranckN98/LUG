@@ -13,9 +13,10 @@ type AnimatedStatProps = {
   icon?: string;
   locale: Locale;
   className?: string;
+  tone?: 'dark' | 'light';
 };
 
-export function AnimatedStat({ value, prefix = '', suffix = '', label, complement, icon, locale, className = '' }: AnimatedStatProps) {
+export function AnimatedStat({ value, prefix = '', suffix = '', label, complement, icon, locale, className = '', tone = 'dark' }: AnimatedStatProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState(0);
   const [done, setDone] = useState(false);
@@ -59,20 +60,21 @@ export function AnimatedStat({ value, prefix = '', suffix = '', label, complemen
   const finalValueWidth = value.toLocaleString(locale === 'fr' ? 'fr-FR' : locale === 'de' ? 'de-DE' : 'en-US').length
     + prefix.length
     + suffix.length;
+  const isLight = tone === 'light';
 
   return (
     <div
       ref={ref}
-      className={`rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
+      className={`rounded-2xl border backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${isLight ? 'border-black/10 bg-white/70' : 'border-white/10 bg-white/5'} ${className}`}
     >
       {icon && <StatIcon name={icon} className="mx-auto mb-1.5 h-6 w-6 text-accent sm:h-7 sm:w-7" />}
-      <p className={`text-xl font-bold tracking-tight text-white tabular-nums sm:text-2xl xl:text-3xl ${done ? 'stat-pop' : ''}`}>
+      <p className={`text-xl font-bold tracking-tight ${isLight ? 'text-[#1a1a1a]' : 'text-white'} tabular-nums sm:text-2xl xl:text-3xl ${done ? 'stat-pop' : ''}`}>
         <span className="inline-block text-center" style={{ minWidth: `${finalValueWidth}ch` }}>
           {prefix}{formattedValue}{suffix}
         </span>
       </p>
-      <p className="mx-auto mt-1 max-w-[14rem] text-[11px] font-semibold leading-snug text-white/80 sm:text-xs">{label}</p>
-      {complement && <p className="mx-auto mt-0.5 max-w-[14rem] text-[9px] leading-snug text-white/50 sm:text-[10px]">{complement}</p>}
+      <p className={`mx-auto mt-1 max-w-[14rem] text-[11px] font-semibold leading-snug sm:text-xs ${isLight ? 'text-[#51483f]' : 'text-white/80'}`}>{label}</p>
+      {complement && <p className={`mx-auto mt-0.5 max-w-[14rem] text-[9px] leading-snug sm:text-[10px] ${isLight ? 'text-[#756b60]' : 'text-white/50'}`}>{complement}</p>}
     </div>
   );
 }

@@ -113,10 +113,10 @@ export function HomeTopicsSection({ locale }: { locale: Locale }) {
   const copy = topicCopy[locale];
 
   return (
-    <section aria-labelledby="home-topics-heading" className="relative isolate overflow-hidden bg-[#1a0a0a] py-20 text-white sm:py-24 lg:py-28">
+    <section aria-labelledby="home-topics-heading" className="relative isolate overflow-hidden bg-[#f2efe8] py-20 text-[#1a1a1a] sm:py-24 lg:py-28">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_0%,rgba(233,140,11,0.07),transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_0%,rgba(233,140,11,0.10),transparent)]"
       />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <RevealOnScroll className="relative mx-auto max-w-5xl text-center">
@@ -135,7 +135,7 @@ export function HomeTopicsSection({ locale }: { locale: Locale }) {
           >
             ”
           </span>
-          <h2 id="home-topics-heading" className="relative z-10 text-balance font-display text-4xl font-semibold leading-[1.08] text-white sm:text-5xl lg:text-6xl">
+          <h2 id="home-topics-heading" className="relative z-10 text-balance font-display text-4xl font-semibold leading-[1.08] text-[#1a1a1a] sm:text-5xl lg:text-6xl">
             {copy.titleParts[0]}
             <span className="text-accent">{copy.titleParts[1]}</span>
             <br className="hidden sm:block" />
@@ -152,7 +152,7 @@ export function HomeTopicsSection({ locale }: { locale: Locale }) {
             const panelId = `home-topic-panel-${index}`;
 
             return (
-              <article key={topic.title} className="border-t border-white/15 last:border-b">
+              <article key={topic.title} className="border-t border-black/15 last:border-b">
                 <h3>
                   <button
                     id={triggerId}
@@ -160,16 +160,16 @@ export function HomeTopicsSection({ locale }: { locale: Locale }) {
                     aria-controls={panelId}
                     aria-expanded={isOpen}
                     onClick={() => setOpenTopic(isOpen ? -1 : index)}
-                    className="group grid min-h-[88px] w-full grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] items-center gap-3 px-1 py-5 text-left transition-colors duration-300 hover:bg-white/[0.035] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent sm:min-h-[104px] sm:grid-cols-[4rem_minmax(0,1fr)_2rem] sm:gap-5 sm:px-3 sm:py-6 motion-reduce:transition-none"
+                    className="group grid min-h-[88px] w-full grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] items-center gap-3 px-1 py-5 text-left transition-colors duration-300 hover:bg-black/[0.035] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent sm:min-h-[104px] sm:grid-cols-[4rem_minmax(0,1fr)_2rem] sm:gap-5 sm:px-3 sm:py-6 motion-reduce:transition-none"
                   >
-                    <span className={`font-display text-2xl font-semibold tabular-nums transition-colors duration-300 sm:text-3xl ${isOpen ? 'text-accent' : 'text-white/35 group-hover:text-accent/80'}`}>
+                    <span className={`font-display text-2xl font-semibold tabular-nums transition-colors duration-300 sm:text-3xl ${isOpen ? 'text-accent' : 'text-[#1a1a1a]/35 group-hover:text-accent/80'}`}>
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <span className="min-w-0">
-                      <span className={`block text-[0.68rem] font-semibold uppercase leading-snug tracking-[0.12em] transition-colors duration-300 sm:text-xs sm:tracking-[0.2em] ${isOpen ? 'text-accent/80' : 'text-white/55 group-hover:text-white/80'}`}>
+                      <span className={`block text-[0.68rem] font-semibold uppercase leading-snug tracking-[0.12em] transition-colors duration-300 sm:text-xs sm:tracking-[0.2em] ${isOpen ? 'text-accent/90' : 'text-[#51483f]/75 group-hover:text-[#1a1a1a]'}`}>
                         {topic.title}
                       </span>
-                      <span className={`mt-1.5 block font-display text-xl font-semibold leading-snug transition-colors duration-300 sm:mt-2 sm:text-2xl lg:text-3xl ${isOpen ? 'text-white' : 'text-white/85 group-hover:text-accent-light'}`}>
+                      <span className={`mt-1.5 block font-display text-xl font-semibold leading-snug transition-colors duration-300 sm:mt-2 sm:text-2xl lg:text-3xl ${isOpen ? 'text-[#1a1a1a]' : 'text-[#1a1a1a]/85 group-hover:text-primary'}`}>
                         {topic.statement}
                       </span>
                     </span>
@@ -192,7 +192,7 @@ export function HomeTopicsSection({ locale }: { locale: Locale }) {
                   className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
                 >
                   <div className="overflow-hidden">
-                    <p className={`max-w-3xl pb-6 pl-[3.25rem] pr-6 text-sm leading-relaxed text-white/70 transition-opacity duration-200 sm:pb-7 sm:pl-[5.5rem] sm:text-base lg:text-lg ${isOpen ? 'opacity-100' : 'opacity-0'} motion-reduce:transition-none`}>
+                    <p className={`max-w-3xl pb-6 pl-[3.25rem] pr-6 text-sm leading-relaxed text-[#51483f] transition-opacity duration-200 sm:pb-7 sm:pl-[5.5rem] sm:text-base lg:text-lg ${isOpen ? 'opacity-100' : 'opacity-0'} motion-reduce:transition-none`}>
                       {topic.description}
                     </p>
                   </div>

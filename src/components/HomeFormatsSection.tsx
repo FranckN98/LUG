@@ -22,11 +22,11 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
             <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-[0.3em] text-accent">
               Level Up in Germany
             </span>
-            <h2 className="font-display text-3xl font-semibold leading-tight text-white text-balance sm:text-4xl md:text-5xl">
+            <h2 className="font-display text-3xl font-semibold leading-tight text-[#1a1a1a] text-balance sm:text-4xl md:text-5xl">
               {content.title}
             </h2>
             {content.subtitle && (
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/65 sm:text-base md:text-lg">
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#51483f] sm:text-base md:text-lg">
                 {content.subtitle}
               </p>
             )}
@@ -36,8 +36,8 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
         <div className="grid items-stretch gap-5 md:grid-cols-3 md:gap-6">
           {content.cards.map((card, index) => (
             <RevealOnScroll key={card.slot} delayMs={index * 90} className="h-full">
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.045] shadow-[0_18px_48px_rgba(0,0,0,0.2)] transition duration-300 hover:-translate-y-1 hover:border-accent/35 hover:bg-white/[0.065] motion-reduce:transform-none motion-reduce:transition-none">
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-gradient-to-br from-primary/30 via-[#1a1212] to-accent/10">
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white/80 shadow-[0_18px_48px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 hover:border-accent/45 hover:bg-white motion-reduce:transform-none motion-reduce:transition-none">
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-black/10 bg-gradient-to-br from-primary/30 via-[#f2efe8] to-accent/10">
                   {card.imageUrl ? (
                     <img
                       src={card.imageUrl}
@@ -52,8 +52,8 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
                       <div className="absolute h-44 w-44 rounded-full border border-white/10" />
                       <div className="absolute h-32 w-32 rounded-full border border-accent/20" />
                       <div className="absolute h-20 w-20 rounded-full bg-accent/10 blur-2xl" />
-                      <span className="relative font-display text-4xl font-semibold tracking-widest text-white/15">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="relative mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">{PLACEHOLDER_LABEL[locale]}</span>
+                      <span className="relative font-display text-4xl font-semibold tracking-widest text-primary/20">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="relative mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#756b60]">{PLACEHOLDER_LABEL[locale]}</span>
                     </div>
                   )}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
@@ -61,9 +61,9 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
 
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
                   <span className="mb-3 h-[2px] w-9 rounded-full bg-gradient-to-r from-accent to-primary transition-all duration-300 group-hover:w-14" />
-                  <h3 className="font-display text-xl font-semibold leading-snug text-white sm:text-2xl">{card.title}</h3>
+                  <h3 className="font-display text-xl font-semibold leading-snug text-[#1a1a1a] sm:text-2xl">{card.title}</h3>
                   <p className="mt-2 min-h-[3.25rem] text-sm font-medium leading-relaxed text-accent/90 sm:text-base">{card.subtitle}</p>
-                  <p className="mt-4 flex-1 text-sm leading-relaxed text-white/65">{card.description}</p>
+                  <p className="mt-4 flex-1 text-sm leading-relaxed text-[#51483f]">{card.description}</p>
                 </div>
               </article>
             </RevealOnScroll>
