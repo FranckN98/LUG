@@ -34,8 +34,8 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       name: 'Eric Nges', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/ec4561e9-38a5-4506-adcc-6a7f42840c11.jpeg', role: { fr: 'Directeur exécutif, gestion des risques', en: 'Executive Director, Risk Management', de: 'Executive Director, Risikomanagement' }, company: 'J.P. Morgan',
     },
     {
-      name: 'Franklin Ndjingue', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/1ffd6964-335e-4bc2-b690-bc35c09c26f1.jpeg', role: { fr: 'Ingénieur expert en immobilier', en: 'Real-estate Engineering Expert', de: 'Experte für Immobilieningenieurwesen' },
-      complement: { fr: 'Entrepreneur et investisseur', en: 'Entrepreneur & Investor', de: 'Unternehmer und Investor' },
+      name: 'Franklin Djingue', aliases: ['Franklin Ndjingue'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/1ffd6964-335e-4bc2-b690-bc35c09c26f1.jpeg', role: { fr: 'Expert en cybersécurité chez Bosch', en: 'Cybersecurity Expert at Bosch', de: 'Cybersicherheitsexperte bei Bosch' },
+      complement: { fr: 'Investisseur immobilier', en: 'Real-estate investor', de: 'Immobilieninvestor' },
     },
     {
       name: 'Ange Simo', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/6996e225-c386-4de4-b4b6-6b87c7cc3439.jpeg', role: { fr: 'Responsable de secteur', en: 'Area Manager', de: 'Gebietsleiter' }, company: 'Amazon',
@@ -53,8 +53,8 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
     },
     {
       name: 'Gael Djoukang Necdem, MBA', aliases: ['Gaël Djoukang Necdem, MBA'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/cf3e5a84-b01e-4479-8769-55b49518d516.jpeg',
-      role: { fr: 'Expert en finance', en: 'Finance Expert', de: 'Finanzexperte' },
-      complement: { fr: 'Auteur et dirigeant international', en: 'Author & International Executive', de: 'Autor und internationaler Manager' },
+      role: { fr: 'Ingénieur industriel chez Bosch', en: 'Industrial Engineer at Bosch', de: 'Wirtschaftsingenieur bei Bosch' },
+      complement: { fr: 'Investisseur', en: 'Investor', de: 'Investor' },
     },
     {
       name: 'Lydie Fonkwe', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/93227957-de97-4954-9dcf-65326b770141.jpeg', role: { fr: 'Fondatrice', en: 'Founder', de: 'Gründerin' }, company: 'Familov',
