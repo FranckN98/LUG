@@ -39,7 +39,7 @@ export function AnimatedStat({ value, prefix = '', suffix = '', label, complemen
       ([entry]) => {
         if (!entry.isIntersecting) return;
         obs.disconnect();
-        const duration = 3200;
+        const duration = 5000;
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
