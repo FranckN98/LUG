@@ -31,10 +31,10 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       complement: { fr: '25 ans de carrière internationale', en: '25 years of international experience', de: '25 Jahre internationale Berufserfahrung' },
     },
     {
-      name: 'Eric Nges', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/ec4561e9-38a5-4506-adcc-6a7f42840c11.jpeg', role: { fr: 'Directeur exécutif, gestion des risques', en: 'Executive Director, Risk Management', de: 'Executive Director, Risikomanagement' }, company: 'J.P. Morgan',
+      name: 'Eric Nges', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/ec4561e9-38a5-4506-adcc-6a7f42840c11.jpeg', role: { fr: 'Directeur exécutif', en: 'Executive Director', de: 'Executive Director' }, company: 'JP Morgan',
     },
     {
-      name: 'Franklin Djingue', aliases: ['Franklin Ndjingue'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/1ffd6964-335e-4bc2-b690-bc35c09c26f1.jpeg', role: { fr: 'Expert en cybersécurité chez Bosch', en: 'Cybersecurity Expert at Bosch', de: 'Cybersicherheitsexperte bei Bosch' },
+      name: 'Franklin Djingue', aliases: ['Franklin Ndjingue'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/1ffd6964-335e-4bc2-b690-bc35c09c26f1.jpeg', role: { fr: 'Expert en cybersécurité', en: 'Cybersecurity Expert', de: 'Cybersicherheitsexperte' }, company: 'Bosch',
       complement: { fr: 'Investisseur immobilier', en: 'Real-estate investor', de: 'Immobilieninvestor' },
     },
     {
@@ -53,7 +53,7 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
     },
     {
       name: 'Gael Djoukang Necdem, MBA', aliases: ['Gaël Djoukang Necdem, MBA'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/cf3e5a84-b01e-4479-8769-55b49518d516.jpeg',
-      role: { fr: 'Ingénieur industriel chez Bosch', en: 'Industrial Engineer at Bosch', de: 'Wirtschaftsingenieur bei Bosch' },
+      role: { fr: 'Ingénieur industriel', en: 'Industrial Engineer', de: 'Wirtschaftsingenieur' }, company: 'Bosch',
       complement: { fr: 'Investisseur', en: 'Investor', de: 'Investor' },
     },
     {
@@ -70,7 +70,7 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       complement: { fr: 'Expert en développement professionnel', en: 'Professional Development Expert', de: 'Experte für berufliche Entwicklung' },
     },
     {
-      name: 'Ted Nguelemo', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/46e040b1-588f-4098-bd6a-af0ccfe625a3.png', role: { fr: 'Coordinateur de projets logiciels chez Tesla', en: 'Software Project Coordinator at Tesla', de: 'Software-Projektkoordinator bei Tesla' },
+      name: 'Ted Nguelemo', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/46e040b1-588f-4098-bd6a-af0ccfe625a3.png', role: { fr: 'Coordinateur de projets logiciels', en: 'Software Project Coordinator', de: 'Software-Projektkoordinator' }, company: 'Tesla',
       complement: { fr: 'Coach en développement de carrière', en: 'Career Development Coach', de: 'Coach für berufliche Entwicklung' },
     },
     {

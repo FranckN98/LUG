@@ -91,7 +91,7 @@ export function SpeakerShowcase({
                 <div className="min-h-[6.5rem] p-2 sm:min-h-[7.1rem] sm:p-3.5">
                   <h3 className="font-display text-[0.7rem] font-semibold leading-tight text-brand-dark min-[420px]:text-xs sm:text-lg">{person.name}</h3>
                   <p className="mt-1 line-clamp-2 text-[0.58rem] leading-snug text-[#51483f] min-[420px]:text-[0.65rem] sm:text-xs">
-                    {person.role}{person.company && <> · <strong className="font-bold text-primary">{person.company}</strong></>}
+                    {person.role}{person.company && <> · <strong className="font-bold text-[#c62828]">{person.company}</strong></>}
                   </p>
                   {person.complement && <p className="mt-1 line-clamp-2 text-[0.56rem] leading-snug text-[#756b60] min-[420px]:text-[0.62rem] sm:text-[0.72rem]">{person.complement}</p>}
                 </div>
