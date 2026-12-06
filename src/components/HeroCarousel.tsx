@@ -10,6 +10,7 @@ import type { CountdownLocale } from '@/lib/countdown';
 interface HeroCarouselProps {
   title?: string;
   tagline?: string;
+  intro?: string;
   subtitle?: string;
   infoLine?: string;
   autoplayInterval?: number;
@@ -103,6 +104,7 @@ function heroBtnCls(variant: string): string {
 export default function HeroCarousel({
   title,
   tagline,
+  intro,
   subtitle,
   infoLine,
   autoplayInterval = 4000,
@@ -241,8 +243,13 @@ export default function HeroCarousel({
               <AnimatedHeroTitle title={title} />
             </h1>
           )}
+          {intro && (
+            <p className="animate-hero-subtitle mb-2 max-w-2xl text-base font-bold leading-relaxed text-white sm:text-lg md:text-xl">
+              {intro}
+            </p>
+          )}
           {subtitle && (
-            <p className="animate-hero-subtitle text-sm sm:text-lg md:text-xl text-white/85 mb-5 sm:mb-8 max-w-xl leading-relaxed"
+            <p className={`animate-hero-subtitle text-sm sm:text-lg md:text-xl text-white/85 mb-5 sm:mb-8 max-w-xl leading-relaxed ${intro ? 'italic' : ''}`}
                style={{ textShadow: '0 1px 12px rgba(0,0,0,0.35)' }}>
               {subtitle}
             </p>

@@ -208,7 +208,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
     heroTitle: 'LEVEL UP IN GERMANY',
     heroTagline: 'Level up, together.',
     heroSubtitle:
-      'Inspiring and connecting African professionals, entrepreneurs, and allies in Germany. Through powerful talks, practical workshops, and meaningful networking, we create space for growth, connection, and impact.',
+      'Through powerful talks, practical workshops, and meaningful networking, we create space for growth, connection, and impact.',
     heroBtnJoin: 'Join the movement',
     heroBtnAttend: 'Conference & events',
     heroBtnPartner: 'Partner with us',

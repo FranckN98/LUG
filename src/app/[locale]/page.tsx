@@ -165,7 +165,10 @@ export default async function LocaleHomePage({
 
   // ── Resolved props ──────────────────────────────────────────────────────────
   const heroTitle = dbHeroTitle || t.heroTitle;
-  const heroSubtitle = dbHeroSubtitle || t.heroSubtitle;
+  const heroIntro = loc === 'en' && !countdownHidesSubtitle
+    ? 'Inspiring and connecting African professionals, entrepreneurs, and allies in Germany'
+    : undefined;
+  const heroSubtitle = loc === 'en' ? t.heroSubtitle : dbHeroSubtitle || t.heroSubtitle;
   const primaryButton = hasDbButtons && dbPrimaryButton
     ? dbPrimaryButton
     : { label: t.heroBtnJoin, href: `${base}/contact` };
@@ -188,6 +191,7 @@ export default async function LocaleHomePage({
         images={heroImages}
         tagline={HERO_EYEBROW[loc]}
         title={heroTitle}
+        intro={heroIntro}
         subtitle={countdownHidesSubtitle ? undefined : heroSubtitle}
         stats={stats}
         primaryButton={primaryButton}
