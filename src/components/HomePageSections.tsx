@@ -175,10 +175,9 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
       </div>
 
       {/* Vision + mission: one shared composition on the story-section background */}
-      <section className="relative isolate overflow-hidden bg-[#0d0806] py-20 text-white sm:py-24 lg:py-28">
-        <div className="absolute inset-0 bg-[#0d0806]" />
-        <div className="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_80%_60%_at_50%_100%,rgba(233,140,11,0.12),transparent)]" />
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_60%_50%_at_0%_50%,rgba(140,26,26,0.3),transparent)]" />
+      <section className="relative isolate overflow-hidden bg-[#f2efe8] py-20 text-[#1a1a1a] sm:py-24 lg:py-28">
+        <div className="absolute inset-0 opacity-40 bg-[radial-gradient(ellipse_80%_60%_at_50%_100%,rgba(233,140,11,0.10),transparent)]" />
+        <div className="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_60%_50%_at_0%_50%,rgba(140,26,26,0.08),transparent)]" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <RevealOnScroll className="relative">
@@ -186,7 +185,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             <p className="vision-heading-kicker relative z-10 mb-6 text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent sm:mb-8">
               {locale === 'fr' ? 'Notre ambition commune' : locale === 'de' ? 'Unsere gemeinsame Ambition' : 'Our shared ambition'}
             </p>
-            <h2 className="relative z-10 mx-auto max-w-6xl text-center font-display text-3xl font-semibold leading-[1.14] text-balance sm:text-4xl md:text-5xl lg:text-6xl">
+            <h2 className="relative z-10 mx-auto max-w-6xl text-center font-display text-3xl font-semibold leading-[1.14] text-[#1a1a1a] text-balance sm:text-4xl md:text-5xl lg:text-6xl">
               <span className="vision-heading-line block" style={{ animationDelay: '100ms' }}>
                 <span className="vision-heading-accent">{locale === 'fr' ? 'Connecter' : locale === 'de' ? 'Talente verbinden.' : 'Connect talents.'}</span>{locale === 'fr' ? ' les talents.' : ''}
               </span>
@@ -197,21 +196,21 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             </h2>
           </RevealOnScroll>
 
-          <div className="mx-auto mt-12 grid max-w-6xl gap-10 border-t border-white/10 pt-9 sm:mt-14 sm:grid-cols-2 sm:gap-12 sm:pt-12 lg:mt-16 lg:gap-20">
+          <div className="mx-auto mt-12 grid max-w-6xl gap-10 border-t border-black/10 pt-9 sm:mt-14 sm:grid-cols-2 sm:gap-12 sm:pt-12 lg:mt-16 lg:gap-20">
             <RevealOnScroll delayMs={80}>
               <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-accent"><span className="h-px w-8 bg-accent" />{t.visionEyebrow}</p>
-              <h3 className="vision-card-title font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">
+              <h3 className="vision-card-title font-display text-2xl font-semibold leading-snug text-[#1a1a1a] text-balance sm:text-3xl">
                 <span className="vision-heading-accent">{visionTitleParts[0]}</span>{visionTitleParts.length > 1 ? ` ${visionTitleParts.slice(1).join(' ')}` : ''}
               </h3>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{t.visionBody}</p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#51483f] sm:text-lg">{t.visionBody}</p>
             </RevealOnScroll>
 
             <RevealOnScroll delayMs={150}>
               <p className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-accent"><span className="h-px w-8 bg-accent" />{t.missionEyebrow}</p>
-              <h3 className="vision-card-title font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl">
+              <h3 className="vision-card-title font-display text-2xl font-semibold leading-snug text-[#1a1a1a] text-balance sm:text-3xl">
                 <span className="vision-heading-accent">{missionTitleParts[0]}</span>{missionTitleParts.length > 1 ? ` ${missionTitleParts.slice(1).join(' ')}` : ''}
               </h3>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{t.missionLead}</p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#51483f] sm:text-lg">{t.missionLead}</p>
             </RevealOnScroll>
           </div>
         </div>
