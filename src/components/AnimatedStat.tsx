@@ -65,7 +65,7 @@ export function AnimatedStat({ value, prefix = '', suffix = '', label, complemen
   return (
     <div
       ref={ref}
-      className={`rounded-2xl border backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${isLight ? 'border-black/10 bg-white/70' : 'border-white/10 bg-white/5'} ${className}`}
+      className={`rounded-2xl border backdrop-blur-sm px-6 py-8 text-center shadow-lg transition-transform duration-300 hover:-translate-y-0.5 ${isLight ? 'border-emerald-900/10 bg-emerald-500/[0.08] shadow-emerald-900/[0.04]' : 'border-white/10 bg-white/5'} ${className}`}
     >
       {icon && <StatIcon name={icon} className="mx-auto mb-1.5 h-6 w-6 text-accent sm:h-7 sm:w-7" />}
       <p className={`text-xl font-bold tracking-tight ${isLight ? 'text-[#1a1a1a]' : 'text-white'} tabular-nums sm:text-2xl xl:text-3xl ${done ? 'stat-pop' : ''}`}>
