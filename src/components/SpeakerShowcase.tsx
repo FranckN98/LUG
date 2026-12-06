@@ -84,16 +84,16 @@ export function SpeakerShowcase({
               {t.title}
             </h2>
           </header>
-          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 sm:gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
             {visibleSpeakers.map((person) => (
               <article key={person.name} className="group overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
                 <Portrait person={person} locale={locale} compactPortraits={compactPortraits} />
-                <div className="min-h-[7.1rem] p-3 sm:p-3.5">
-                  <h3 className="font-display text-base font-semibold leading-tight text-brand-dark sm:text-lg">{person.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-[0.72rem] leading-snug text-[#51483f] sm:text-xs">
+                <div className="min-h-[6.5rem] p-2 sm:min-h-[7.1rem] sm:p-3.5">
+                  <h3 className="font-display text-[0.7rem] font-semibold leading-tight text-brand-dark min-[420px]:text-xs sm:text-lg">{person.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-[0.58rem] leading-snug text-[#51483f] min-[420px]:text-[0.65rem] sm:text-xs">
                     {person.role}{person.company && <> · <strong className="font-bold text-primary">{person.company}</strong></>}
                   </p>
-                  {person.complement && <p className="mt-1 line-clamp-2 text-[0.68rem] leading-snug text-[#756b60] sm:text-[0.72rem]">{person.complement}</p>}
+                  {person.complement && <p className="mt-1 line-clamp-2 text-[0.56rem] leading-snug text-[#756b60] min-[420px]:text-[0.62rem] sm:text-[0.72rem]">{person.complement}</p>}
                 </div>
               </article>
             ))}
