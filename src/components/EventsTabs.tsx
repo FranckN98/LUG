@@ -8,6 +8,8 @@ import type { EventData, EventEdition } from '@/content/events';
 import { ImageLightbox } from '@/components/ImageLightbox';
 import { EventPdfDownloadCta } from '@/components/EventPdfDownloadCta';
 import { ProgrammeTimeline, isDetailedProgramme } from '@/components/ProgrammeTimeline';
+import { getEditionModeratorProfiles, getEditionSpeakerProfiles } from '@/content/speaker-roster';
+import { SpeakerShowcase } from '@/components/SpeakerShowcase';
 
 function IconCalendar() {
   return (
@@ -304,9 +306,12 @@ export function EditionContent({
     (data.date && data.date !== '—' && data.date !== '-') ||
     (data.venue?.name && data.venue.name !== '—' && data.venue.name !== '-');
   const showProgramme = data.showProgramme !== false && (hasBlocks || hasFlat);
+  const speakerProfiles = getEditionSpeakerProfiles(edition, locale, data.speakers);
+  const moderatorProfiles = getEditionModeratorProfiles(edition, locale, data.speakers);
   const jumpLinks =
     edition === '2026'
       ? [
+          { id: 'speakers', label: locale === 'fr' ? 'Speakers' : locale === 'de' ? 'Speaker' : 'Speakers' },
           showProgramme && { id: 'programme', label: t.sections.programme },
           { id: 'tickets', label: t.ticketCta.label },
           showMetaRow && { id: 'infos', label: `${t.sections.date} · ${t.sections.venue}` },
@@ -347,6 +352,15 @@ export function EditionContent({
             ))}
           </div>
         </section>
+      )}
+
+      {edition === '2026' && (
+        <SpeakerShowcase
+          id={`${edition}-speakers`}
+          locale={locale}
+          speakers={speakerProfiles}
+          moderators={moderatorProfiles}
+        />
       )}
 
       {showProgramme && (
