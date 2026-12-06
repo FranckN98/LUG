@@ -70,7 +70,8 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       complement: { fr: 'Expert en développement professionnel', en: 'Professional Development Expert', de: 'Experte für berufliche Entwicklung' },
     },
     {
-      name: 'Ted Nguelemo', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/46e040b1-588f-4098-bd6a-af0ccfe625a3.png', role: { fr: 'Conférencier en leadership, mindset et transformation personnelle', en: 'Lecturer in Leadership, Mindset & Personal Transformation', de: 'Referent für Leadership, Mindset und persönliche Entwicklung' },
+      name: 'Ted Nguelemo', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/46e040b1-588f-4098-bd6a-af0ccfe625a3.png', role: { fr: 'Coordinateur de projets logiciels chez Tesla', en: 'Software Project Coordinator at Tesla', de: 'Software-Projektkoordinator bei Tesla' },
+      complement: { fr: 'Coach en développement de carrière', en: 'Career Development Coach', de: 'Coach für berufliche Entwicklung' },
     },
     {
       name: 'Marina Kengne', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/516784ad-488b-4f1b-aef1-e2c439a540b2.jpeg', role: { fr: 'Enseignante en soins infirmiers', en: 'Nursing Educator', de: 'Dozentin für Pflegewissenschaften' },

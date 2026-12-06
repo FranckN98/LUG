@@ -33,13 +33,13 @@ const COPY: Record<Locale, { eyebrow: string; title: string; showAll: string; sh
 
 function Portrait({ person, locale, compact = false, compactPortraits = false }: { person: SpeakerProfile; locale: Locale; compact?: boolean; compactPortraits?: boolean }) {
   return (
-    <div className={`relative overflow-hidden bg-[#ebe6dd] ${compact ? 'aspect-[16/10]' : compactPortraits ? 'aspect-[25/16]' : 'aspect-[5/4]'}`}>
+    <div className={`relative overflow-hidden bg-[#ebe6dd] ${compact ? 'h-full w-full' : compactPortraits ? 'aspect-[25/16]' : 'aspect-[5/4]'}`}>
       {person.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={person.image}
           alt={person.name}
-          className="h-full w-full object-cover"
+          className={`h-full w-full ${compact ? 'object-contain' : 'object-cover'}`}
           style={{ objectPosition: `${person.photoPositionX}% ${person.photoPositionY}%` }}
           loading="lazy"
           decoding="async"
