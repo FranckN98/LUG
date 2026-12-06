@@ -587,7 +587,7 @@ body.paper-texture::after {
 .peh-title {
   max-width: 1000px;
   margin: 0 auto clamp(28px, 4vw, 56px);
-  color: #fff;
+  color: #1a1a1a;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: clamp(2rem, 4vw, 3.25rem);
   font-weight: 600;
@@ -601,7 +601,7 @@ body.paper-texture::after {
   width: 100%;
   margin-inline: auto;
   outline: none;
-  --c3d-fog-color: #211013;
+  --c3d-fog-color: var(--paper-base);
 }
 
 .c3d:focus-visible {
