@@ -84,7 +84,7 @@ export function SpeakerShowcase({
               {t.title}
             </h2>
           </header>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5">
             {visibleSpeakers.map((person) => (
               <article key={person.name} className="group overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
                 <Portrait person={person} locale={locale} compactPortraits={compactPortraits} />
