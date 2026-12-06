@@ -68,7 +68,6 @@ export default async function LocaleHomePage({
 
   // ── DB-driven hero slides ───────────────────────────────────────────────────
   let dbHeroTitle: string | null = null;
-  let dbHeroSubtitle: string | null = null;
 
   // ── DB-driven buttons ───────────────────────────────────────────────────────
   let dbPrimaryButton: { label: string; href: string; colorVariant?: string } | null = null;
@@ -84,12 +83,10 @@ export default async function LocaleHomePage({
 
     if (heroSlides.length > 0) {
       heroImages = heroSlides.map((s) => s.imageUrl);
-      // Use the main (first) slide's locale-specific title/subtitle if set
+      // Use the main (first) slide's locale-specific title if set
       const mainSlide = heroSlides[0];
       const titleKey = `title${loc.charAt(0).toUpperCase()}${loc.slice(1)}` as 'titleFr' | 'titleDe' | 'titleEn';
-      const subtitleKey = `subtitle${loc.charAt(0).toUpperCase()}${loc.slice(1)}` as 'subtitleFr' | 'subtitleDe' | 'subtitleEn';
       dbHeroTitle = (mainSlide[titleKey] ?? null) || null;
-      dbHeroSubtitle = (mainSlide[subtitleKey] ?? null) || null;
     } else {
       // Fall back to media-based hero images (legacy behaviour)
       const rows = await prisma.media.findMany({
@@ -165,10 +162,8 @@ export default async function LocaleHomePage({
 
   // ── Resolved props ──────────────────────────────────────────────────────────
   const heroTitle = dbHeroTitle || t.heroTitle;
-  const heroIntro = loc === 'en' && !countdownHidesSubtitle
-    ? 'Inspiring and connecting African professionals, entrepreneurs, and allies in Germany'
-    : undefined;
-  const heroSubtitle = loc === 'en' ? t.heroSubtitle : dbHeroSubtitle || t.heroSubtitle;
+  const heroIntro = t.heroIntro;
+  const heroSubtitle = t.heroSubtitle;
   const primaryButton = hasDbButtons && dbPrimaryButton
     ? dbPrimaryButton
     : { label: t.heroBtnJoin, href: `${base}/contact` };
@@ -191,7 +186,7 @@ export default async function LocaleHomePage({
         images={heroImages}
         tagline={HERO_EYEBROW[loc]}
         title={heroTitle}
-        intro={heroIntro}
+        intro={countdownHidesSubtitle ? undefined : heroIntro}
         subtitle={countdownHidesSubtitle ? undefined : heroSubtitle}
         stats={stats}
         primaryButton={primaryButton}

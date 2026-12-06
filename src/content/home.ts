@@ -8,6 +8,7 @@ export type HomeStat = { value: number; suffix: string; label: string; complemen
 export type HomeCopy = {
   heroTitle: string;
   heroTagline: string;
+  heroIntro: string;
   heroSubtitle: string;
   heroBtnJoin: string;
   heroBtnAttend: string;
@@ -87,8 +88,9 @@ export const homeContent: Record<Locale, HomeCopy> = {
   de: {
     heroTitle: 'LEVEL UP IN GERMANY',
     heroTagline: 'Gemeinsam eine Stufe höher.',
+    heroIntro: 'Wir inspirieren und vernetzen afrikanische Fachkräfte, Unternehmer:innen und Verbündete in Deutschland.',
     heroSubtitle:
-      'Wir verbinden erfolgreiche Vorbilder der afrikanischen Diaspora mit einer ambitionierten Generation, um Karrieren zu entwickeln, Unternehmergeist zu stärken und Verbindungen in Deutschland zu schaffen.',
+      'Mit inspirierenden Vorträgen, praxisnahen Workshops und bedeutungsvollem Networking schaffen wir Raum für Wachstum, Austausch und Wirkung.',
     heroBtnJoin: 'Bewegung beitreten',
     heroBtnAttend: 'Konferenz & Events',
     heroBtnPartner: 'Partner werden',
@@ -207,6 +209,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
   en: {
     heroTitle: 'LEVEL UP IN GERMANY',
     heroTagline: 'Level up, together.',
+    heroIntro: 'Inspiring and connecting African professionals, entrepreneurs, and allies in Germany.',
     heroSubtitle:
       'Through powerful talks, practical workshops, and meaningful networking, we create space for growth, connection, and impact.',
     heroBtnJoin: 'Join the movement',
@@ -327,8 +330,9 @@ export const homeContent: Record<Locale, HomeCopy> = {
   fr: {
     heroTitle: 'LEVEL UP IN GERMANY',
     heroTagline: 'Monter d’un cap, ensemble.',
+    heroIntro: 'Inspirer et connecter les professionnels africains, les entrepreneurs et leurs alliés en Allemagne.',
     heroSubtitle:
-      'Nous connectons les modèles de réussite de la diaspora africaine à une génération ambitieuse pour faire évoluer les carrières, développer l’esprit d’entreprendre et créer des liens en Allemagne.',
+      'Grâce à des conférences inspirantes, des ateliers pratiques et un réseautage porteur de sens, nous créons un espace de croissance, de connexion et d’impact.',
     heroBtnJoin: 'Rejoindre le mouvement',
     heroBtnAttend: 'Conférence et événements',
     heroBtnPartner: 'Devenir partenaire',
