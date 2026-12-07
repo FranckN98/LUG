@@ -45,14 +45,14 @@ const DEFAULT_STATS: DefaultStat[] = [
   },
   {
     page: 'home',
-    valueNumber: 20,
+    valueNumber: 30,
     suffix: '',
     valueText: null,
     displayOrder: 2,
-    labelDe: 'Mobilisierte Partner',
-    labelEn: 'Partners mobilised',
-    labelFr: 'Partenaires mobilisés',
-    icon: 'handshake',
+    labelDe: 'Aussteller',
+    labelEn: 'Exhibitors',
+    labelFr: 'Exposants',
+    icon: 'storefront',
   },
   {
     page: 'home',
@@ -165,13 +165,27 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
     if (rows.length === 0) return null;
-    return rows.map((r) => ({
-      value: r.valueNumber ?? 0,
-      suffix: r.suffix ?? '',
-      label: loc === 'fr' ? r.labelFr : loc === 'de' ? r.labelDe : r.labelEn,
-      complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
-      icon: r.icon ?? '',
-    }));
+    return rows.map((r) => {
+      const isLegacyPartnerKpi = [r.labelDe, r.labelEn, r.labelFr].some((label) =>
+        ['Mobilisierte Partner', 'Partners mobilised', 'Partners mobilized', 'Partenaires mobilisés'].includes(label.trim()),
+      );
+      if (isLegacyPartnerKpi) {
+        return {
+          value: 30,
+          suffix: '',
+          label: loc === 'fr' ? 'Exposants' : loc === 'de' ? 'Aussteller' : 'Exhibitors',
+          complement: '',
+          icon: 'storefront',
+        };
+      }
+      return {
+        value: r.valueNumber ?? 0,
+        suffix: r.suffix ?? '',
+        label: loc === 'fr' ? r.labelFr : loc === 'de' ? r.labelDe : r.labelEn,
+        complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
+        icon: r.icon ?? '',
+      };
+    });
   } catch {
     return null;
   }
