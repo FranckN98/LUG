@@ -13,6 +13,7 @@ import { whoWeAreHref } from '@/lib/whoWeAreRoutes';
 import { BusinessTourVideoPlayer } from '@/components/BusinessTourVideoPlayer';
 import { HomeFormatsSection } from '@/components/HomeFormatsSection';
 import { HomeTopicsSection } from '@/components/HomeTopicsSection';
+import { HomeSponsorsMarquee } from '@/components/HomeSponsorsMarquee';
 
 /* ── Decorative animated shapes (abstract, desktop only, non-intrusive) ──────────
    Rings, blobs, dots and rotating squares that gently float around a section.
@@ -112,9 +113,10 @@ type Props = {
   communityPhotos?: Array<{ src: string; alt?: string }>;
   stats: HomeCopy['stats'];
   formats: HomeFormatsCopy;
+  sponsors: Array<{ id: string; name: string; logoUrl: string; websiteUrl?: string | null; logoZoom?: number }>;
 };
 
-export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos, stats, formats }: Props) {
+export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPhotos, stats, formats, sponsors }: Props) {
   const moments = momentsCopy[locale];
   const photos = communityPhotos ?? [];
   const visionTitleParts = t.visionTitle.split(/(?<=\.)\s+/);
@@ -299,6 +301,8 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
       </section>
 
       <HomeTopicsSection locale={locale} />
+
+      <HomeSponsorsMarquee sponsors={sponsors} locale={locale} />
 
       {/* Past event highlights and final CTA share the KPI/formats background. */}
       <div

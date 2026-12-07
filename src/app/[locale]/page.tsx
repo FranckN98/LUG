@@ -12,6 +12,7 @@ import { getPublicEventGallery } from '@/lib/eventGallery';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 import { getHomeStats } from '@/lib/siteStats';
+import { partners2025 } from '@/content/partners';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -29,6 +30,33 @@ export default async function LocaleHomePage({
   const loc = (locale === 'de' || locale === 'en' || locale === 'fr' ? locale : 'en') as Locale;
   const t = homeContent[loc];
   const stats = await getHomeStats(loc) ?? t.stats;
+  let homeSponsors: Array<{ id: string; name: string; logoUrl: string; websiteUrl?: string | null; logoZoom?: number }> = [];
+  try {
+    const partnerCount = await prisma.partner.count();
+    if (partnerCount > 0) {
+      homeSponsors = await prisma.partner.findMany({
+        where: { visible: true, logoUrl: { not: '' } },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        select: { id: true, name: true, logoUrl: true, websiteUrl: true, logoZoom: true },
+      });
+    } else {
+      homeSponsors = partners2025.map((partner, index) => ({
+        id: partner.name,
+        name: partner.name,
+        logoUrl: partner.logo,
+        websiteUrl: partner.website,
+        logoZoom: 1,
+      }));
+    }
+  } catch {
+    homeSponsors = partners2025.map((partner) => ({
+      id: partner.name,
+      name: partner.name,
+      logoUrl: partner.logo,
+      websiteUrl: partner.website,
+      logoZoom: 1,
+    }));
+  }
   let formats: HomeFormatsCopy = homeFormatsContent[loc];
   const base = `/${loc}`;
   const joinWhatsAppUrl = getWhatsAppJoinUrl(loc);
@@ -202,6 +230,7 @@ export default async function LocaleHomePage({
         communityPhotos={communityPhotos}
         stats={stats}
         formats={formats}
+        sponsors={homeSponsors}
       />
     </>
   );

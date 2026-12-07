@@ -522,6 +522,24 @@ body.paper-texture::after {
     0 8px 16px -4px rgba(0, 0, 0, 0.06);
 }
 
+@keyframes homeSponsorsMarquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.home-sponsors-marquee {
+  animation: homeSponsorsMarquee 36s linear infinite;
+}
+
+.home-sponsors-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-sponsors-marquee {
+    animation: none;
+  }
+}
+
 @keyframes statPop {
   0% {
     transform: scale(0.98);
