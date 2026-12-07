@@ -174,7 +174,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
     ],
     stats: [
       { value: 45, suffix: '', label: 'Eingeladene Speaker', icon: 'mic' },
-      { value: 50, suffix: '', label: 'Versammelte Teilnehmende', icon: 'users' },
+      { value: 380, suffix: '', label: 'Versammelte Teilnehmende', icon: 'users' },
       { value: 30, suffix: '', label: 'Aussteller', icon: 'storefront' },
       { value: 4, suffix: '', label: 'Produzierte Dokumentationen', icon: 'clapperboard' },
       { value: 2, suffix: '', label: 'Ausgaben', complement: '3 Wochen vorher ausverkauft', icon: 'calendar' },
@@ -295,7 +295,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
     ],
     stats: [
       { value: 45, suffix: '', label: 'Guest speakers', icon: 'mic' },
-      { value: 50, suffix: '', label: 'Participants gathered', icon: 'users' },
+      { value: 380, suffix: '', label: 'Participants gathered', icon: 'users' },
       { value: 30, suffix: '', label: 'Exhibitors', icon: 'storefront' },
       { value: 4, suffix: '', label: 'Documentaries produced', icon: 'clapperboard' },
       { value: 2, suffix: '', label: 'Editions', complement: 'Sold out 3 weeks in advance', icon: 'calendar' },
@@ -416,7 +416,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
     ],
     stats: [
       { value: 45, suffix: '', label: 'Intervenants invités', icon: 'mic' },
-      { value: 50, suffix: '', label: 'Participants réunis', icon: 'users' },
+      { value: 380, suffix: '', label: 'Participants réunis', icon: 'users' },
       { value: 30, suffix: '', label: 'Exposants', icon: 'storefront' },
       { value: 4, suffix: '', label: 'Documentaires réalisés', icon: 'clapperboard' },
       { value: 2, suffix: '', label: 'Éditions', complement: 'Complet 3 semaines avant', icon: 'calendar' },

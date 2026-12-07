@@ -34,7 +34,7 @@ const DEFAULT_STATS: DefaultStat[] = [
   },
   {
     page: 'home',
-    valueNumber: 50,
+    valueNumber: 380,
     suffix: '',
     valueText: null,
     displayOrder: 1,
@@ -176,6 +176,18 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
           label: loc === 'fr' ? 'Exposants' : loc === 'de' ? 'Aussteller' : 'Exhibitors',
           complement: '',
           icon: 'storefront',
+        };
+      }
+      const isParticipantKpi = [r.labelDe, r.labelEn, r.labelFr].some((label) =>
+        ['Versammelte Teilnehmende', 'Participants gathered', 'Participants réunis'].includes(label.trim()),
+      );
+      if (isParticipantKpi) {
+        return {
+          value: 380,
+          suffix: r.suffix ?? '',
+          label: loc === 'fr' ? 'Participants réunis' : loc === 'de' ? 'Versammelte Teilnehmende' : 'Participants gathered',
+          complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
+          icon: r.icon ?? 'users',
         };
       }
       return {
