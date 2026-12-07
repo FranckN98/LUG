@@ -13,7 +13,7 @@ type Sponsor = {
 
 const COPY: Record<Locale, { eyebrow: string; title: string; regionLabel: string }> = {
   fr: { eyebrow: 'Sponsors 2026', title: 'Ils nous font confiance', regionLabel: 'Sponsors et partenaires de Level Up in Germany 2026' },
-  en: { eyebrow: '2026 Sponsors', title: 'Trusted by our sponsors', regionLabel: 'Sponsors and partners of Level Up in Germany 2026' },
+  en: { eyebrow: '2026 Sponsors & Partners', title: 'Brought to you by our sponsors & partners', regionLabel: 'Sponsors and partners of Level Up in Germany 2026' },
   de: { eyebrow: 'Sponsoren 2026', title: 'Sie vertrauen uns', regionLabel: 'Sponsoren und Partner von Level Up in Germany 2026' },
 };
 
