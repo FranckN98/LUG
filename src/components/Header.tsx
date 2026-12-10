@@ -218,7 +218,6 @@ export function Header({
   }, [menuOpen]);
 
   useLayoutEffect(() => {
-    setMenuOpen(false);
     setSurface(startsWithDarkHero ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE);
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
     const hero = document.querySelector('[data-header-hero], [aria-label="Hero carousel"]');
@@ -226,6 +225,10 @@ export function Header({
     setIsHeroSurface(Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0));
     updateSurface();
   }, [pathname, startsWithDarkHero, updateSurface]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     let frame = 0;
