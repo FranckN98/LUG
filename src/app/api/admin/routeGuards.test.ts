@@ -14,7 +14,7 @@ import type { NextRequest } from 'next/server';
 const signedIn = vi.hoisted(() => {
   process.env.ADMIN_SESSION_SECRET = 'route-guard-test-secret-0123456789';
   process.env.RESEND_API_KEY ??= 're_test_not_a_real_key';
-  return { role: 'media' as string, cookie: '' };
+  return { role: 'editor' as string, cookie: '' };
 });
 
 vi.mock('next/headers', () => ({

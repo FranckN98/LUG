@@ -10,12 +10,12 @@
  * for automation) and stored only as a scrypt hash. It is never printed.
  * Uses DATABASE_URL from .env: check which database it points to first.
  *
- * Roles: owner | admin | events | partnerships | editor | media
+ * Roles: owner | admin | events | partnerships | editor
  */
 import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
-const ROLES = ['owner', 'admin', 'events', 'partnerships', 'editor', 'media'];
+const ROLES = ['owner', 'admin', 'events', 'partnerships', 'editor'];
 const MIN_PASSWORD_LENGTH = 12;
 
 // Same format and parameters as src/lib/password.ts (checked by src/lib/password.test.ts).

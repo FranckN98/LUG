@@ -1,8 +1,8 @@
 /**
  * Admin roles. What each role may do is defined in src/lib/permissions.ts
- * (owner > admin > events / partnerships / editor / media).
+ * (owner > admin > events / partnerships / editor).
  */
-export const ADMIN_ROLES = ['owner', 'admin', 'events', 'partnerships', 'editor', 'media'] as const;
+export const ADMIN_ROLES = ['owner', 'admin', 'events', 'partnerships', 'editor'] as const;
 
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
@@ -20,7 +20,6 @@ export const ROLE_LABELS: Record<AdminRole, string> = {
   events: 'Événements & Membres',
   partnerships: 'Partenariats',
   editor: 'Éditeur',
-  media: 'Média',
 };
 
 export const ROLE_DESCRIPTIONS: Record<AdminRole, string> = {
@@ -29,5 +28,4 @@ export const ROLE_DESCRIPTIONS: Record<AdminRole, string> = {
   events: 'Éditions, billetterie, stands, feedback et adhésions.',
   partnerships: 'Sponsors, PDFs, emails de prospection et stands.',
   editor: 'Blog, newsletter (brouillon), page d’accueil et Linktree.',
-  media: 'Médiathèque uniquement.',
 };

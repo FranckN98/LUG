@@ -4,35 +4,35 @@ import { ACTIONS, RESOURCES, ROLE_PERMISSIONS, can, type Resource } from './perm
 
 /**
  * Section 4 of RBAC_admin_levelup.md, cell by cell, in the column order
- * owner | admin | events | partnerships | editor | media.
+ * owner | admin | events | partnerships | editor.
+ * (The spec's 6th role, media, was dropped on 14/12/2026.)
  * C = everything, P = read/write/publish, B = read/write, L = read, - = nothing.
  */
 const SPEC: Record<Resource, string> = {
-  dashboard: 'C P L L L L',
-  homepage: 'C P - - P -',
-  team: 'C P - - B -',
-  media: 'C P P P P P',
-  blog: 'C P - - P -',
-  newsletter_subscribers: 'C P L - L -',
-  newsletter_campaigns: 'C P - - B -',
-  events: 'C P P L L -',
-  events_gallery: 'C P P - - B',
-  communication: 'C P P - B -',
-  feedback: 'C L L - L -',
-  members: 'C P P - - -',
-  analytics: 'C L L L L -',
-  email_templates: 'C P - P - -',
-  sponsor_documents: 'C P - P - -',
-  booths: 'C P P P - -',
-  partners: 'C P L P - -',
-  linktree: 'C P - - P -',
-  ticketing: 'C P P - - -',
-  lemfi_contest: 'C P - - - -',
-  users: 'C - - - - -',
-  audit_log: 'C L - - - -',
+  dashboard: 'C P L L L',
+  homepage: 'C P - - P',
+  team: 'C P - - B',
+  media: 'C P P P P',
+  blog: 'C P - - P',
+  newsletter_subscribers: 'C P L - L',
+  newsletter_campaigns: 'C P - - B',
+  events: 'C P P L L',
+  communication: 'C P P - B',
+  feedback: 'C L L - L',
+  members: 'C P P - -',
+  analytics: 'C L L L L',
+  email_templates: 'C P - P -',
+  sponsor_documents: 'C P - P -',
+  booths: 'C P P P -',
+  partners: 'C P L P -',
+  linktree: 'C P - - P',
+  ticketing: 'C P P - -',
+  lemfi_contest: 'C P - - -',
+  users: 'C - - - -',
+  audit_log: 'C L - - -',
 };
 
-const COLUMNS: AdminRole[] = ['owner', 'admin', 'events', 'partnerships', 'editor', 'media'];
+const COLUMNS: AdminRole[] = ['owner', 'admin', 'events', 'partnerships', 'editor'];
 
 describe('permission matrix', () => {
   for (const resource of RESOURCES) {
@@ -78,15 +78,9 @@ describe('permission matrix', () => {
     expect(exportsOf('events')).toEqual(['booths', 'events', 'feedback', 'members', 'ticketing']);
     expect(exportsOf('partnerships')).toEqual(['booths', 'partners', 'sponsor_documents']);
     expect(exportsOf('editor')).toEqual([]);
-    expect(exportsOf('media')).toEqual([]);
     expect(exportsOf('admin')).not.toContain('users');
   });
 
-  it('keeps personal data away from the media role', () => {
-    for (const resource of ['newsletter_subscribers', 'members', 'booths', 'feedback', 'lemfi_contest'] as const) {
-      expect(can({ role: 'media' }, `${resource}:read`)).toBe(false);
-    }
-  });
 
   it('refuses everything without a user', () => {
     expect(can(null, 'dashboard:read')).toBe(false);

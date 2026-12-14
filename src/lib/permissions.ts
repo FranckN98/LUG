@@ -17,7 +17,6 @@ export const RESOURCES = [
   'newsletter_subscribers',
   'newsletter_campaigns',
   'events',
-  'events_gallery',
   'communication',
   'feedback',
   'members',
@@ -50,16 +49,14 @@ export type Permission = `${Resource}:${Action}`;
 type Level = 'L' | 'B' | 'P';
 
 const MATRIX: Record<Resource, Partial<Record<Exclude<AdminRole, 'owner'>, Level>>> = {
-  dashboard: { admin: 'P', events: 'L', partnerships: 'L', editor: 'L', media: 'L' },
+  dashboard: { admin: 'P', events: 'L', partnerships: 'L', editor: 'L' },
   homepage: { admin: 'P', editor: 'P' },
   team: { admin: 'P', editor: 'B' },
-  media: { admin: 'P', events: 'P', partnerships: 'P', editor: 'P', media: 'P' },
+  media: { admin: 'P', events: 'P', partnerships: 'P', editor: 'P' },
   blog: { admin: 'P', editor: 'P' },
   newsletter_subscribers: { admin: 'P', events: 'L', editor: 'L' },
   newsletter_campaigns: { admin: 'P', editor: 'B' },
   events: { admin: 'P', events: 'P', partnerships: 'L', editor: 'L' },
-  // "Événements : galerie seulement" for the media role.
-  events_gallery: { admin: 'P', events: 'P', media: 'B' },
   communication: { admin: 'P', events: 'P', editor: 'B' },
   feedback: { admin: 'L', events: 'L', editor: 'L' },
   members: { admin: 'P', events: 'P' },
