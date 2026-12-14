@@ -1,10 +1,21 @@
+import { AccessDenied, requireSection } from './components/AdminSectionGuard';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { ensureDefaultStats } from '@/lib/siteStats';
 import { backfillAcceptedMembersToNewsletter } from '@/lib/memberNewsletter';
 import StatsAdmin from './components/StatsAdmin';
+import { can } from '@/lib/permissions';
+import { sectionForPath } from '@/lib/adminSections';
 
 export default async function AdminDashboard() {
+  const user = await requireSection('/admin');
+  if (!user) return <AccessDenied />;
+  // Cards and shortcuts only lead to sections this role may open.
+  const canOpen = (href: string) => {
+    const section = sectionForPath(href);
+    return !!section && can(user, section.permission);
+  };
+
   let totalSubscribers = 0;
   let pendingMembers = 0;
   let totalMembers = 0;
@@ -22,7 +33,7 @@ export default async function AdminDashboard() {
   // Idempotently backfill accepted members into the newsletter list.
   await backfillAcceptedMembersToNewsletter();
 
-  const stats = [
+  const allStats = [
     {
       label: 'Abonnés newsletter',
       value: totalSubscribers,
@@ -50,6 +61,12 @@ export default async function AdminDashboard() {
       ),
     },
   ];
+  const stats = allStats.filter((s) => canOpen(s.href));
+  const shortcuts = [
+    { href: '/admin/members', label: 'Gérer les membres', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z', badge: pendingMembers },
+    { href: '/admin/newsletter', label: 'Newsletter', icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z', badge: 0 },
+    { href: '/admin/homepage', label: "Page d'accueil (Hero & Boutons)", icon: 'M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z', badge: 0 },
+  ].filter((q) => canOpen(q.href));
 
   return (
     <div className="px-4 py-5 sm:px-6 sm:py-6 lg:p-8">
@@ -74,48 +91,37 @@ export default async function AdminDashboard() {
       </div>
 
       {/* Quick actions */}
-      <div className="mt-8 max-w-2xl">
-        <p className="mb-3 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-white/30">Accès rapide</p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/admin/members"
-            className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-all"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            Gérer les membres
-            {pendingMembers > 0 && (
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">
-                {pendingMembers}
-              </span>
-            )}
-          </Link>
-          <Link
-            href="/admin/newsletter"
-            className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-all"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            Newsletter
-          </Link>
-          <Link
-            href="/admin/homepage"
-            className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-all"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-            </svg>
-            Page d'accueil (Hero & Boutons)
-          </Link>
+      {shortcuts.length > 0 && (
+        <div className="mt-8 max-w-2xl">
+          <p className="mb-3 text-[0.6rem] font-bold uppercase tracking-[0.3em] text-white/30">Accès rapide</p>
+          <div className="flex flex-wrap gap-3">
+            {shortcuts.map((q) => (
+              <Link
+                key={q.href}
+                href={q.href}
+                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 hover:text-white transition-all"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={q.icon} />
+                </svg>
+                {q.label}
+                {q.badge > 0 && (
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">
+                    {q.badge}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* KPIs editor */}
-      <div className="mt-10">
-        <StatsAdmin />
-      </div>
+      {/* KPIs editor: only for roles that may change the dashboard */}
+      {can(user, 'dashboard:write') && (
+        <div className="mt-10">
+          <StatsAdmin />
+        </div>
+      )}
     </div>
   );
 }

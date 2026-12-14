@@ -1,3 +1,4 @@
+import { AccessDenied, requireSection } from '../components/AdminSectionGuard';
 import Link from 'next/link';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -19,6 +20,8 @@ type EventRecord = Prisma.EventGetPayload<{
 }>;
 
 export default async function AdminEventsPage() {
+  if (!(await requireSection('/admin/events_backup'))) return <AccessDenied />;
+
   let events: EventRecord[] = [];
 
   try {

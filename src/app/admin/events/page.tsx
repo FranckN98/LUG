@@ -1,3 +1,4 @@
+import { AccessDenied, requireSection } from '../components/AdminSectionGuard';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { eventInclude, serializeEventForForm } from '@/lib/events-db';
@@ -8,6 +9,8 @@ function pickAdminTitle(titleMap: ReturnType<typeof serializeEventForForm>['cont
 }
 
 export default async function AdminEventsPage() {
+  if (!(await requireSection('/admin/events'))) return <AccessDenied />;
+
   const events = await prisma.event.findMany({
     orderBy: [{ year: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
     include: {

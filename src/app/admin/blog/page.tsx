@@ -1,8 +1,11 @@
+import { AccessDenied, requireSection } from '../components/AdminSectionGuard';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import BlogPostList from './BlogPostList';
 
 export default async function AdminBlogPage() {
+  if (!(await requireSection('/admin/blog'))) return <AccessDenied />;
+
   let posts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
   try {
     posts = await prisma.blogPost.findMany({ orderBy: { createdAt: 'desc' } });

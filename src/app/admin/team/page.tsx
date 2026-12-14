@@ -1,9 +1,12 @@
+import { AccessDenied, requireSection } from '../components/AdminSectionGuard';
 import { prisma } from '@/lib/prisma';
 import { TeamMembersEditor } from './TeamMembersEditor';
 import { CORE_TEAM_MEMBERS } from '@/content/core-team';
 import { whoWeAreContent, type WhoWeArePageCopy } from '@/content/who-we-are';
 
 export default async function AdminTeamPage() {
+  if (!(await requireSection('/admin/team'))) return <AccessDenied />;
+
   const initialPageCopy: Record<'de' | 'en' | 'fr', WhoWeArePageCopy> = { ...whoWeAreContent };
 
   try {

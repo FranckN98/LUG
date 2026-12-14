@@ -1,11 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,11 +23,14 @@ export default function AdminLoginPage() {
     setLoading(false);
 
     if (res.ok) {
-      // Redirect back to the originally requested admin page, or dashboard
+      // Redirect back to the originally requested admin page, or dashboard.
+      // A full page load, so the admin layout is rendered for the new user.
       const from = new URLSearchParams(window.location.search).get('from');
-      router.push(from && from.startsWith('/admin') ? from : '/admin');
+      window.location.assign(from && from.startsWith('/admin/') && !from.startsWith('/admin/login') ? from : '/admin');
     } else {
-      setError('Email ou mot de passe incorrect.');
+      // Show the server's message (wrong password, too many attempts, service down).
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(data.error ?? 'Email ou mot de passe incorrect.');
     }
   }
 
