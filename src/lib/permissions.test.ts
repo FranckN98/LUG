@@ -20,7 +20,7 @@ const SPEC: Record<Resource, string> = {
   communication: 'C P P - B',
   feedback: 'C L L - L',
   members: 'C P P - -',
-  analytics: 'C L L L L',
+  analytics: 'C L L L -',
   email_templates: 'C P - P -',
   sponsor_documents: 'C P - P -',
   booths: 'C P P P -',

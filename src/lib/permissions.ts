@@ -60,7 +60,7 @@ const MATRIX: Record<Resource, Partial<Record<Exclude<AdminRole, 'owner'>, Level
   communication: { admin: 'P', events: 'P', editor: 'B' },
   feedback: { admin: 'L', events: 'L', editor: 'L' },
   members: { admin: 'P', events: 'P' },
-  analytics: { admin: 'L', events: 'L', partnerships: 'L', editor: 'L' },
+  analytics: { admin: 'L', events: 'L', partnerships: 'L' },
   email_templates: { admin: 'P', partnerships: 'P' },
   sponsor_documents: { admin: 'P', partnerships: 'P' },
   booths: { admin: 'P', events: 'P', partnerships: 'P' },

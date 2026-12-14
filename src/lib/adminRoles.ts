@@ -27,5 +27,5 @@ export const ROLE_DESCRIPTIONS: Record<AdminRole, string> = {
   admin: 'Tout le contenu et toutes les données, sans les utilisateurs ni les suppressions définitives.',
   events: 'Éditions, billetterie, stands, feedback et adhésions.',
   partnerships: 'Sponsors, PDFs, emails de prospection et stands.',
-  editor: 'Blog, newsletter (brouillon), page d’accueil et Linktree.',
+  editor: 'Blog, newsletter (brouillon), page d’accueil, compte à rebours et Linktree.',
 };
