@@ -186,6 +186,10 @@ const allNavItems = [
 
 export type AdminShellUser = { name: string; email: string; role: AdminRole };
 
+/** White "U" mark, from the media library (Vercel Blob). */
+const ADMIN_LOGO_URL =
+  'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/2b83567d-41d5-4711-9c83-3feadada1fc7-levelup-logo-blanc-512-nUe8RbDWFLDCehAwOTOaTTU3Ss8Npr.png';
+
 export default function AdminShell({
   children,
   user,
@@ -284,13 +288,12 @@ export default function AdminShell({
   const navigation = (onNavigate?: () => void) => (
     <>
       {/* Brand */}
-      <div className="flex items-center gap-2.5 px-4 pb-4 pt-5">
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#c8102e] text-[13px] font-bold text-white">LU</span>
-        <div className="min-w-0 leading-tight">
-          <p className="truncate text-[13px] font-semibold text-white">Level Up in Germany</p>
-          <p className="text-[11px] text-[#8f8f8f]">Administration</p>
-        </div>
-      </div>
+      <Link href="/admin" onClick={onNavigate} className="flex items-center gap-3 px-4 pb-4 pt-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={ADMIN_LOGO_URL} alt="Level Up in Germany" width={32} height={32} className="h-8 w-8 shrink-0 rounded-md" />
+        <span aria-hidden="true" className="h-6 w-px bg-[#3a3a3a]" />
+        <span className="text-[13px] font-semibold uppercase tracking-[0.18em] text-white">Admin</span>
+      </Link>
 
       {/* Search */}
       <div className="px-2.5 pb-3">
