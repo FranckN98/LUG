@@ -241,10 +241,10 @@ export function EmailTemplatesShell() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef] text-brand-dark">
+    <div className="min-h-screen bg-white text-[#1a1a1a]">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
         <header className="mb-8">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1A1A1A]">Email Templates</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1A1A1A]">Email Templates</h1>
           <p className="mt-2 text-sm text-gray-600 max-w-3xl">
             Create, edit, preview and send professional outreach emails. Every email automatically
             includes the official social footer and is BCC&apos;d to{" "}
@@ -264,7 +264,7 @@ export function EmailTemplatesShell() {
               onClick={() => setTab(k)}
               className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition ${
                 tab === k
-                  ? "border-[#E98C0B] text-[#1A1A1A]"
+                  ? "border-[rgb(26,26,26)] text-[#1A1A1A]"
                   : "border-transparent text-gray-500 hover:text-[#1A1A1A]"
               }`}
             >
@@ -330,8 +330,8 @@ export function EmailTemplatesShell() {
                             onClick={() => pickTemplate(t.id)}
                             className={`shrink-0 text-left px-3 py-2 rounded-lg border transition min-w-[180px] max-w-[240px] ${
                               active
-                                ? "bg-[#fff4e3] border-[#E98C0B]/50 shadow-sm"
-                                : "bg-white border-gray-200 hover:border-[#E98C0B]/40 hover:bg-[#fffaf2]"
+                                ? "bg-[#f3f3f3] border-gray-400 shadow-sm"
+                                : "bg-white border-gray-200 hover:border-gray-300 hover:bg-[#fafafa]"
                             }`}
                           >
                             <div className={`text-sm font-semibold truncate ${active ? "text-[#1A1A1A]" : "text-[#1A1A1A]"}`}>
@@ -391,7 +391,7 @@ export function EmailTemplatesShell() {
                   </p>
                   <button
                     onClick={startNew}
-                    className="inline-flex items-center gap-2 bg-[#E98C0B] hover:bg-[#c77409] text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition"
+                    className="inline-flex items-center gap-2 bg-[rgb(26,26,26)] hover:bg-[rgb(51,51,51)] text-[#fff] font-semibold text-sm px-5 py-2.5 rounded-lg transition"
                   >
                     Create new template
                   </button>

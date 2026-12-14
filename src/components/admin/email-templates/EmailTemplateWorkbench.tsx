@@ -31,7 +31,7 @@ interface Props {
 }
 
 const inputCls =
-  "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-[#1A1A1A] focus:outline-none focus:border-[#E98C0B] focus:ring-2 focus:ring-[#E98C0B]/20 transition";
+  "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-[#1A1A1A] focus:outline-none focus:border-[rgb(26,26,26)] focus:ring-2 focus:ring-black/10 transition";
 const labelCls = "block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5";
 
 const VARIABLE_PLACEHOLDERS: Record<string, string> = {
@@ -168,11 +168,11 @@ export function EmailTemplateWorkbench(props: Props) {
           type="text"
           value={draft.name}
           onChange={(e) => onDraftChange({ ...draft, name: e.target.value })}
-          className="flex-1 min-w-[200px] border-0 text-base font-semibold text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E98C0B]/30 rounded px-2 py-1"
+          className="flex-1 min-w-[200px] border-0 text-base font-semibold text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-black/10 rounded px-2 py-1"
           placeholder="Template name"
         />
         {dirty && (
-          <span className="text-xs text-[#E98C0B] font-semibold uppercase tracking-wider">Unsaved</span>
+          <span className="rounded bg-[#fff8db] px-1.5 py-0.5 text-xs text-[#6b4e00] font-semibold">Unsaved</span>
         )}
         <button
           onClick={props.onDuplicate}
@@ -220,7 +220,7 @@ export function EmailTemplateWorkbench(props: Props) {
                     type="button"
                     onClick={handleUseSuggested}
                     title="Replace subject, body and CTA with the recommended template for this category + language"
-                    className="whitespace-nowrap text-xs font-semibold px-3 py-2 border border-[#E98C0B]/40 text-[#c77409] rounded-lg hover:bg-[#fff4e3]"
+                    className="whitespace-nowrap text-xs font-semibold px-3 py-2 border border-[#d4d4d4] bg-white text-[#1a1a1a] rounded-lg hover:bg-[#f3f3f3]"
                   >
                     Use suggested
                   </button>
@@ -416,11 +416,11 @@ export function EmailTemplateWorkbench(props: Props) {
                   rows={2}
                   placeholder="Additional BCC addresses"
                 />
-                <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-[#fff4e3] border border-[#E98C0B]/30 rounded-lg">
-                  <svg className="w-4 h-4 text-[#c77409] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-[#fff8db] border border-[#f1dd8f] rounded-lg">
+                  <svg className="w-4 h-4 text-[#6b4e00] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
-                  <span className="text-xs text-[#7a4a08] font-medium">
+                  <span className="text-xs text-[#6b4e00] font-medium">
                     <span className="font-mono">{MANDATORY_BCC}</span> is always added to BCC and cannot be removed.
                   </span>
                 </div>
@@ -438,7 +438,7 @@ export function EmailTemplateWorkbench(props: Props) {
                   <button
                     onClick={() => handleSendClick("send")}
                     disabled={busy}
-                    className="text-sm font-semibold px-5 py-2.5 bg-[#E98C0B] hover:bg-[#c77409] text-white rounded-lg disabled:opacity-50 transition"
+                    className="text-sm font-semibold px-5 py-2.5 bg-[rgb(26,26,26)] hover:bg-[rgb(51,51,51)] text-[#fff] rounded-lg disabled:opacity-50 transition"
                   >
                     Send email
                   </button>

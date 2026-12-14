@@ -42,7 +42,7 @@ export function EmailHistoryTable({ history }: Props) {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter by recipient, subject, category…"
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:border-[#E98C0B] focus:ring-2 focus:ring-[#E98C0B]/20"
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:border-[rgb(26,26,26)] focus:ring-2 focus:ring-black/10"
         />
       </div>
       {filtered.length === 0 ? (

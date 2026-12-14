@@ -63,13 +63,13 @@ const SITE_ROUTES = [
 ];
 
 const COLOR_VARIANTS = [
-  { value: 'red', label: 'Rouge', preview: 'bg-[#8c1a1a]' },
-  { value: 'yellow', label: 'Jaune', preview: 'bg-[#e98c0b]' },
-  { value: 'green', label: 'Vert', preview: 'bg-[#2f5d3a]' },
+  { value: 'red', label: 'Rouge', preview: 'bg-[rgb(140,26,26)]' },
+  { value: 'yellow', label: 'Jaune', preview: 'bg-[rgb(233,140,11)]' },
+  { value: 'green', label: 'Vert', preview: 'bg-[rgb(47,93,58)]' },
   { value: 'white', label: 'Blanc (verre)', preview: 'bg-white border border-gray-300' },
-  { value: 'black', label: 'Noir', preview: 'bg-[#0f0606]' },
+  { value: 'black', label: 'Noir', preview: 'bg-[rgb(15,6,6)]' },
   { value: 'outline-white', label: 'Contour blanc', preview: 'border-2 border-white bg-transparent' },
-  { value: 'outline-red', label: 'Contour rouge', preview: 'border-2 border-[#8c1a1a] bg-transparent' },
+  { value: 'outline-red', label: 'Contour rouge', preview: 'border-2 border-[rgb(140,26,26)] bg-transparent' },
 ];
 
 function isExternalLink(link: string): boolean {
@@ -79,21 +79,21 @@ function isExternalLink(link: string): boolean {
 function buttonVariantPreviewClass(variant: string): string {
   switch (variant) {
     case 'red':
-      return 'bg-[#8c1a1a] text-white border border-[#8c1a1a]';
+      return 'bg-[rgb(140,26,26)] text-[#fff] border border-[rgb(140,26,26)]';
     case 'yellow':
-      return 'bg-[#e98c0b] text-white border border-[#e98c0b]';
+      return 'bg-[rgb(233,140,11)] text-[#fff] border border-[rgb(233,140,11)]';
     case 'green':
-      return 'bg-[#2f5d3a] text-white border border-[#2f5d3a]';
+      return 'bg-[rgb(47,93,58)] text-[#fff] border border-[rgb(47,93,58)]';
     case 'white':
       return 'bg-white text-slate-900 border border-white';
     case 'black':
-      return 'bg-[#0f0606] text-white border border-[#0f0606]';
+      return 'bg-[rgb(15,6,6)] text-[#fff] border border-[rgb(15,6,6)]';
     case 'outline-white':
-      return 'bg-transparent text-white border border-white';
+      return 'bg-transparent text-[#fff] border border-white';
     case 'outline-red':
-      return 'bg-transparent text-[#8c1a1a] border border-[#8c1a1a]';
+      return 'bg-transparent text-[rgb(140,26,26)] border border-[rgb(140,26,26)]';
     default:
-      return 'bg-[#8c1a1a] text-white border border-[#8c1a1a]';
+      return 'bg-[rgb(140,26,26)] text-[#fff] border border-[rgb(140,26,26)]';
   }
 }
 
@@ -387,9 +387,9 @@ export default function SiteConfigAdmin() {
             <ColorPicker value={form.headerJoinColorVariant} onChange={(v) => set('headerJoinColorVariant')(v)} />
             <div className="rounded-lg border border-white/10 bg-black/20 p-3">
               <p className="text-[11px] text-white/40 mb-2 uppercase tracking-wider font-bold">Apercu</p>
-              <button type="button" className={`rounded-full px-4 py-2 text-sm font-semibold ${buttonVariantPreviewClass(form.headerJoinColorVariant)}`}>
+              <span className="inline-flex rounded-full bg-[rgb(15,6,6)] p-1.5" title="Aperçu sur fond sombre, comme sur le site"><button type="button" className={`rounded-full px-4 py-2 text-sm font-semibold ${buttonVariantPreviewClass(form.headerJoinColorVariant)}`}>
                 {form.headerJoinLabelFr || form.headerJoinLabelEn || 'Rejoindre'}
-              </button>
+              </button></span>
               <p className="text-[11px] text-white/35 mt-2 truncate">Destination: {form.headerJoinLink}</p>
             </div>
             <label className="flex items-center gap-2 text-xs text-white/60">
@@ -426,9 +426,9 @@ export default function SiteConfigAdmin() {
             <ColorPicker value={form.headerSponsorColorVariant} onChange={(v) => set('headerSponsorColorVariant')(v)} />
             <div className="rounded-lg border border-white/10 bg-black/20 p-3">
               <p className="text-[11px] text-white/40 mb-2 uppercase tracking-wider font-bold">Apercu</p>
-              <button type="button" className={`rounded-full px-4 py-2 text-sm font-semibold ${buttonVariantPreviewClass(form.headerSponsorColorVariant)}`}>
+              <span className="inline-flex rounded-full bg-[rgb(15,6,6)] p-1.5" title="Aperçu sur fond sombre, comme sur le site"><button type="button" className={`rounded-full px-4 py-2 text-sm font-semibold ${buttonVariantPreviewClass(form.headerSponsorColorVariant)}`}>
                 {form.headerSponsorLabelFr || form.headerSponsorLabelEn || 'Sponsor / Don'}
-              </button>
+              </button></span>
               <p className="text-[11px] text-white/35 mt-2 truncate">Destination: {form.headerSponsorLink}</p>
             </div>
             <label className="flex items-center gap-2 text-xs text-white/60">

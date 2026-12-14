@@ -943,26 +943,39 @@ body.paper-texture::after {
   color: #ffffff !important;
 }
 
-/* Section eyebrows and accent text: red */
-.admin-surface :is(.text-accent, [class*="text-accent/"]) { color: #b3261e !important; }
-.admin-surface [class*="hover:text-accent"]:hover { color: #c8102e !important; }
+/* Section eyebrows and accent text: discreet grey (red is kept for what matters) */
+.admin-surface :is(.text-accent, [class*="text-accent/"]) { color: #6b6b6b !important; }
+.admin-surface [class*="hover:text-accent"]:hover { color: #1a1a1a !important; }
 
-/* Yellow touches: secondary call to action, selected chips, pending states */
+/* Accent buttons: solid ones are main actions (black), tinted ones are secondary (white, grey border) */
 .admin-surface :is([class~="bg-accent"], [class~="bg-[#e98c0b]"]) {
-  background-color: #ffd23f !important;
-  color: #1a1a1a !important;
-  border-color: #e6b800 !important;
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #1a1a1a !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
-.admin-surface :is([class~="bg-accent"], [class~="bg-[#e98c0b]"]) :is(.text-white, [class*="text-white/"]) { color: #1a1a1a !important; }
-.admin-surface :is([class^="bg-accent/"], [class*=" bg-accent/"], :is([class^="bg-amber-500/"], [class*=" bg-amber-500/"]), :is([class^="bg-amber-400/"], [class*=" bg-amber-400/"]), :is([class^="bg-amber-900"], [class*=" bg-amber-900"]), :is([class^="bg-yellow-500/"], [class*=" bg-yellow-500/"]), :is([class^="bg-yellow-400/"], [class*=" bg-yellow-400/"]), :is([class^="bg-orange-500/"], [class*=" bg-orange-500/"])) { background-color: #fff6cc !important; }
+.admin-surface :is([class~="bg-accent"], [class~="bg-[#e98c0b]"]):hover { background-color: #333333 !important; }
+.admin-surface :is([class~="bg-accent"], [class~="bg-[#e98c0b]"]) :is(.text-white, [class*="text-white/"], [class*="text-accent"]) { color: #ffffff !important; }
+.admin-surface :is([class~="bg-accent"], [class~="bg-[#e98c0b]"]):is(.text-white, [class*="text-white/"]) { color: #ffffff !important; }
+.admin-surface :is([class^="bg-accent/"], [class*=" bg-accent/"]) {
+  background-color: #ffffff !important;
+  color: #1a1a1a !important;
+  border-color: #d4d4d4 !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05) !important;
+}
+.admin-surface :is([class^="bg-accent/"], [class*=" bg-accent/"]):is(.text-accent, [class*="text-accent"]) { color: #1a1a1a !important; }
+.admin-surface [class*="hover:bg-accent/"]:hover { background-color: #f3f3f3 !important; }
+.admin-surface :is([class*="border-accent"], [class*="border-[#e98c0b]"]) { border-color: #d4d4d4 !important; }
+.admin-surface [class*="shadow-[0_"][class*="rgba(233"] { box-shadow: none !important; }
+
+/* Yellow: only for what waits for an action (pending, warnings) */
+.admin-surface :is([class*="bg-amber-500/"], [class*="bg-amber-400/"], [class*="bg-amber-900"], [class*="bg-yellow-500/"], [class*="bg-yellow-400/"], [class*="bg-orange-500/"]) { background-color: #fff8db !important; }
 .admin-surface :is([class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-yellow-400"], [class~="bg-yellow-500"], [class~="bg-orange-500"]) {
   background-color: #ffd23f !important;
   color: #1a1a1a !important;
 }
-.admin-surface [class*="hover:bg-accent/"]:hover { background-color: #fff1b3 !important; }
-.admin-surface :is([class*="border-accent"], [class*="border-amber-"], [class*="border-yellow-"], [class*="border-orange-"], [class*="border-[#e98c0b]"]) { border-color: #f0d264 !important; }
+.admin-surface :is([class*="border-amber-"], [class*="border-yellow-"], [class*="border-orange-"]) { border-color: #f1dd8f !important; }
 .admin-surface :is([class*="text-amber-"], [class*="text-yellow-"], [class*="text-orange-"]) { color: #6b4e00 !important; }
-.admin-surface :is([class^="bg-accent/"], [class*=" bg-accent/"]):is(.text-accent, [class*="text-accent"]) { color: #6b4e00 !important; }
 
 /* Success stays green, toned for white */
 .admin-surface :is(:is([class^="bg-emerald-500/"], [class*=" bg-emerald-500/"]), :is([class^="bg-emerald-400/"], [class*=" bg-emerald-400/"]), :is([class^="bg-emerald-900"], [class*=" bg-emerald-900"]), :is([class^="bg-green-500/"], [class*=" bg-green-500/"]), :is([class^="bg-green-400/"], [class*=" bg-green-400/"]), :is([class^="bg-green-900"], [class*=" bg-green-900"]), :is([class^="bg-[#2d7a4f]/"], [class*=" bg-[#2d7a4f]/"])) { background-color: #e6f4ea !important; }
@@ -1006,3 +1019,23 @@ body.paper-texture::after {
 @media (prefers-reduced-motion: reduce) {
   .admin-glow { animation: none !important; }
 }
+
+/* Lighter typography: field labels and section eyebrows in sentence case, no wide tracking */
+.admin-surface label[class*="uppercase"] {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #303030 !important;
+}
+.admin-surface :is(p, span, h2, h3, h4, div)[class*="uppercase"]:is([class*="tracking-wider"], [class*="tracking-widest"], [class*="tracking-[0."]):not([class*="rounded"]):not(button *):not([class*="bg-"]) {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #6b6b6b !important;
+}
+
+/* Thin, quiet scrollbars in the admin */
+.admin-shell :is(nav, main, textarea) { scrollbar-width: thin; scrollbar-color: #c4c4c4 transparent; }
+.admin-shell aside nav { scrollbar-color: #3a3a3a transparent; }

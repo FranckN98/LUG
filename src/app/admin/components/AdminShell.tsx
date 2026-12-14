@@ -288,7 +288,7 @@ export default function AdminShell({
   const navigation = (onNavigate?: () => void) => (
     <>
       {/* Brand */}
-      <Link href="/admin" onClick={onNavigate} className="flex items-center gap-3 px-4 pb-4 pt-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]">
+      <Link href="/admin" onClick={onNavigate} className="flex items-center gap-3 px-4 pb-3 pt-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ADMIN_LOGO_URL} alt="Level Up in Germany" width={32} height={32} className="h-8 w-8 shrink-0 rounded-md" />
         <span aria-hidden="true" className="h-6 w-px bg-[#3a3a3a]" />
@@ -296,7 +296,7 @@ export default function AdminShell({
       </Link>
 
       {/* Search */}
-      <div className="px-2.5 pb-3">
+      <div className="px-2.5 pb-2">
         <label className="relative block">
           <span className="sr-only">Rechercher une section</span>
           <svg className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -313,10 +313,10 @@ export default function AdminShell({
       </div>
 
       {/* Sections, grouped by theme and separated by thin lines */}
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-3">
         {groupedNav.length === 0 && <p className="px-2.5 py-2 text-[13px] text-[#8f8f8f]">Aucune section trouvée.</p>}
         {groupedNav.map((group, index) => (
-          <div key={group.id} className={index > 0 ? 'mt-2 border-t border-[#262626] pt-2' : ''}>
+          <div key={group.id} className={index > 0 ? 'mt-1.5 border-t border-[#262626] pt-1.5' : ''}>
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const active = isActive(item.href);
@@ -329,7 +329,7 @@ export default function AdminShell({
                       onNavigate?.();
                     }}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f] ${
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[5px] text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f] ${
                       active ? 'bg-[#2a2a2a] text-white' : 'text-[#c9c9c9] hover:bg-[#1f1f1f] hover:text-white'
                     }`}
                   >

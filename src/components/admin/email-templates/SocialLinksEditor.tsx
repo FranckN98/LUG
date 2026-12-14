@@ -20,7 +20,7 @@ const FIELDS: { key: keyof SocialLinks; label: string; placeholder: string; type
 ];
 
 const inputCls =
-  "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-[#1A1A1A] focus:outline-none focus:border-[#E98C0B] focus:ring-2 focus:ring-[#E98C0B]/20";
+  "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-[#1A1A1A] focus:outline-none focus:border-[rgb(26,26,26)] focus:ring-2 focus:ring-black/10";
 
 export function SocialLinksEditor({ value, onSave, busy }: Props) {
   const [draft, setDraft] = useState<SocialLinks>(value);
