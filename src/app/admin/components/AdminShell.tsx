@@ -7,7 +7,7 @@ import { AdminNotificationBell } from './AdminNotificationBell';
 import { AdminThemeToggle } from './AdminThemeToggle';
 import { AdminToaster, adminNotify } from './AdminToaster';
 import { ADMIN_SECTIONS } from '@/lib/adminSections';
-import type { AdminRole } from '@/lib/adminRoles';
+import { ROLE_LABELS, type AdminRole } from '@/lib/adminRoles';
 
 const allNavItems = [
   {
@@ -194,15 +194,6 @@ const allNavItems = [
   },
 ];
 
-const ROLE_LABELS: Record<AdminRole, string> = {
-  owner: 'Owner',
-  admin: 'Admin',
-  events: 'Événements & Membres',
-  partnerships: 'Partenariats',
-  editor: 'Éditeur',
-  media: 'Média',
-};
-
 export type AdminShellUser = { name: string; email: string; role: AdminRole };
 
 export default function AdminShell({
@@ -256,7 +247,8 @@ export default function AdminShell({
     }
   }, [drawerOpen]);
 
-  if (pathname === '/admin/login') return <>{children}</>;
+  // Public pages (login, invitation link) are shown without the admin menu.
+  if (pathname === '/admin/login' || pathname.startsWith('/admin/invitation/')) return <>{children}</>;
 
   async function handleLogout() {
     await fetch('/api/admin/logout', { method: 'POST' });

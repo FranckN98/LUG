@@ -1269,6 +1269,7 @@ model AdminUser {
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")
   auditLogs      AdminAuditLog[]
+  invitesSent    AdminInvite[]
 
   @@map("admin_users")
 }
@@ -1288,4 +1289,23 @@ model AdminAuditLog {
   @@index([createdAt])
   @@index([userId])
   @@map("admin_audit_logs")
+}
+
+// Invitation to create an admin account. Only a SHA-256 hash of the token is
+// stored; the token itself is only in the emailed link. Single use, expires
+// after 48 h. A new invitation for the same email revokes the previous one.
+model AdminInvite {
+  id          String     @id @default(uuid())
+  email       String
+  role        String
+  tokenHash   String     @unique @map("token_hash")
+  invitedById String?    @map("invited_by_id")
+  invitedBy   AdminUser? @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+  expiresAt   DateTime   @map("expires_at")
+  acceptedAt  DateTime?  @map("accepted_at")
+  revokedAt   DateTime?  @map("revoked_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@index([email])
+  @@map("admin_invites")
 }

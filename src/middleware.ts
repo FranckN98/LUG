@@ -42,7 +42,8 @@ export function middleware(request: NextRequest) {
 
   /* ── Admin routes: hors locale, protégées par cookie ── */
   if (pathname.startsWith('/admin')) {
-    if (pathname.startsWith('/admin/login')) return NextResponse.next();
+    // Public admin pages: login, and the invitation link (its token is the credential).
+    if (pathname.startsWith('/admin/login') || pathname.startsWith('/admin/invitation/')) return NextResponse.next();
     const session = request.cookies.get('admin_session')?.value;
     if (!session) {
       const loginUrl = new URL('/admin/login', request.url);

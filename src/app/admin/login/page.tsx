@@ -1,13 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Coming from an accepted invitation: prefill the email and confirm the account exists.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const prefill = params.get('email');
+    if (prefill) setEmail(prefill);
+    if (params.get('created') === '1') setNotice('Votre compte est créé. Connectez-vous avec votre mot de passe.');
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -112,6 +121,12 @@ export default function AdminLoginPage() {
                 </svg>
               </div>
             </div>
+
+            {notice && !error && (
+              <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-2.5">
+                {notice}
+              </p>
+            )}
 
             {/* Error */}
             {error && (
