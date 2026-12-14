@@ -1039,3 +1039,18 @@ body.paper-texture::after {
 /* Thin, quiet scrollbars in the admin */
 .admin-shell :is(nav, main, textarea) { scrollbar-width: thin; scrollbar-color: #c4c4c4 transparent; }
 .admin-shell aside nav { scrollbar-color: #3a3a3a transparent; }
+
+/* Every admin page sits in the same centred column. Pages set their own
+   max-width without centring it, which left most of them stuck to the left:
+   their outer width limit is lifted so they all share this column. */
+.admin-page { width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto; }
+.admin-page > [class*="max-w-"],
+.admin-page > :only-child > [class*="max-w-"]:only-child { max-width: none !important; }
+.admin-page > [class*="min-h-screen"] { min-height: 0 !important; }
+
+/* Any very dark hex surface (#0xxxxx, #1xxxxx) written for the old dark theme
+   becomes a white card, whatever the exact shade. */
+.admin-surface :is([class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"]):not([class~="bg-[#1a4a2e]"]) {
+  background-color: #ffffff !important;
+  color: #1a1a1a;
+}

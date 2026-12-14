@@ -415,7 +415,7 @@ export default function AdminShell({
           <p className="truncate text-[15px] font-semibold text-[#1a1a1a]">{currentItem?.label ?? 'Administration'}</p>
           <AdminNotificationBell />
         </div>
-        {children}
+        <div className="admin-page">{children}</div>
       </main>
 
       {/* Global toast notifications for save / delete operations. */}
