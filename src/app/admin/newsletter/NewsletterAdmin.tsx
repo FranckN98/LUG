@@ -356,6 +356,8 @@ export default function NewsletterAdmin() {
   const [bulkConsentConfirmed, setBulkConsentConfirmed] = useState(false);
   const [excelSheet, setExcelSheet] = useState<NewsletterExcelSheet | null>(null);
   const [excelEmailColumn, setExcelEmailColumn] = useState(0);
+  const [excelFieldColumns, setExcelFieldColumns] = useState<{ firstName: number | null; lastName: number | null; address: number | null; city: number | null }>({ firstName: null, lastName: null, address: null, city: null });
+  const [selectedExcelRows, setSelectedExcelRows] = useState<Set<number>>(new Set());
   const [excelFileName, setExcelFileName] = useState('');
   const [excelError, setExcelError] = useState('');
   const [bulkLoading, setBulkLoading] = useState(false);
@@ -443,12 +445,26 @@ export default function NewsletterAdmin() {
   });
 
   const excelEmails = excelSheet
-    ? excelSheet.rows.map((row) => (row[excelEmailColumn] ?? '').trim()).filter(Boolean)
+    ? excelSheet.rows.map((row) => (row[excelEmailColumn] ?? '').trim())
     : [];
-  const excelValidEmails = excelEmails.filter(isValidNewsletterEmail);
+  const excelNonEmptyEmails = excelEmails.filter(Boolean);
+  const excelValidEmails = excelNonEmptyEmails.filter(isValidNewsletterEmail);
   const excelUniqueCount = new Set(excelValidEmails.map((email) => email.toLowerCase())).size;
   const excelDuplicateCount = excelValidEmails.length - excelUniqueCount;
-  const excelInvalidCount = excelEmails.length - excelValidEmails.length;
+  const excelInvalidCount = excelNonEmptyEmails.length - excelValidEmails.length;
+  const excelRowsByEmail = new Map<string, number>();
+  const excelDuplicateRows = new Set<number>();
+  excelEmails.forEach((email, index) => {
+    if (!email) return;
+    const key = email.toLowerCase();
+    if (excelRowsByEmail.has(key)) excelDuplicateRows.add(index);
+    else excelRowsByEmail.set(key, index);
+  });
+  const selectedExcelCount = Array.from(selectedExcelRows).filter((index) => {
+    const email = excelSheet?.rows[index]?.[excelEmailColumn]?.trim() ?? '';
+    return isValidNewsletterEmail(email) && !excelDuplicateRows.has(index)
+      && !subscribers.some((subscriber) => subscriber.email.toLowerCase() === email.toLowerCase());
+  }).length;
 
   // ── Recipient selection helpers (campaign send section) ────────────────────
   const activeSubscribers = subscribers.filter((s) => s.status === 'active');
@@ -552,15 +568,29 @@ export default function NewsletterAdmin() {
 
   async function handleBulkImport(e: React.FormEvent) {
     e.preventDefault();
-    if (!bulkText.trim() || !bulkConsentConfirmed) return;
+    if ((!bulkText.trim() && selectedExcelCount === 0) || !bulkConsentConfirmed) return;
     setBulkLoading(true);
     setBulkResult(null);
     try {
+      const contacts = excelSheet
+        ? Array.from(selectedExcelRows).map((index) => {
+            const row = excelSheet.rows[index] ?? [];
+            const valueAt = (column: number | null) => column === null ? '' : (row[column] ?? '').trim();
+            return {
+              email: valueAt(excelEmailColumn),
+              firstName: valueAt(excelFieldColumns.firstName),
+              lastName: valueAt(excelFieldColumns.lastName),
+              address: valueAt(excelFieldColumns.address),
+              city: valueAt(excelFieldColumns.city),
+            };
+          }).filter((contact) => isValidNewsletterEmail(contact.email))
+        : undefined;
       const res = await fetch('/api/admin/newsletter/subscribers/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: bulkText,
+          text: contacts ? undefined : bulkText,
+          contacts,
           tags: [...bulkTags, ...bulkCustomTags.split(',').map((tag) => tag.trim()).filter(Boolean)],
           consentConfirmed: bulkConsentConfirmed,
         }),
@@ -572,6 +602,7 @@ export default function NewsletterAdmin() {
       setBulkText('');
       setExcelSheet(null);
       setExcelFileName('');
+      setSelectedExcelRows(new Set());
       await fetchAll();
     } finally {
       setBulkLoading(false);
@@ -600,13 +631,35 @@ export default function NewsletterAdmin() {
       const parsed = parseNewsletterExcel(await file.arrayBuffer());
       const emailColumn = Math.max(0, parsed.headers.findIndex(isEmailHeader));
       const emailText = parsed.rows.map((row) => row[emailColumn] ?? '').filter(Boolean).join('\n');
+      const findColumn = (pattern: RegExp) => {
+        const index = parsed.headers.findIndex((header) => pattern.test(header.normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+        return index >= 0 ? index : null;
+      };
+      const seenEmails = new Set<string>();
+      const initialSelection = new Set<number>();
+      parsed.rows.forEach((row, index) => {
+        const email = (row[emailColumn] ?? '').trim().toLowerCase();
+        if (isValidNewsletterEmail(email) && !seenEmails.has(email)
+          && !subscribers.some((subscriber) => subscriber.email.toLowerCase() === email)) {
+          initialSelection.add(index);
+          seenEmails.add(email);
+        }
+      });
       setExcelSheet(parsed);
       setExcelEmailColumn(emailColumn);
+      setExcelFieldColumns({
+        firstName: findColumn(/first.?name|vorname|pr[eé]nom/i),
+        lastName: findColumn(/last.?name|nachname|surname|nom/i),
+        address: findColumn(/address|adresse/i),
+        city: findColumn(/city|stadt|ville|ort/i),
+      });
+      setSelectedExcelRows(initialSelection);
       setExcelFileName(file.name);
       setBulkText(emailText);
     } catch (error) {
       setExcelSheet(null);
       setExcelFileName('');
+      setSelectedExcelRows(new Set());
       setBulkText('');
       setExcelError(error instanceof Error ? error.message : 'Impossible de lire ce fichier Excel.');
     }
@@ -1253,47 +1306,135 @@ export default function NewsletterAdmin() {
                     className="mt-2 block w-full text-xs text-white/50 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-white/15"
                   />
                 </label>
-                <p className="text-[11px] text-white/35">Le fichier est lu dans votre navigateur. Limite : 8 Mo. Seule la colonne e-mail choisie est importée.</p>
+                <p className="text-[11px] text-white/35">Fichier lu dans le navigateur, limite 8 Mo. Toutes les colonnes sont affichées ; les e-mails et les champs associés sont importés.</p>
                 {excelError && <p role="alert" className="text-xs text-rose-300">{excelError}</p>}
                 {excelSheet && (
-                  <div className="space-y-2">
-                    <label className="flex flex-wrap items-center gap-2 text-xs text-white/65">
-                      <span className="font-medium">{excelFileName} · Colonne e-mail :</span>
-                      <select
-                        value={excelEmailColumn}
-                        onChange={(event) => {
-                          const column = Number(event.target.value);
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-white/70">{excelFileName} · Sélectionnez les personnes à importer</p>
+                    <div className="flex flex-wrap gap-2">
+                      {([
+                        ['E-mail', excelEmailColumn, (column: number | null) => {
+                          if (column === null) return;
                           setExcelEmailColumn(column);
-                          setBulkConsentConfirmed(false);
                           setBulkText(excelSheet.rows.map((row) => row[column] ?? '').filter(Boolean).join('\n'));
-                        }}
-                        className="max-w-full rounded-lg border border-white/10 bg-[#151515] px-2 py-1.5 text-xs text-white"
-                      >
-                        {excelSheet.headers.map((header, index) => (
-                          <option key={`${header}-${index}`} value={index}>{header}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <p className="text-[11px] text-white/50">
-                      {excelUniqueCount} e-mail(s) valide(s) et unique(s) · {excelDuplicateCount} doublon(s) · {excelInvalidCount} invalide(s)
-                    </p>
+                          const seen = new Set<string>();
+                          setSelectedExcelRows(new Set(excelSheet.rows.flatMap((row, index) => {
+                            const email = (row[column] ?? '').trim().toLowerCase();
+                            if (!isValidNewsletterEmail(email) || seen.has(email)
+                              || subscribers.some((subscriber) => subscriber.email.toLowerCase() === email)) return [];
+                            seen.add(email);
+                            return [index];
+                          })));
+                          setBulkConsentConfirmed(false);
+                        }],
+                        ['Prénom', excelFieldColumns.firstName, (column: number | null) => { setExcelFieldColumns((prev) => ({ ...prev, firstName: column })); setBulkConsentConfirmed(false); }],
+                        ['Nom', excelFieldColumns.lastName, (column: number | null) => { setExcelFieldColumns((prev) => ({ ...prev, lastName: column })); setBulkConsentConfirmed(false); }],
+                        ['Adresse', excelFieldColumns.address, (column: number | null) => { setExcelFieldColumns((prev) => ({ ...prev, address: column })); setBulkConsentConfirmed(false); }],
+                        ['Ville', excelFieldColumns.city, (column: number | null) => { setExcelFieldColumns((prev) => ({ ...prev, city: column })); setBulkConsentConfirmed(false); }],
+                      ] as const).map(([label, selectedColumn, onSelect]) => (
+                        <label key={label} className="flex items-center gap-1.5 text-[11px] text-white/55">
+                          {label}
+                          <select
+                            value={selectedColumn ?? ''}
+                            onChange={(event) => onSelect(event.target.value === '' ? null : Number(event.target.value))}
+                            className="max-w-44 rounded-lg border border-white/10 bg-[#151515] px-2 py-1.5 text-xs text-white"
+                          >
+                            {label !== 'E-mail' && <option value="">— Non renseigné —</option>}
+                            {excelSheet.headers.map((header, index) => (
+                              <option key={`${header}-${index}`} value={index}>{header}</option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/50">
+                      <span>{selectedExcelCount} sélectionné(s) · {excelUniqueCount} e-mail(s) unique(s) valide(s) · {excelDuplicateCount} doublon(s) · {excelInvalidCount} invalide(s)</span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedExcelRows(new Set(excelSheet.rows.flatMap((row, index) => {
+                              const email = (row[excelEmailColumn] ?? '').trim().toLowerCase();
+                              if (!isValidNewsletterEmail(email) || excelDuplicateRows.has(index)
+                                || subscribers.some((subscriber) => subscriber.email.toLowerCase() === email)) return [];
+                              return [index];
+                            })));
+                            setBulkConsentConfirmed(false);
+                          }}
+                          className="text-accent hover:text-white"
+                        >Tout sélectionner</button>
+                        <button type="button" onClick={() => { setSelectedExcelRows(new Set()); setBulkConsentConfirmed(false); }} className="text-accent hover:text-white">Tout désélectionner</button>
+                      </div>
+                    </div>
+                    <div className="max-h-[28rem] overflow-auto rounded-lg border border-white/10">
+                      <table className="min-w-full border-collapse text-left text-[11px]">
+                        <thead className="sticky top-0 z-10 bg-[#151515] text-white/65">
+                          <tr>
+                            <th className="whitespace-nowrap border-b border-white/10 px-3 py-2">Choix</th>
+                            {excelSheet.headers.map((header, index) => (
+                              <th key={`${header}-${index}`} className="whitespace-nowrap border-b border-white/10 px-3 py-2 font-semibold">{header}</th>
+                            ))}
+                            <th className="whitespace-nowrap border-b border-white/10 px-3 py-2">Statut</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5 text-white/70">
+                          {excelSheet.rows.map((row, rowIndex) => {
+                            const email = (row[excelEmailColumn] ?? '').trim();
+                            const valid = isValidNewsletterEmail(email);
+                            const duplicate = excelDuplicateRows.has(rowIndex);
+                            const existing = valid && subscribers.some((subscriber) => subscriber.email.toLowerCase() === email.toLowerCase());
+                            const disabled = !valid || duplicate || existing;
+                            return (
+                              <tr key={rowIndex} className={selectedExcelRows.has(rowIndex) ? 'bg-accent/[0.08]' : 'hover:bg-white/[0.03]'}>
+                                <td className="border-r border-white/5 px-3 py-2">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Sélectionner la ligne ${rowIndex + 1}`}
+                                    checked={selectedExcelRows.has(rowIndex)}
+                                    disabled={disabled}
+                                    onChange={(event) => {
+                                      setSelectedExcelRows((previous) => {
+                                        const next = new Set(previous);
+                                        if (event.target.checked) next.add(rowIndex); else next.delete(rowIndex);
+                                        return next;
+                                      });
+                                      setBulkConsentConfirmed(false);
+                                    }}
+                                    className="accent-accent disabled:opacity-30"
+                                  />
+                                </td>
+                                {excelSheet.headers.map((header, columnIndex) => (
+                                  <td key={`${header}-${columnIndex}`} className="max-w-72 whitespace-nowrap px-3 py-2" title={row[columnIndex] ?? ''}>
+                                    {row[columnIndex] || <span className="text-white/20">—</span>}
+                                  </td>
+                                ))}
+                                <td className="whitespace-nowrap px-3 py-2">
+                                  {existing ? <span className="text-sky-300">Déjà abonné</span>
+                                    : duplicate ? <span className="text-amber-300">Doublon</span>
+                                    : !valid ? <span className="text-rose-300">E-mail invalide</span>
+                                    : <span className="text-emerald-300">Prêt</span>}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>
-              <textarea
-                value={bulkText}
-                onChange={(e) => {
-                  setBulkText(e.target.value);
-                  setBulkConsentConfirmed(false);
-                  if (excelSheet) {
-                    setExcelSheet(null);
-                    setExcelFileName('');
-                  }
-                }}
-                placeholder={'jean@exemple.com\nMarie Dupont <marie@exemple.com>\nPaul,Martin,paul@exemple.com'}
-                rows={6}
-                className="input-field font-mono text-xs"
-              />
+              {!excelSheet && (
+                <textarea
+                  value={bulkText}
+                  onChange={(e) => {
+                    setBulkText(e.target.value);
+                    setBulkConsentConfirmed(false);
+                  }}
+                  placeholder={'jean@exemple.com\nMarie Dupont <marie@exemple.com>\nPaul,Martin,paul@exemple.com'}
+                  rows={6}
+                  className="input-field font-mono text-xs"
+                />
+              )}
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-white/30 mr-1">Tags à appliquer :</span>
                 {NEWSLETTER_TAG_OPTIONS.map((tag) => (
@@ -1329,10 +1470,10 @@ export default function NewsletterAdmin() {
               <div className="flex gap-3">
                 <button
                   type="submit"
-                  disabled={bulkLoading || !bulkText.trim() || !bulkConsentConfirmed}
+                  disabled={bulkLoading || (excelSheet ? selectedExcelCount === 0 : !bulkText.trim()) || !bulkConsentConfirmed}
                   className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary/80 disabled:opacity-50 transition-colors"
                 >
-                  {bulkLoading ? 'Import…' : 'Importer'}
+                  {bulkLoading ? 'Import…' : excelSheet ? `Importer ${selectedExcelCount} sélectionné(s)` : 'Importer'}
                 </button>
                 <button
                   type="button"

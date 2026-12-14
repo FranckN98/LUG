@@ -11,6 +11,8 @@ interface ParsedRow {
   email: string;
   firstName: string | null;
   lastName: string | null;
+  address?: string | null;
+  city?: string | null;
   raw: string;
 }
 
@@ -78,6 +80,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const rawText: string = typeof body?.text === 'string' ? body.text : '';
   const tags = normalizeTagsInput(body?.tags);
+  const rawContacts: unknown[] = Array.isArray(body?.contacts) ? body.contacts : [];
 
   if (body?.consentConfirmed !== true) {
     return NextResponse.json(
@@ -86,11 +89,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!rawText.trim()) {
+  if (!rawText.trim() && rawContacts.length === 0) {
     return NextResponse.json({ error: 'Aucun texte à importer' }, { status: 400 });
   }
+  if (rawContacts.length > 5000) {
+    return NextResponse.json({ error: 'La sélection dépasse la limite de 5 000 personnes par import.' }, { status: 400 });
+  }
 
-  const parsedRows = parseBulkInput(rawText);
+  const parsedRows: ParsedRow[] = rawContacts.length > 0
+    ? rawContacts.map((value) => {
+        const contact = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+        const field = (name: string, maxLength: number) =>
+          typeof contact[name] === 'string' ? (contact[name] as string).trim().slice(0, maxLength) || null : null;
+        const email = field('email', 320) ?? '';
+        return {
+          email,
+          firstName: field('firstName', 120),
+          lastName: field('lastName', 120),
+          address: field('address', 500),
+          city: field('city', 160),
+          raw: email,
+        };
+      })
+    : parseBulkInput(rawText);
 
   const invalid: string[] = [];
   const seenInPayload = new Set<string>();
@@ -133,6 +154,8 @@ export async function POST(req: NextRequest) {
           firstName,
           lastName,
           name: fullName,
+          address: row.address ?? null,
+          city: row.city ?? null,
           source: 'admin_bulk_import',
           consent: true,
           status: 'active',
