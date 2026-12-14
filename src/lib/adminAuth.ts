@@ -1,50 +1,96 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
+import { prisma } from '@/lib/prisma';
+import { isAdminRole, type AdminRole } from '@/lib/adminRoles';
 
-const SESSION_COOKIE = 'admin_session';
-const SESSION_TTL_SECONDS = 60 * 60 * 8;
+export const SESSION_COOKIE = 'admin_session';
+export const SESSION_TTL_SECONDS = 60 * 60 * 8;
+
+/** The signed-in admin, as the rest of the app sees them. */
+export type AdminSessionUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+};
+
+type SessionPayload = {
+  /** AdminUser id */
+  uid: string;
+  /** AdminUser.sessionVersion when the session was created */
+  sv: number;
+  /** Expiry, in seconds since the epoch */
+  exp: number;
+};
 
 function signingSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+  return process.env.ADMIN_SESSION_SECRET ?? '';
 }
 
 function sign(payload: string): string {
   return createHmac('sha256', signingSecret()).update(payload).digest('base64url');
 }
 
-export function createAdminSession(): string {
-  const payload = Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })).toString('base64url');
-  return `${payload}.${sign(payload)}`;
+export function createAdminSession(user: { id: string; sessionVersion: number }): string {
+  if (!signingSecret()) throw new Error('ADMIN_SESSION_SECRET is not set');
+  const payload: SessionPayload = {
+    uid: user.id,
+    sv: user.sessionVersion,
+    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  return `${encoded}.${sign(encoded)}`;
 }
 
-function isValidSession(value: string | undefined): boolean {
-  if (!value || !signingSecret()) return false;
+/** Checks the signature and expiry only. The account itself is checked in getAdminUser(). */
+export function readSessionToken(value: string | undefined): SessionPayload | null {
+  if (!value || !signingSecret()) return null;
   const [payload, signature, extra] = value.split('.');
-  if (!payload || !signature || extra) return false;
+  if (!payload || !signature || extra !== undefined) return null;
 
-  const expected = sign(payload);
-  const actualBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expected);
-  if (actualBuffer.length !== expectedBuffer.length || !timingSafeEqual(actualBuffer, expectedBuffer)) return false;
+  const actual = Buffer.from(signature);
+  const expected = Buffer.from(sign(payload));
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { exp?: unknown };
-    return typeof parsed.exp === 'number' && parsed.exp > Math.floor(Date.now() / 1000);
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<SessionPayload>;
+    if (typeof parsed.uid !== 'string' || typeof parsed.sv !== 'number' || typeof parsed.exp !== 'number') return null;
+    if (parsed.exp <= Math.floor(Date.now() / 1000)) return null;
+    return { uid: parsed.uid, sv: parsed.sv, exp: parsed.exp };
   } catch {
-    return false;
+    return null;
   }
 }
 
 /**
  * Single source of truth for admin session validation.
  *
+ * Returns the signed-in admin, or null when the cookie is missing, forged or
+ * expired, the account is disabled, or the account's sessions were revoked
+ * (sessionVersion changed since sign-in).
+ *
  * The `/api/admin/**` routes are NOT protected by `src/middleware.ts`
- * (its matcher excludes `/api`), so every admin route handler must call
- * `requireAdmin()` (or check `isAdmin()`) before performing any work.
+ * (its matcher excludes `/api`), and the middleware only checks that the
+ * cookie exists, so every admin route handler and page must call
+ * `requireAdmin()` / `isAdmin()` / `getAdminUser()` before doing any work.
  */
-export function isAdmin(): boolean {
-  return isValidSession(cookies().get(SESSION_COOKIE)?.value);
+export async function getAdminUser(): Promise<AdminSessionUser | null> {
+  const session = readSessionToken(cookies().get(SESSION_COOKIE)?.value);
+  if (!session) return null;
+
+  const user = await prisma.adminUser.findUnique({
+    where: { id: session.uid },
+    select: { id: true, email: true, name: true, role: true, status: true, sessionVersion: true },
+  });
+  if (!user || user.status !== 'active' || user.sessionVersion !== session.sv || !isAdminRole(user.role)) {
+    return null;
+  }
+  return { id: user.id, email: user.email, name: user.name, role: user.role };
+}
+
+export async function isAdmin(): Promise<boolean> {
+  return (await getAdminUser()) !== null;
 }
 
 /**
@@ -52,12 +98,27 @@ export function isAdmin(): boolean {
  * otherwise returns null and the caller can continue.
  *
  * Usage:
- *   const unauth = requireAdmin();
+ *   const unauth = await requireAdmin();
  *   if (unauth) return unauth;
  */
-export function requireAdmin(): NextResponse | null {
-  if (!isAdmin()) {
+export async function requireAdmin(): Promise<NextResponse | null> {
+  if (!(await isAdmin())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   return null;
+}
+
+/** Cookie options shared by login and logout. */
+export function sessionCookieOptions(req: Request, maxAge: number) {
+  const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const secure = forwardedProto ? forwardedProto === 'https' : new URL(req.url).protocol === 'https:';
+  return {
+    httpOnly: true,
+    secure,
+    // Strict prevents the cookie from being sent on cross-site requests,
+    // which neutralises CSRF on every admin-only mutation.
+    sameSite: 'strict' as const,
+    maxAge,
+    path: '/',
+  };
 }

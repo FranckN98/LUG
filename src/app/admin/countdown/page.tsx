@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default function CountdownAdminPage() {
-  if (!isAdmin()) redirect('/admin/login');
+export default async function CountdownAdminPage() {
+  if (!(await isAdmin())) redirect('/admin/login');
   return <CountdownAdmin />;
 }

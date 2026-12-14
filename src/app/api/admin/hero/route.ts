@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 
 // GET /api/admin/hero — list all slides
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const slides = await prisma.heroSlide.findMany({
@@ -15,7 +15,7 @@ export async function GET() {
 
 // POST /api/admin/hero — create a slide
 export async function POST(req: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json();

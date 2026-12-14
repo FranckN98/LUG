@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const posts = await prisma.blogPost.findMany({
@@ -20,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const payload = await req.json();

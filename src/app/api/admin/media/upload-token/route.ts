@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {

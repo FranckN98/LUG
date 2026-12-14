@@ -9,7 +9,7 @@ type Ctx = { params: { id: string } };
 
 /** Seules les étiquettes sont modifiables : le contenu d'une réponse ne l'est jamais. */
 export async function PATCH(req: NextRequest, { params }: Ctx) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   let body: { tagIds?: unknown } = {};

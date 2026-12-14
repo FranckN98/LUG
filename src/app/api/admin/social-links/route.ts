@@ -26,7 +26,7 @@ function parseUrl(raw: unknown): string | null {
 }
 
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   await seedSocialLinksIfEmpty();
@@ -40,7 +40,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   let body: unknown;

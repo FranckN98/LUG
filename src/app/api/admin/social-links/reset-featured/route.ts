@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { resetFeaturedSocialLinksToDefaults } from '@/lib/socialLinks';
 
 export async function POST() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   try {

@@ -36,7 +36,7 @@ async function saveFile(buffer: Buffer, savedFilename: string): Promise<string> 
 }
 
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   // Backfill slugs for any legacy rows that don't have one yet.
@@ -56,7 +56,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const contentType = request.headers.get('content-type') || '';

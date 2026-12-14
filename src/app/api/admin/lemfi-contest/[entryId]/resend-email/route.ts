@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 export async function POST(_req: NextRequest, { params }: { params: { entryId: string } }) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const entry = await getRegisteredEntryById(params.entryId);

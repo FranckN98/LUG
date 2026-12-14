@@ -15,7 +15,7 @@ const MESSAGES = {
 const STATUS = { invalid: 400, duplicate: 409, not_found: 404 } as const;
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   let body: { name?: unknown } = {};
@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 }
 
 export async function DELETE(_req: NextRequest, { params }: Ctx) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const deleted = await deleteTag(params.tagId);

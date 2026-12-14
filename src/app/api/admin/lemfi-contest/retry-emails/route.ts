@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 /** Relance les e-mails de confirmation qui n'ont jamais été confirmés par le service d'envoi. */
 export async function POST() {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const entries = await listEntriesWithoutConfirmedEmail(20);

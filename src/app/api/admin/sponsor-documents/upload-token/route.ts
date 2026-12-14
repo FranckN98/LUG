@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
  * to `POST /api/admin/sponsor-documents` (JSON body) to register the row.
  */
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {

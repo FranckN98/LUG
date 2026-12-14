@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
+import { getAdminUser, sessionCookieOptions, SESSION_COOKIE } from '@/lib/adminAuth';
+import { getClientIp } from '@/lib/rateLimit';
+import { logAdminAction } from '@/lib/auditLog';
 
 export async function POST(req: Request) {
+  const user = await getAdminUser();
+  if (user) {
+    await logAdminAction({ userId: user.id, action: 'logout', resource: 'auth', ip: getClientIp(req) });
+  }
   const res = NextResponse.json({ success: true });
-  const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
-  const secureCookie = forwardedProto ? forwardedProto === 'https' : new URL(req.url).protocol === 'https:';
-  res.cookies.set('admin_session', '', { httpOnly: true, secure: secureCookie, sameSite: 'strict', maxAge: 0, path: '/' });
+  res.cookies.set(SESSION_COOKIE, '', sessionCookieOptions(req, 0));
   return res;
 }

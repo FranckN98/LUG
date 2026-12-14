@@ -1249,3 +1249,43 @@ model FeedbackNewsSignup {
 
   @@map("feedback_news_signups")
 }
+
+// ── Admin accounts (RBAC) ─────────────────────────────────────────────
+// One account per person. `role` values: owner | admin | events | partnerships | editor | media
+// (permissions per role live in src/lib/permissions.ts). `status`: active | disabled.
+// Accounts are disabled, never deleted, so the audit log keeps its history.
+// `sessionVersion` is embedded in the session cookie: incrementing it signs the
+// user out of every session (role change, password change, deactivation).
+model AdminUser {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  name           String
+  role           String          @default("editor")
+  status         String          @default("active")
+  passwordHash   String?         @map("password_hash")
+  sessionVersion Int             @default(1) @map("session_version")
+  totpSecret     String?         @map("totp_secret")
+  lastLoginAt    DateTime?       @map("last_login_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  auditLogs      AdminAuditLog[]
+
+  @@map("admin_users")
+}
+
+// Who did what in the admin. `userId` is null for failed logins with an unknown email.
+model AdminAuditLog {
+  id         String     @id @default(uuid())
+  userId     String?    @map("user_id")
+  user       AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  resource   String
+  resourceId String?    @map("resource_id")
+  ip         String?
+  details    String?
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([userId])
+  @@map("admin_audit_logs")
+}

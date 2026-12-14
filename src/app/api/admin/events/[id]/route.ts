@@ -13,7 +13,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 type Params = { params: { id: string } };
 
 export async function GET(_: NextRequest, { params }: Params) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const event = await prisma.event.findUnique({ where: { id: params.id }, include: eventInclude });
@@ -26,7 +26,7 @@ export async function GET(_: NextRequest, { params }: Params) {
 }
 
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   try {
@@ -74,7 +74,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_: NextRequest, { params }: Params) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   await prisma.event.delete({ where: { id: params.id } });

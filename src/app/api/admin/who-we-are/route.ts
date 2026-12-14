@@ -33,7 +33,7 @@ const CONTENT_FIELDS = [
 type ContentField = (typeof CONTENT_FIELDS)[number];
 
 export async function PUT(req: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;

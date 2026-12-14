@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 
 // PATCH /api/admin/hero/[id]
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
@@ -23,7 +23,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 // DELETE /api/admin/hero/[id]
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   await prisma.heroSlide.delete({ where: { id: params.id } });

@@ -7,7 +7,7 @@ type Params = { params: Promise<{ id: string }> };
 const ALLOWED_STATUS = new Set(['new', 'in_review', 'accepted', 'rejected', 'contacted']);
 
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
@@ -29,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const { id } = await params;

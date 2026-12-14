@@ -51,7 +51,7 @@ async function saveFile(buffer: Buffer, savedFilename: string): Promise<string> 
 }
 
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   let formData: FormData;

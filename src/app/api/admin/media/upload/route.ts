@@ -29,7 +29,7 @@ async function saveFile(buffer: Buffer, savedFilename: string, subfolder: 'media
 }
 
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   try {

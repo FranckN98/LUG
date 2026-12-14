@@ -34,7 +34,7 @@ function toAdminPayload(row: Awaited<ReturnType<typeof prisma.countdownConfig.fi
 }
 
 export async function GET() {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const row = await prisma.countdownConfig.findUnique({ where: { id: 'singleton' } });
@@ -42,7 +42,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const body = (await req.json()) as Partial<CountdownAdminPayload>;

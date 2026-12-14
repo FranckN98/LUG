@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 const ALLOWED: TranslatableLocale[] = ['fr', 'en', 'de'];
 
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => null) as

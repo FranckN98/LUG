@@ -8,7 +8,7 @@ function revalidateTeamPages() {
 }
 
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const categories = await prisma.teamCategory.findMany({
     orderBy: { sortOrder: 'asc' },
@@ -18,7 +18,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const body = await req.json();
   const nameDe = String(body.nameDe ?? '').trim();
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
@@ -48,7 +48,7 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');

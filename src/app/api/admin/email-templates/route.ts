@@ -46,7 +46,7 @@ function normalizeLanguage(raw: unknown): Language {
 }
 
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const rows = await prisma.emailTemplateRecord.findMany({
     orderBy: { updatedAt: "desc" },
@@ -55,7 +55,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const body = await req.json().catch(() => ({}));
   const name = typeof body.name === "string" ? body.name.trim() : "";

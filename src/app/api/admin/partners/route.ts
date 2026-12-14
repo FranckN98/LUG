@@ -17,7 +17,7 @@ const ALLOWED_CATEGORIES = new Set([
 
 // GET /api/admin/partners
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const count = await prisma.partner.count();
@@ -47,7 +47,7 @@ export async function GET() {
 
 // POST /api/admin/partners — create
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   let body: unknown;

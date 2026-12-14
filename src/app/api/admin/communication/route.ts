@@ -9,7 +9,7 @@ function normalizeLocale(locale: string | null): Locale {
 }
 
 export async function GET(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const locale = normalizeLocale(req.nextUrl.searchParams.get('locale'));
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   try {

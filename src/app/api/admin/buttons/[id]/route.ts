@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 
 // PATCH /api/admin/buttons/[id]
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
@@ -17,7 +17,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 // DELETE /api/admin/buttons/[id]
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   // Protect hero_ slots — they are fixed and cannot be deleted

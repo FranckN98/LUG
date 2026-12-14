@@ -6,7 +6,7 @@ import { LANGUAGES, type Language } from "@/types/emailTemplate";
 
 /** Server-side renders the email HTML for preview. Admin only. */
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const body = await req.json().catch(() => ({}));
   const t = body.template || {};

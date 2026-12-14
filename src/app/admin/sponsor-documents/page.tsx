@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default function SponsorDocumentsPage() {
-  if (!isAdmin()) redirect('/admin/login');
+export default async function SponsorDocumentsPage() {
+  if (!(await isAdmin())) redirect('/admin/login');
   return <SponsorDocumentsAdmin />;
 }

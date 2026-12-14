@@ -12,13 +12,13 @@ const MESSAGES = {
 } as const;
 
 export async function GET() {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
   return NextResponse.json({ tags: await listTags() }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req: NextRequest) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   let body: { name?: unknown } = {};

@@ -41,7 +41,7 @@ function toApi(row: {
 }
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   const body = await req.json().catch(() => ({}));
   try {
@@ -68,7 +68,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
   try {
     await prisma.emailTemplateRecord.delete({ where: { id: params.id } });

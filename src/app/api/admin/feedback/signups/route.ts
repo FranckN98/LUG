@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 /** Liste séparée des réponses : ces inscriptions n'ont ni date ni lien avec un feedback. */
 export async function GET(req: NextRequest) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const signups = await listNewsSignups();

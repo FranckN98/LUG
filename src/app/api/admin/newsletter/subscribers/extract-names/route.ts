@@ -10,7 +10,7 @@ import { parseNameFromEmail } from '@/lib/emailName';
  * Safe to re-run: only touches rows where `firstName` is still empty.
  */
 export async function POST() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const candidates = await prisma.newsletterSubscriber.findMany({

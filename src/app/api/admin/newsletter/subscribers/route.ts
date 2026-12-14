@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 import { normalizeTagsInput, parseTags, serializeTags } from '@/lib/newsletterTags';
 
 export async function GET(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(req.url);
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json();

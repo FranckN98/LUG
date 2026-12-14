@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 /** La preuve n'est servie qu'à un administrateur authentifié (stockage privé en base). */
 export async function GET(_req: NextRequest, { params }: { params: { entryId: string } }) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   const proof = await getProof(params.entryId);

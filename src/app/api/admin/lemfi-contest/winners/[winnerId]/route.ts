@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 type Ctx = { params: { winnerId: string } };
 
 export async function POST(req: NextRequest, { params }: Ctx) {
-  const unauth = requireAdmin();
+  const unauth = await requireAdmin();
   if (unauth) return unauth;
 
   let body: { action?: unknown } = {};

@@ -30,7 +30,7 @@ function csvEscape(v: unknown): string {
 }
 
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const rows = await prisma.boothReservation.findMany({ orderBy: { createdAt: 'desc' } });

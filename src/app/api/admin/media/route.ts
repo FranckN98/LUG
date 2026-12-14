@@ -17,7 +17,7 @@ function deriveFilenameFromUrl(url: string) {
 
 // GET /api/admin/media?category=blog
 export async function GET(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(request.url);
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
 
 // POST /api/admin/media — enregistre une URL externe (ex: AWS S3) sans upload fichier
 export async function POST(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   let body: unknown;
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
 
 // DELETE /api/admin/media?id=xxx
 export async function DELETE(request: Request) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(request.url);

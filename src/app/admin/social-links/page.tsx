@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default function SocialLinksAdminPage() {
-  if (!isAdmin()) redirect('/admin/login');
+export default async function SocialLinksAdminPage() {
+  if (!(await isAdmin())) redirect('/admin/login');
   return <SocialLinksAdmin />;
 }

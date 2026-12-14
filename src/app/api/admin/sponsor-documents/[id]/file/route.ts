@@ -51,7 +51,7 @@ async function removeOldFile(url: string): Promise<void> {
 type Params = { params: { id: string } };
 
 export async function PUT(request: Request, { params }: Params) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const existing = await prisma.sponsorDocument.findUnique({ where: { id: params.id } });

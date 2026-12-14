@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/adminAuth';
 
 // GET /api/admin/buttons
 export async function GET() {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const buttons = await prisma.homeButton.findMany({

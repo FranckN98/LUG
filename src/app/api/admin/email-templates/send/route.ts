@@ -33,7 +33,7 @@ function dedupe(list: string[]): string[] {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => ({}));

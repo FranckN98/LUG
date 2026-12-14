@@ -75,7 +75,7 @@ function monthlySeries(rows: AnalyticsRow[]) {
 }
 
 export async function GET(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   try {

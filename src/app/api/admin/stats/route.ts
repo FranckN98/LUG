@@ -4,7 +4,7 @@ import { ensureDefaultStats } from '@/lib/siteStats';
 import { requireAdmin } from '@/lib/adminAuth';
 
 export async function GET(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const url = new URL(req.url);
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = requireAdmin();
+  const unauthorized = await requireAdmin();
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
