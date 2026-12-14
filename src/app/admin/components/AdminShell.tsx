@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AdminNotificationBell } from './AdminNotificationBell';
-import { AdminThemeToggle } from './AdminThemeToggle';
 import { AdminToaster, adminNotify } from './AdminToaster';
 import { ADMIN_SECTIONS } from '@/lib/adminSections';
 import { ROLE_LABELS, type AdminRole } from '@/lib/adminRoles';
@@ -222,6 +221,7 @@ export default function AdminShell({
     };
   }, []);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [query, setQuery] = useState('');
 
   // Close drawer on route change
   useEffect(() => {
@@ -251,31 +251,111 @@ export default function AdminShell({
     item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href),
   );
 
-  return (
-    <div className="admin-shell min-h-screen bg-[#0f0606] md:flex">
+  const initials = (user?.name ?? '?')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
 
-      {/* ── Mobile top bar ────────────────────────────────────────────────── */}
-      <div className="admin-topbar sticky top-0 z-40 border-b border-white/8 bg-[#130707]/95 backdrop-blur md:hidden">
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="admin-icon-btn inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 active:scale-95 transition-all"
-            aria-label="Ouvrir le menu"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <div className="min-w-0 flex-1 text-center">
-            <p className="truncate text-[0.55rem] font-bold uppercase tracking-[0.28em] text-accent/70">Admin</p>
-            <p className="truncate text-sm font-bold text-white">{currentItem?.label ?? 'Level Up in Germany'}</p>
+  const isActive = (href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
+
+  // Menu groups, separated by a thin line (no headings). Account management
+  // sits apart at the end, like app settings.
+  const NAV_GROUPS: { id: string; hrefs: string[] }[] = [
+    { id: 'overview', hrefs: ['/admin', '/admin/analytics'] },
+    { id: 'site', hrefs: ['/admin/homepage', '/admin/countdown', '/admin/blog', '/admin/team', '/admin/social-links', '/admin/media'] },
+    { id: 'communication', hrefs: ['/admin/newsletter', '/admin/communication', '/admin/email-templates'] },
+    { id: 'events', hrefs: ['/admin/events', '/admin/ticketing', '/admin/booth-reservations', '/admin/feedback'] },
+    { id: 'community', hrefs: ['/admin/members', '/admin/partners', '/admin/sponsor-documents'] },
+    { id: 'administration', hrefs: ['/admin/users'] },
+  ];
+  const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const search = normalize(query.trim());
+  const visible = navItems.filter((item) => !search || normalize(item.label).includes(search));
+  const groupedNav = NAV_GROUPS.map((group) => ({
+    id: group.id,
+    items: group.hrefs.map((href) => visible.find((item) => item.href === href)).filter((item): item is (typeof navItems)[number] => !!item),
+  }))
+    .concat([{ id: 'other', items: visible.filter((item) => !NAV_GROUPS.some((g) => g.hrefs.includes(item.href))) }])
+    .filter((group) => group.items.length > 0);
+
+  // Shared by the desktop sidebar and the mobile drawer.
+  const navigation = (onNavigate?: () => void) => (
+    <>
+      {/* Brand */}
+      <div className="flex items-center gap-2.5 px-4 pb-4 pt-5">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#c8102e] text-[13px] font-bold text-white">LU</span>
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-[13px] font-semibold text-white">Level Up in Germany</p>
+          <p className="text-[11px] text-[#8f8f8f]">Administration</p>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="px-2.5 pb-3">
+        <label className="relative block">
+          <span className="sr-only">Rechercher une section</span>
+          <svg className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8f8f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
+          </svg>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Rechercher"
+            className="w-full rounded-lg border border-[#2a2a2a] bg-[#161616] py-[7px] pl-8 pr-2.5 text-[13px] text-white placeholder-[#8f8f8f] focus:border-[#4a4a4a] focus:outline-none"
+          />
+        </label>
+      </div>
+
+      {/* Sections, grouped by theme and separated by thin lines */}
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
+        {groupedNav.length === 0 && <p className="px-2.5 py-2 text-[13px] text-[#8f8f8f]">Aucune section trouvée.</p>}
+        {groupedNav.map((group, index) => (
+          <div key={group.id} className={index > 0 ? 'mt-2 border-t border-[#262626] pt-2' : ''}>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => {
+                      setQuery('');
+                      onNavigate?.();
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f] ${
+                      active ? 'bg-[#2a2a2a] text-white' : 'text-[#c9c9c9] hover:bg-[#1f1f1f] hover:text-white'
+                    }`}
+                  >
+                    <span className={active ? 'text-[#ff4d5e]' : 'text-[#8f8f8f]'}>{item.icon}</span>
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-          <AdminThemeToggle />
-          <AdminNotificationBell />
+        ))}
+      </nav>
+
+      {/* Signed-in user */}
+      <div className="border-t border-[#262626] px-2.5 py-3">
+        <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ffd23f] text-[12px] font-bold text-[#1a1a1a]">
+            {initials}
+          </span>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[13px] font-medium text-white">{user?.name ?? ''}</p>
+            <p className="truncate text-[11px] text-[#8f8f8f]">{user ? ROLE_LABELS[user.role] : ''}</p>
+          </div>
           <button
+            type="button"
             onClick={handleLogout}
-            className="admin-icon-btn inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+            title="Déconnexion"
             aria-label="Déconnexion"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#8f8f8f] transition-colors hover:bg-[#1f1f1f] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd23f]"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -283,131 +363,53 @@ export default function AdminShell({
           </button>
         </div>
       </div>
+    </>
+  );
+
+  return (
+    <div className="admin-shell min-h-screen bg-[#0b0b0b] md:flex md:h-screen md:overflow-hidden">
+
+      {/* ── Mobile top bar ────────────────────────────────────────────────── */}
+      <div className="admin-surface sticky top-0 z-40 border-b border-[#ebebeb] bg-white/95 backdrop-blur md:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="admin-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-lg"
+            aria-label="Ouvrir le menu"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <p className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold text-[#1a1a1a]">
+            {currentItem?.label ?? 'Level Up in Germany'}
+          </p>
+          <AdminNotificationBell />
+        </div>
+      </div>
 
       {/* ── Mobile drawer ─────────────────────────────────────────────────── */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          {/* Backdrop */}
           <button
             type="button"
             aria-label="Fermer le menu"
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]"
+            className="absolute inset-0 bg-black/50 animate-[fadeIn_0.2s_ease-out]"
           />
-          {/* Drawer panel */}
-          <aside
-            className="absolute left-0 top-0 bottom-0 w-[82%] max-w-xs bg-[#130707] border-r border-white/10 shadow-2xl flex flex-col animate-[slideInLeft_0.25s_cubic-bezier(0.22,1,0.36,1)]"
-          >
-            <div className="flex items-center justify-between px-5 py-5 border-b border-white/8">
-              <div>
-                <p className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-accent/70 mb-0.5">Level Up in Germany</p>
-                <p className="text-base font-bold text-white">Admin</p>
-              </div>
-              <button
-                onClick={() => setDrawerOpen(false)}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all"
-                aria-label="Fermer"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-              {navItems.map((item) => {
-                const isActive =
-                  item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={`drawer-${item.href}`}
-                    href={item.href}
-                    onClick={() => setDrawerOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-primary/20 text-white border border-primary/30'
-                        : 'text-white/55 hover:text-white hover:bg-white/5 border border-transparent'
-                    }`}
-                  >
-                    <span className={isActive ? 'text-accent' : 'text-white/40'}>{item.icon}</span>
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="px-3 py-4 border-t border-white/8">
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-3 w-full px-3 py-3 rounded-xl text-sm font-medium text-white/60 hover:text-white hover:bg-white/5 transition-all"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Déconnexion
-              </button>
-            </div>
+          <aside className="absolute bottom-0 left-0 top-0 flex w-[82%] max-w-xs flex-col bg-[#0b0b0b] shadow-2xl animate-[slideInLeft_0.25s_cubic-bezier(0.22,1,0.36,1)]">
+            {navigation(() => setDrawerOpen(false))}
           </aside>
         </div>
       )}
 
       {/* ── Sidebar (desktop) ─────────────────────────────────────────────── */}
-      <aside className="admin-sidebar hidden w-60 shrink-0 border-r border-white/8 bg-[#130707] md:flex md:flex-col">
+      <aside className="hidden w-60 shrink-0 flex-col md:flex">{navigation()}</aside>
 
-        {/* Brand */}
-        <div className="px-6 py-6 border-b border-white/8">
-          <p className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-accent/70 mb-1">Level Up in Germany</p>
-          <p className="text-base font-bold text-white">Admin</p>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {navItems.map((item) => {
-            const isActive =
-              item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all focus:outline-none ${
-                  isActive
-                    ? 'bg-primary/20 text-white border border-primary/30'
-                    : 'text-white/45 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Logout */}
-        <div className="px-3 py-4 border-t border-white/8">
-          {user && (
-            <div className="px-3 pb-3 text-xs">
-              <p className="truncate font-medium text-white/80">{user.name}</p>
-              <p className="truncate text-white/40">{ROLE_LABELS[user.role]}</p>
-            </div>
-          )}
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-white/40 hover:text-white hover:bg-white/5 transition-all focus:outline-none"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Déconnexion
-          </button>
-        </div>
-
-      </aside>
-
-      {/* Main */}
-      <main className="min-w-0 flex-1 overflow-auto">
-        {/* Desktop top toolbar (theme toggle + notifications, right-aligned) */}
-        <div className="admin-topbar hidden md:flex sticky top-0 z-30 items-center justify-end gap-2 border-b border-white/8 bg-[#130707]/85 px-6 py-3 backdrop-blur">
-          <AdminThemeToggle />
+      {/* ── Content: white canvas with rounded corners ────────────────────── */}
+      <main className="admin-surface min-w-0 flex-1 overflow-auto bg-white md:my-2 md:mr-2 md:rounded-2xl">
+        <div className="sticky top-0 z-30 hidden items-center justify-between gap-3 border-b border-[#ebebeb] bg-white/90 px-6 py-3 backdrop-blur md:flex">
+          <p className="truncate text-[15px] font-semibold text-[#1a1a1a]">{currentItem?.label ?? 'Administration'}</p>
           <AdminNotificationBell />
         </div>
         {children}
