@@ -40,9 +40,17 @@ describe('admin session token', () => {
     expect(readSessionToken(signed({ exp: Math.floor(Date.now() / 1000) + 60 }))).toBeNull();
   });
 
+  it('falls back to ADMIN_PASSWORD when ADMIN_SESSION_SECRET is missing', () => {
+    vi.stubEnv('ADMIN_SESSION_SECRET', '');
+    vi.stubEnv('ADMIN_PASSWORD', 'fallback-password');
+    const token = createAdminSession({ id: 'user-1', sessionVersion: 1 });
+    expect(readSessionToken(token)).toMatchObject({ uid: 'user-1' });
+  });
+
   it('rejects everything when no secret is configured', () => {
     const token = createAdminSession({ id: 'user-1', sessionVersion: 1 });
     vi.stubEnv('ADMIN_SESSION_SECRET', '');
+    vi.stubEnv('ADMIN_PASSWORD', '');
     expect(readSessionToken(token)).toBeNull();
     expect(() => createAdminSession({ id: 'user-1', sessionVersion: 1 })).toThrow();
   });

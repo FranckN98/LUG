@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
-import { createAdminSession, legacyLoginAllowed, sessionCookieOptions, SESSION_COOKIE, SESSION_TTL_SECONDS } from '@/lib/adminAuth';
+import { createAdminSession, legacyLoginAllowed, sessionCookieOptions, signingSecret, SESSION_COOKIE, SESSION_TTL_SECONDS } from '@/lib/adminAuth';
 import { LEGACY_ADMIN_ID } from '@/lib/adminRoles';
 import { createHash, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
@@ -56,8 +56,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: INVALID }, { status: 401 });
   }
 
-  if (!process.env.ADMIN_SESSION_SECRET) {
-    console.error('[admin-login] ADMIN_SESSION_SECRET is not set');
+  if (!signingSecret()) {
+    console.error('[admin-login] neither ADMIN_SESSION_SECRET nor ADMIN_PASSWORD is set');
     return NextResponse.json({ error: 'Service indisponible.' }, { status: 503 });
   }
 

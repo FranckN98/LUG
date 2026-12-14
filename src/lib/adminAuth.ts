@@ -26,8 +26,13 @@ type SessionPayload = {
   exp: number;
 };
 
-function signingSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET ?? '';
+/**
+ * Key that signs admin sessions. Falls back to ADMIN_PASSWORD, as the code did
+ * before per-person accounts, so a deployment without ADMIN_SESSION_SECRET keeps
+ * working. Setting ADMIN_SESSION_SECRET (long and random) is still recommended.
+ */
+export function signingSecret(): string {
+  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
 }
 
 function sign(payload: string): string {
