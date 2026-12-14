@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
-import { isAdminRole, type AdminRole } from '@/lib/adminRoles';
+import { isAdminRole, LEGACY_ADMIN_ID, type AdminRole } from '@/lib/adminRoles';
 import { canAny, type Permission } from '@/lib/permissions';
 import { logAdminAction } from '@/lib/auditLog';
 
@@ -45,6 +45,20 @@ export function createAdminSession(user: { id: string; sessionVersion: number })
   return `${encoded}.${sign(encoded)}`;
 }
 
+/**
+ * Transition from the old shared login (ADMIN_EMAIL / ADMIN_PASSWORD).
+ *
+ * The shared account keeps working, with owner rights, as long as no active
+ * owner account exists, so the first owner can sign in and invite themself
+ * from /admin/users. As soon as one active owner exists, the shared login is
+ * refused and its open sessions stop working, without any other change.
+ */
+export async function legacyLoginAllowed(): Promise<boolean> {
+  if (!process.env.ADMIN_EMAIL?.trim() || !process.env.ADMIN_PASSWORD) return false;
+  const owners = await prisma.adminUser.count({ where: { role: 'owner', status: 'active' } });
+  return owners === 0;
+}
+
 /** Checks the signature and expiry only. The account itself is checked in getAdminUser(). */
 export function readSessionToken(value: string | undefined): SessionPayload | null {
   if (!value || !signingSecret()) return null;
@@ -80,6 +94,17 @@ export function readSessionToken(value: string | undefined): SessionPayload | nu
 export async function getAdminUser(): Promise<AdminSessionUser | null> {
   const session = readSessionToken(cookies().get(SESSION_COOKIE)?.value);
   if (!session) return null;
+
+  // Transition: the old shared account works only until a real owner exists.
+  if (session.uid === LEGACY_ADMIN_ID) {
+    if (!(await legacyLoginAllowed())) return null;
+    return {
+      id: LEGACY_ADMIN_ID,
+      email: (process.env.ADMIN_EMAIL ?? '').toLowerCase().trim(),
+      name: 'Ancien compte partagé',
+      role: 'owner',
+    };
+  }
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.uid },

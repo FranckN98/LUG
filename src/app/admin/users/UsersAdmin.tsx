@@ -42,11 +42,13 @@ async function readError(res: Response): Promise<string> {
 
 export default function UsersAdmin({
   currentUserId,
+  signedInWithLegacyAccount,
   roles,
   inviteTtlHours,
   minOwners,
 }: {
   currentUserId: string;
+  signedInWithLegacyAccount: boolean;
   roles: RoleOption[];
   inviteTtlHours: number;
   minOwners: number;
@@ -160,6 +162,17 @@ export default function UsersAdmin({
           Un compte par personne. Une invitation est valable {inviteTtlHours} h et ne sert qu’une fois.
         </p>
       </div>
+
+      {signedInWithLegacyAccount && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm">
+          <p className="font-semibold text-white">Vous êtes connecté avec l’ancien compte partagé</p>
+          <p className="mt-1 text-white/70">
+            Il fonctionne seulement tant qu’aucun compte owner n’existe. Invitez-vous ci-dessous avec votre propre email et le rôle
+            Owner, ouvrez le lien et choisissez votre mot de passe. Dès que votre compte owner est créé, l’ancien accès est coupé
+            automatiquement : reconnectez-vous alors avec votre nouveau compte.
+          </p>
+        </div>
+      )}
 
       {/* Invite */}
       <section className={card}>

@@ -1,11 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
-import { createAdminSession, sessionCookieOptions, SESSION_COOKIE, SESSION_TTL_SECONDS } from '@/lib/adminAuth';
+import { createAdminSession, legacyLoginAllowed, sessionCookieOptions, SESSION_COOKIE, SESSION_TTL_SECONDS } from '@/lib/adminAuth';
+import { LEGACY_ADMIN_ID } from '@/lib/adminRoles';
+import { createHash, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { verifyAgainstDummy, verifyPassword } from '@/lib/password';
 import { logAdminAction } from '@/lib/auditLog';
 
 const INVALID = 'Email ou mot de passe incorrect.';
+
+/** Constant-time comparison of two strings of any length. */
+function sameSecret(a: string, b: string): boolean {
+  const ha = createHash('sha256').update(a).digest();
+  const hb = createHash('sha256').update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+/** The old shared login (ADMIN_EMAIL / ADMIN_PASSWORD), accepted only while no owner account exists. */
+async function isLegacyLogin(email: string, password: string): Promise<boolean> {
+  const expectedEmail = (process.env.ADMIN_EMAIL ?? '').toLowerCase().trim();
+  const expectedPassword = process.env.ADMIN_PASSWORD ?? '';
+  if (!expectedEmail || !expectedPassword) return false;
+  const matches = sameSecret(email, expectedEmail) && sameSecret(password, expectedPassword);
+  return matches && (await legacyLoginAllowed());
+}
 
 export async function POST(req: NextRequest) {
   // Brute-force protection: 5 attempts per 15 min per IP, then 15 min lock.
@@ -45,6 +63,13 @@ export async function POST(req: NextRequest) {
 
   const user = await prisma.adminUser.findUnique({ where: { email } });
   const valid = user ? await verifyPassword(password, user.passwordHash) : await verifyAgainstDummy(password);
+
+  if ((!user || !valid) && (await isLegacyLogin(email, password))) {
+    await logAdminAction({ userId: LEGACY_ADMIN_ID, action: 'login', resource: 'auth', ip, details: 'no owner account yet' });
+    const res = NextResponse.json({ success: true });
+    res.cookies.set(SESSION_COOKIE, createAdminSession({ id: LEGACY_ADMIN_ID, sessionVersion: 0 }), sessionCookieOptions(req, SESSION_TTL_SECONDS));
+    return res;
+  }
 
   if (!user || !valid || user.status !== 'active') {
     await logAdminAction({

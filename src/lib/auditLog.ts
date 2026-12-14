@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { LEGACY_ADMIN_ID, storedUserId } from '@/lib/adminRoles';
 
 export type AuditEntry = {
   userId?: string | null;
@@ -20,12 +21,12 @@ export async function logAdminAction(entry: AuditEntry): Promise<void> {
   try {
     await prisma.adminAuditLog.create({
       data: {
-        userId: entry.userId ?? null,
+        userId: storedUserId(entry.userId),
         action: entry.action,
         resource: entry.resource,
         resourceId: entry.resourceId ?? null,
         ip: entry.ip ?? null,
-        details: entry.details?.slice(0, 1000) ?? null,
+        details: (entry.userId === LEGACY_ADMIN_ID ? `[ancien compte partagé] ${entry.details ?? ''}`.trim() : entry.details)?.slice(0, 1000) ?? null,
       },
     });
   } catch (error) {

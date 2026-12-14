@@ -10,6 +10,18 @@ export function isAdminRole(value: unknown): value is AdminRole {
   return typeof value === 'string' && (ADMIN_ROLES as readonly string[]).includes(value);
 }
 
+/**
+ * Session id of the old shared login, accepted only while no owner account
+ * exists (see legacyLoginAllowed in adminAuth.ts). It is not a row in
+ * admin_users, so it is never stored as a foreign key.
+ */
+export const LEGACY_ADMIN_ID = 'legacy-shared-account';
+
+/** The id to store in a foreign key for this user: null for the legacy shared login. */
+export function storedUserId(id: string | null | undefined): string | null {
+  return !id || id === LEGACY_ADMIN_ID ? null : id;
+}
+
 export const ADMIN_USER_STATUSES = ['active', 'disabled'] as const;
 
 export type AdminUserStatus = (typeof ADMIN_USER_STATUSES)[number];

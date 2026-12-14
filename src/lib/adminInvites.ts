@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'crypto';
 import { Resend } from 'resend';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, MIN_PASSWORD_LENGTH } from '@/lib/password';
-import { ROLE_DESCRIPTIONS, ROLE_LABELS, isAdminRole, type AdminRole } from '@/lib/adminRoles';
+import { ROLE_DESCRIPTIONS, ROLE_LABELS, isAdminRole, storedUserId, type AdminRole } from '@/lib/adminRoles';
 
 export const INVITE_TTL_HOURS = 48;
 const MAX_PASSWORD_LENGTH = 200;
@@ -39,7 +39,7 @@ export async function createInvite(input: { email: string; role: AdminRole; invi
         email: input.email,
         role: input.role,
         tokenHash: hashToken(token),
-        invitedById: input.invitedById,
+        invitedById: storedUserId(input.invitedById),
         expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 60 * 60 * 1000),
       },
     });
