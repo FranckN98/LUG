@@ -7,6 +7,7 @@ import { AdminNotificationBell } from './AdminNotificationBell';
 import { AdminToaster, adminNotify } from './AdminToaster';
 import { ADMIN_SECTIONS } from '@/lib/adminSections';
 import { ROLE_LABELS, type AdminRole } from '@/lib/adminRoles';
+import { ADMIN_THEME_COOKIE, type AdminTheme } from '@/lib/adminTheme';
 
 const allNavItems = [
   {
@@ -195,6 +196,7 @@ const allNavItems = [
 
 export type AdminShellUser = { name: string; email: string; role: AdminRole };
 
+
 /** White "U" mark, from the media library (Vercel Blob). */
 const ADMIN_LOGO_URL =
   'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/2b83567d-41d5-4711-9c83-3feadada1fc7-levelup-logo-blanc-512-nUe8RbDWFLDCehAwOTOaTTU3Ss8Npr.png';
@@ -203,10 +205,12 @@ export default function AdminShell({
   children,
   user,
   permissions,
+  initialTheme = 'light',
 }: {
   children: React.ReactNode;
   user: AdminShellUser | null;
   permissions: string[];
+  initialTheme?: AdminTheme;
 }) {
   const pathname = usePathname();
 
@@ -235,6 +239,13 @@ export default function AdminShell({
   }, []);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [theme, setTheme] = useState<AdminTheme>(initialTheme);
+
+  function toggleTheme() {
+    const next: AdminTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.cookie = `${ADMIN_THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+  }
 
   // Close drawer on route change
   useEffect(() => {
@@ -292,6 +303,31 @@ export default function AdminShell({
   }))
     .concat([{ id: 'other', items: visible.filter((item) => !NAV_GROUPS.some((g) => g.hrefs.includes(item.href))) }])
     .filter((group) => group.items.length > 0);
+
+  const dark = theme === 'dark';
+  // The light design converts the pages' classes inside .admin-surface; in dark
+  // mode .admin-surface-dark keeps them dark, in neutral tones (see globals.css).
+  const surface = dark ? 'admin-surface-dark' : 'admin-surface';
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={dark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+      title={dark ? 'Mode clair' : 'Mode sombre'}
+      className="admin-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/80 transition hover:bg-white/10"
+    >
+      {dark ? (
+        <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        </svg>
+      ) : (
+        <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+      )}
+    </button>
+  );
 
   // Shared by the desktop sidebar and the mobile drawer.
   const navigation = (onNavigate?: () => void) => (
@@ -382,7 +418,7 @@ export default function AdminShell({
     <div className="admin-shell min-h-screen bg-[#0b0b0b] md:flex md:h-screen md:overflow-hidden">
 
       {/* ── Mobile top bar ────────────────────────────────────────────────── */}
-      <div className="admin-surface sticky top-0 z-40 border-b border-[#ebebeb] bg-white/95 backdrop-blur md:hidden">
+      <div className={`${surface} sticky top-0 z-40 border-b backdrop-blur md:hidden ${dark ? 'border-[#262626] bg-[rgb(17,17,17)]/95' : 'border-[#ebebeb] bg-white/95'}`}>
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <button
             onClick={() => setDrawerOpen(true)}
@@ -393,9 +429,10 @@ export default function AdminShell({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <p className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold text-[#1a1a1a]">
+          <p className={`min-w-0 flex-1 truncate text-center text-[15px] font-semibold ${dark ? 'text-[#ededed]' : 'text-[#1a1a1a]'}`}>
             {currentItem?.label ?? 'Level Up in Germany'}
           </p>
+          {themeButton}
           <AdminNotificationBell />
         </div>
       </div>
@@ -419,10 +456,13 @@ export default function AdminShell({
       <aside className="hidden w-60 shrink-0 flex-col md:flex">{navigation()}</aside>
 
       {/* ── Content: white canvas with rounded corners ────────────────────── */}
-      <main className="admin-surface min-w-0 flex-1 overflow-auto bg-white md:my-2 md:mr-2 md:rounded-2xl">
-        <div className="sticky top-0 z-30 hidden items-center justify-between gap-3 border-b border-[#ebebeb] bg-white/90 px-6 py-3 backdrop-blur md:flex">
-          <p className="truncate text-[15px] font-semibold text-[#1a1a1a]">{currentItem?.label ?? 'Administration'}</p>
-          <AdminNotificationBell />
+      <main className={`${surface} min-w-0 flex-1 overflow-auto md:my-2 md:mr-2 md:rounded-2xl ${dark ? 'bg-[rgb(17,17,17)] md:border md:border-[#222]' : 'bg-white'}`}>
+        <div className={`sticky top-0 z-30 hidden items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur md:flex ${dark ? 'border-[#262626] bg-[rgb(17,17,17)]/90' : 'border-[#ebebeb] bg-white/90'}`}>
+          <p className={`truncate text-[15px] font-semibold ${dark ? 'text-[#ededed]' : 'text-[#1a1a1a]'}`}>{currentItem?.label ?? 'Administration'}</p>
+          <div className="flex items-center gap-2">
+            {themeButton}
+            <AdminNotificationBell />
+          </div>
         </div>
         <div className="admin-page">{children}</div>
       </main>

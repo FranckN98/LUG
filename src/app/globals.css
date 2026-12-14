@@ -1021,19 +1021,19 @@ body.paper-texture::after {
 }
 
 /* Lighter typography: field labels and section eyebrows in sentence case, no wide tracking */
-.admin-surface label[class*="uppercase"] {
+:is(.admin-surface, .admin-surface-dark) label[class*="uppercase"] {
   text-transform: none !important;
   letter-spacing: 0 !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: #303030 !important;
+  
 }
-.admin-surface :is(p, span, h2, h3, h4, div)[class*="uppercase"]:is([class*="tracking-wider"], [class*="tracking-widest"], [class*="tracking-[0."]):not([class*="rounded"]):not(button *):not([class*="bg-"]) {
+:is(.admin-surface, .admin-surface-dark) :is(p, span, h2, h3, h4, div)[class*="uppercase"]:is([class*="tracking-wider"], [class*="tracking-widest"], [class*="tracking-[0."]):not([class*="rounded"]):not(button *):not([class*="bg-"]) {
   text-transform: none !important;
   letter-spacing: 0 !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: #6b6b6b !important;
+  
 }
 
 /* Thin, quiet scrollbars in the admin */
@@ -1054,3 +1054,46 @@ body.paper-texture::after {
   background-color: #ffffff !important;
   color: #1a1a1a;
 }
+.admin-surface label[class*="uppercase"] { color: #303030 !important; }
+.admin-surface :is(p, span, h2, h3, h4, div)[class*="uppercase"]:is([class*="tracking-wider"], [class*="tracking-widest"], [class*="tracking-[0."]):not([class*="rounded"]):not(button *):not([class*="bg-"]) { color: #6b6b6b !important; }
+
+/* -- Admin dark mode ------------------------------------------------------ */
+/* The pages were written for a dark theme, so they render dark as they are.  */
+/* This layer only swaps their reddish backgrounds for neutral greys and      */
+/* adapts the few parts written in light colours (Email Templates).           */
+.admin-surface-dark { color: #ededed; color-scheme: dark; }
+
+/* Reddish dark surfaces -> neutral */
+.admin-surface-dark :is([class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"]):not([class~="bg-[#1a4a2e]"]) { background-color: #1a1a1a !important; }
+.admin-surface-dark :is([class*=" bg-[#0f0606]/"], [class^="bg-[#0f0606]/"], [class*=" bg-[#130707]/"]) { background-color: rgba(17, 17, 17, 0.92) !important; }
+.admin-surface-dark :is([class*="border-[#0"], [class*="border-[#1"]) { border-color: #2a2a2a !important; }
+.admin-surface-dark :is([class*=" bg-[#1b0c0c]"], [class*=" bg-[#1a0d0d]"], [class*=" bg-[#190c0c]"]) { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px #2a2a2a !important; }
+
+/* Parts written in light colours (Email Templates) */
+.admin-surface-dark [class~="bg-white"]:not(input):not(textarea):not(select) { background-color: #1a1a1a !important; }
+.admin-surface-dark :is([class~="min-h-screen"])[class~="bg-white"] { background-color: transparent !important; }
+.admin-surface-dark :is([class*="text-[#1A1A1A]"], [class*="text-[#1a1a1a]"], [class*="text-[#303030]"]) { color: #ededed !important; }
+.admin-surface-dark :is([class*="text-gray-5"], [class*="text-gray-6"], [class*="text-gray-7"], [class*="text-gray-8"]) { color: #a3a3a3 !important; }
+.admin-surface-dark :is([class*="border-gray-1"], [class*="border-gray-2"], [class*="border-gray-3"]) { border-color: #2e2e2e !important; }
+.admin-surface-dark :is([class~="bg-gray-50"], [class~="bg-gray-100"], [class~="bg-[#f3f3f3]"], [class~="bg-[#fafafa]"]) { background-color: #222222 !important; }
+.admin-surface-dark [class*="hover:bg-[#f"]:hover, .admin-surface-dark [class*="hover:bg-gray-"]:hover { background-color: #262626 !important; }
+.admin-surface-dark [class~="bg-[#fff8db]"] { background-color: rgba(255, 210, 63, 0.12) !important; }
+.admin-surface-dark :is([class*="text-[#6b4e00]"]) { color: #ffd23f !important; }
+.admin-surface-dark [class~="border-[#f1dd8f]"] { border-color: rgba(255, 210, 63, 0.35) !important; }
+.admin-surface-dark [class~="bg-[rgb(26,26,26)]"] { background-color: #ededed !important; color: #111111 !important; }
+.admin-surface-dark [class~="bg-[rgb(26,26,26)]"]:hover { background-color: #ffffff !important; }
+.admin-surface-dark [class~="bg-[rgb(26,26,26)]"]:is([class*="text-[#fff]"]) { color: #111111 !important; }
+.admin-surface-dark [class*="border-[rgb(26,26,26)]"] { border-color: #ededed !important; }
+
+/* Form fields */
+.admin-surface-dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select) {
+  background-color: #161616 !important;
+  border-color: #333333 !important;
+  color: #ededed !important;
+}
+.admin-surface-dark :is(input, textarea, select):focus { border-color: #8a8a8a !important; outline: none; box-shadow: 0 0 0 1px #8a8a8a !important; }
+.admin-surface-dark :is(input, textarea)::placeholder { color: #6b6b6b !important; }
+.admin-surface-dark option { background-color: #1a1a1a; color: #ededed; }
+.admin-surface-dark :is(a, button):focus-visible { outline: 2px solid #ededed; outline-offset: 2px; }
+.admin-shell .admin-surface-dark :is(nav, textarea) { scrollbar-color: #3a3a3a transparent; }
+.admin-shell main.admin-surface-dark { scrollbar-color: #3a3a3a transparent; }
