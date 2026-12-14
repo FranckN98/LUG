@@ -5,6 +5,7 @@ import { buildCampaignHtml, buildMultilingualCampaignHtml, type MultilingualSect
 import { NewsletterRichEditor } from '@/components/admin/NewsletterRichEditor';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 import { NEWSLETTER_TAG_OPTIONS } from '@/lib/newsletterTags';
+import { isEmailHeader, isValidNewsletterEmail, parseNewsletterExcel, type NewsletterExcelSheet } from '@/lib/newsletterExcelImport';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Subscriber {
@@ -351,6 +352,12 @@ export default function NewsletterAdmin() {
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [bulkText, setBulkText] = useState('');
   const [bulkTags, setBulkTags] = useState<string[]>([]);
+  const [bulkCustomTags, setBulkCustomTags] = useState('');
+  const [bulkConsentConfirmed, setBulkConsentConfirmed] = useState(false);
+  const [excelSheet, setExcelSheet] = useState<NewsletterExcelSheet | null>(null);
+  const [excelEmailColumn, setExcelEmailColumn] = useState(0);
+  const [excelFileName, setExcelFileName] = useState('');
+  const [excelError, setExcelError] = useState('');
   const [bulkLoading, setBulkLoading] = useState(false);
   const [extractingNames, setExtractingNames] = useState(false);
   const [bulkResult, setBulkResult] = useState<{
@@ -434,6 +441,14 @@ export default function NewsletterAdmin() {
     const matchTag = !tagFilter || (s.tags ?? []).includes(tagFilter);
     return matchSearch && matchStatus && matchTag;
   });
+
+  const excelEmails = excelSheet
+    ? excelSheet.rows.map((row) => (row[excelEmailColumn] ?? '').trim()).filter(Boolean)
+    : [];
+  const excelValidEmails = excelEmails.filter(isValidNewsletterEmail);
+  const excelUniqueCount = new Set(excelValidEmails.map((email) => email.toLowerCase())).size;
+  const excelDuplicateCount = excelValidEmails.length - excelUniqueCount;
+  const excelInvalidCount = excelEmails.length - excelValidEmails.length;
 
   // ── Recipient selection helpers (campaign send section) ────────────────────
   const activeSubscribers = subscribers.filter((s) => s.status === 'active');
@@ -537,23 +552,63 @@ export default function NewsletterAdmin() {
 
   async function handleBulkImport(e: React.FormEvent) {
     e.preventDefault();
-    if (!bulkText.trim()) return;
+    if (!bulkText.trim() || !bulkConsentConfirmed) return;
     setBulkLoading(true);
     setBulkResult(null);
     try {
       const res = await fetch('/api/admin/newsletter/subscribers/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: bulkText, tags: bulkTags }),
+        body: JSON.stringify({
+          text: bulkText,
+          tags: [...bulkTags, ...bulkCustomTags.split(',').map((tag) => tag.trim()).filter(Boolean)],
+          consentConfirmed: bulkConsentConfirmed,
+        }),
       });
       const data = await res.json();
       if (!res.ok) { showToast(data.error || 'Erreur', 'error'); return; }
       setBulkResult(data);
       showToast(`${data.created.length} abonné(s) importé(s)`);
       setBulkText('');
+      setExcelSheet(null);
+      setExcelFileName('');
       await fetchAll();
     } finally {
       setBulkLoading(false);
+    }
+  }
+
+  async function handleExcelFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setExcelError('');
+    setBulkResult(null);
+    setExcelSheet(null);
+    setExcelFileName('');
+    setBulkText('');
+    setBulkConsentConfirmed(false);
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      setExcelError('Sélectionnez un fichier Excel .xlsx. Les anciens fichiers .xls ne sont pas pris en charge.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setExcelError('Le fichier dépasse la limite de 8 Mo.');
+      return;
+    }
+    try {
+      const parsed = parseNewsletterExcel(await file.arrayBuffer());
+      const emailColumn = Math.max(0, parsed.headers.findIndex(isEmailHeader));
+      const emailText = parsed.rows.map((row) => row[emailColumn] ?? '').filter(Boolean).join('\n');
+      setExcelSheet(parsed);
+      setExcelEmailColumn(emailColumn);
+      setExcelFileName(file.name);
+      setBulkText(emailText);
+    } catch (error) {
+      setExcelSheet(null);
+      setExcelFileName('');
+      setBulkText('');
+      setExcelError(error instanceof Error ? error.message : 'Impossible de lire ce fichier Excel.');
     }
   }
 
@@ -1188,9 +1243,53 @@ export default function NewsletterAdmin() {
               <p className="text-[11px] text-white/40">
                 Une entrée par ligne : email seul, &quot;Nom &lt;email&gt;&quot;, ou colonnes séparées par virgule/point-virgule.
               </p>
+              <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] p-4 space-y-3">
+                <label className="block text-xs font-semibold text-white/70">
+                  Importer depuis Excel (.xlsx)
+                  <input
+                    type="file"
+                    accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    onChange={handleExcelFileChange}
+                    className="mt-2 block w-full text-xs text-white/50 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-white/15"
+                  />
+                </label>
+                <p className="text-[11px] text-white/35">Le fichier est lu dans votre navigateur. Limite : 8 Mo. Seule la colonne e-mail choisie est importée.</p>
+                {excelError && <p role="alert" className="text-xs text-rose-300">{excelError}</p>}
+                {excelSheet && (
+                  <div className="space-y-2">
+                    <label className="flex flex-wrap items-center gap-2 text-xs text-white/65">
+                      <span className="font-medium">{excelFileName} · Colonne e-mail :</span>
+                      <select
+                        value={excelEmailColumn}
+                        onChange={(event) => {
+                          const column = Number(event.target.value);
+                          setExcelEmailColumn(column);
+                          setBulkConsentConfirmed(false);
+                          setBulkText(excelSheet.rows.map((row) => row[column] ?? '').filter(Boolean).join('\n'));
+                        }}
+                        className="max-w-full rounded-lg border border-white/10 bg-[#151515] px-2 py-1.5 text-xs text-white"
+                      >
+                        {excelSheet.headers.map((header, index) => (
+                          <option key={`${header}-${index}`} value={index}>{header}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="text-[11px] text-white/50">
+                      {excelUniqueCount} e-mail(s) valide(s) et unique(s) · {excelDuplicateCount} doublon(s) · {excelInvalidCount} invalide(s)
+                    </p>
+                  </div>
+                )}
+              </div>
               <textarea
                 value={bulkText}
-                onChange={(e) => setBulkText(e.target.value)}
+                onChange={(e) => {
+                  setBulkText(e.target.value);
+                  setBulkConsentConfirmed(false);
+                  if (excelSheet) {
+                    setExcelSheet(null);
+                    setExcelFileName('');
+                  }
+                }}
                 placeholder={'jean@exemple.com\nMarie Dupont <marie@exemple.com>\nPaul,Martin,paul@exemple.com'}
                 rows={6}
                 className="input-field font-mono text-xs"
@@ -1208,17 +1307,44 @@ export default function NewsletterAdmin() {
                   </button>
                 ))}
               </div>
+              <label className="block text-[11px] text-white/50">
+                Autres tags (séparés par des virgules)
+                <input
+                  type="text"
+                  value={bulkCustomTags}
+                  onChange={(event) => setBulkCustomTags(event.target.value)}
+                  placeholder="ex. 2nd edition"
+                  className="input-field mt-1"
+                />
+              </label>
+              <label className="flex items-start gap-2 rounded-xl border border-amber-400/15 bg-amber-400/5 p-3 text-xs text-white/70">
+                <input
+                  type="checkbox"
+                  checked={bulkConsentConfirmed}
+                  onChange={(event) => setBulkConsentConfirmed(event.target.checked)}
+                  className="mt-0.5 accent-amber-400"
+                />
+                <span>Je confirme que les personnes de cette liste ont donné leur consentement explicite à recevoir la newsletter.</span>
+              </label>
               <div className="flex gap-3">
                 <button
                   type="submit"
-                  disabled={bulkLoading || !bulkText.trim()}
+                  disabled={bulkLoading || !bulkText.trim() || !bulkConsentConfirmed}
                   className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary/80 disabled:opacity-50 transition-colors"
                 >
                   {bulkLoading ? 'Import…' : 'Importer'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setShowBulkImport(false); setBulkText(''); setBulkResult(null); }}
+                  onClick={() => {
+                    setShowBulkImport(false);
+                    setBulkText('');
+                    setBulkResult(null);
+                    setExcelSheet(null);
+                    setExcelFileName('');
+                    setExcelError('');
+                    setBulkConsentConfirmed(false);
+                  }}
                   className="rounded-xl border border-white/10 px-5 py-2 text-sm text-white/50 hover:text-white transition-colors"
                 >
                   Fermer
@@ -1228,7 +1354,7 @@ export default function NewsletterAdmin() {
                 <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-[12px] text-emerald-300 space-y-0.5">
                   <p>✅ {bulkResult.created.length} créé(s) · {bulkResult.alreadyPresent.length} déjà présent(s)</p>
                   {bulkResult.duplicatesInPayload.length > 0 && <p className="text-white/40">{bulkResult.duplicatesInPayload.length} doublon(s) dans le texte collé</p>}
-                  {bulkResult.invalid.length > 0 && <p className="text-amber-300">⚠ {bulkResult.invalid.length} ligne(s) invalide(s) : {bulkResult.invalid.join(', ')}</p>}
+                  {bulkResult.invalid.length > 0 && <p className="text-amber-300">⚠ {bulkResult.invalid.length} ligne(s) invalide(s) ignorée(s)</p>}
                 </div>
               )}
             </form>

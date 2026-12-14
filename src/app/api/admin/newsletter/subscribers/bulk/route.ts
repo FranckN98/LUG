@@ -79,6 +79,13 @@ export async function POST(req: NextRequest) {
   const rawText: string = typeof body?.text === 'string' ? body.text : '';
   const tags = normalizeTagsInput(body?.tags);
 
+  if (body?.consentConfirmed !== true) {
+    return NextResponse.json(
+      { error: 'Confirmez le consentement explicite des personnes avant l’import.' },
+      { status: 400 },
+    );
+  }
+
   if (!rawText.trim()) {
     return NextResponse.json({ error: 'Aucun texte à importer' }, { status: 400 });
   }
