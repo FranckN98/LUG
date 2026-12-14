@@ -24,13 +24,8 @@ type Stat = {
 const PAGES: Array<{ key: 'home' | 'blog'; title: string; subtitle: string }> = [
   {
     key: 'home',
-    title: "Page d'accueil",
-    subtitle: 'Six compteurs animés affichés immédiatement sous le hero de la page d’accueil.',
-  },
-  {
-    key: 'blog',
-    title: 'Blog & Impact',
-    subtitle: 'Cartes "Notre impact jusqu\'ici" en haut de la page Blog.',
+    title: 'Chiffres clés',
+    subtitle: 'Affichés sous le hero de la page d’accueil et en haut de la page Blog & Impact.',
   },
 ];
 
@@ -147,7 +142,7 @@ export default function StatsAdmin({ scope = 'all' }: { scope?: 'all' | 'home' }
         <p className="mt-1 text-sm leading-relaxed text-white/35">
           {scope === 'home'
             ? 'Modifiez les chiffres, les titres et les sous-titres affichés dans le bandeau KPI de la page d’accueil. Les textes se règlent en français, anglais et allemand.'
-            : <>Gérez les chiffres affichés sur la page d&apos;accueil et la page Blog & Impact. Astuce : sur la home, utilisez « valeur numérique + suffixe » (ex. <code>500</code> + <code>+</code>) pour bénéficier de l&apos;animation. Sur la page blog, vous pouvez aussi saisir un texte libre (« 1 », « 10+ »).</>}
+            : <>Une seule liste de chiffres, affichée sur la page d&apos;accueil et sur la page Blog & Impact : modifiez-les ici, les deux pages suivent. Utilisez « valeur numérique + suffixe » (ex. <code>500</code> + <code>+</code>) pour l&apos;animation.</>}
         </p>
       </div>
 

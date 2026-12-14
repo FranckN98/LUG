@@ -137,7 +137,7 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
           <RevealOnScroll>
             <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent/80 mb-10">{t.statsLabel}</p>
           </RevealOnScroll>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             {stats.map((s, i) => (
               <RevealOnScroll key={i} delayMs={i * 80}>
                 <div className="text-center">

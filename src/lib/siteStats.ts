@@ -203,22 +203,14 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
   }
 }
 
+/**
+ * Stats shown on the Blog & Impact page. They are the homepage KPIs, so the
+ * figures are edited in one place (dashboard → KPIs & Statistiques) and the
+ * two pages can't contradict each other. The old "blog" rows stay in the
+ * database, unused.
+ */
 export async function getBlogStats(loc: Locale): Promise<BlogStat[] | null> {
-  try {
-    await ensureDefaultStats('blog');
-    const rows = await prisma.siteStat.findMany({
-      where: { page: 'blog', isActive: true },
-      orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
-    });
-    if (rows.length === 0) return null;
-    return rows.map((r) => ({
-      value:
-        r.valueText && r.valueText.trim()
-          ? r.valueText.trim()
-          : `${r.valueNumber ?? 0}${r.suffix ?? ''}`,
-      label: pickLabel(loc, r),
-    }));
-  } catch {
-    return null;
-  }
+  const stats = await getHomeStats(loc);
+  if (!stats) return null;
+  return stats.map((s) => ({ value: `${s.value}${s.suffix}`, label: s.label }));
 }
