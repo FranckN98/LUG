@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { translateBlogFields, type TranslatableLocale } from '@/lib/translateText';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const ALLOWED: TranslatableLocale[] = ['fr', 'en', 'de'];
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('blog:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => null) as

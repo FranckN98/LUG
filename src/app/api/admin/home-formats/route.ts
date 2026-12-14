@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const LOCALES = ['de', 'en', 'fr'] as const;
 const TEXT_FIELDS = [
@@ -12,7 +12,7 @@ const TEXT_FIELDS = [
 ] as const;
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:read');
   if (unauthorized) return unauthorized;
 
   const [sections, cards] = await Promise.all([
@@ -23,7 +23,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:write');
   if (unauthorized) return unauthorized;
 
   let body: {

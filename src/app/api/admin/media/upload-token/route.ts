@@ -1,11 +1,11 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('media:write');
   if (unauthorized) return unauthorized;
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {

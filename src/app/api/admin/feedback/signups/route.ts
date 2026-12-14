@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { listNewsSignups } from '@/lib/feedback';
 import { toCsv } from '@/lib/feedbackUtils';
 
@@ -8,12 +8,14 @@ export const dynamic = 'force-dynamic';
 
 /** Liste séparée des réponses : ces inscriptions n'ont ni date ni lien avec un feedback. */
 export async function GET(req: NextRequest) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('feedback:read');
   if (unauth) return unauth;
 
   const signups = await listNewsSignups();
 
   if (req.nextUrl.searchParams.get('format') === 'csv') {
+    const forbidden = await requirePermission('feedback:export');
+    if (forbidden) return forbidden;
     const csv = toCsv(
       ['Adresse e-mail', 'Prénom', 'Nom'],
       signups.map((s) => [s.email, s.firstName, s.lastName]),

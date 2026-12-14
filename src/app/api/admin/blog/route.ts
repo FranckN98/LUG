@@ -6,10 +6,10 @@ import {
   type BlogTranslationsPayload,
 } from '@/lib/blogTranslation';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('blog:read');
   if (unauthorized) return unauthorized;
 
   const posts = await prisma.blogPost.findMany({
@@ -20,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('blog:write');
   if (unauthorized) return unauthorized;
 
   const payload = await req.json();

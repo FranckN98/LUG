@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/adminAuth";
+import { requirePermission } from "@/lib/adminAuth";
 import { renderEmailHtml } from "@/lib/emailTemplateRenderer";
 import { getEmailSocialLinks } from "@/lib/emailSocialLinks";
 import { MANDATORY_BCC, LANGUAGES, type ContactCategory, type Language } from "@/types/emailTemplate";
@@ -33,7 +33,7 @@ function dedupe(list: string[]): string[] {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('email_templates:send');
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => ({}));

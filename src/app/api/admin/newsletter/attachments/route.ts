@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 // Per-file cap. Resend allows up to ~40 MB per email *total*; base64 encoding
 // inflates payloads by ~33%, so we cap each file at 15 MB and rely on the
@@ -51,7 +51,7 @@ async function saveFile(buffer: Buffer, savedFilename: string): Promise<string> 
 }
 
 export async function POST(request: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:write');
   if (unauthorized) return unauthorized;
 
   let formData: FormData;

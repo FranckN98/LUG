@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { partners2025 } from '@/content/partners';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const ALLOWED_CATEGORIES = new Set([
   'partner',
@@ -17,7 +17,7 @@ const ALLOWED_CATEGORIES = new Set([
 
 // GET /api/admin/partners
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('partners:read');
   if (unauthorized) return unauthorized;
 
   const count = await prisma.partner.count();
@@ -47,7 +47,7 @@ export async function GET() {
 
 // POST /api/admin/partners — create
 export async function POST(request: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('partners:write');
   if (unauthorized) return unauthorized;
 
   let body: unknown;

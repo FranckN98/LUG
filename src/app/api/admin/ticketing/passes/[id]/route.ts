@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 function parseJsonList(val: unknown): string[] {
   if (Array.isArray(val)) return val as string[];
@@ -36,7 +36,7 @@ function parsePassBody(body: Record<string, unknown>) {
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('ticketing:write');
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
@@ -51,7 +51,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('ticketing:delete');
   if (unauthorized) return unauthorized;
 
   const { id } = await params;

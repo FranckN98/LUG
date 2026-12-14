@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { setResponseTags } from '@/lib/feedback';
 
 export const runtime = 'nodejs';
@@ -9,7 +9,7 @@ type Ctx = { params: { id: string } };
 
 /** Seules les étiquettes sont modifiables : le contenu d'une réponse ne l'est jamais. */
 export async function PATCH(req: NextRequest, { params }: Ctx) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('feedback:write');
   if (unauth) return unauth;
 
   let body: { tagIds?: unknown } = {};

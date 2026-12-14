@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { forfeitWinner } from '@/lib/lemfiContestDraw';
 
 export const runtime = 'nodejs';
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 type Ctx = { params: { winnerId: string } };
 
 export async function POST(req: NextRequest, { params }: Ctx) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:write');
   if (unauth) return unauth;
 
   let body: { action?: unknown } = {};

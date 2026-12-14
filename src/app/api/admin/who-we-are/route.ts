@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const LOCALES = ['de', 'en', 'fr'] as const;
 const CONTENT_FIELDS = [
@@ -33,7 +33,7 @@ const CONTENT_FIELDS = [
 type ContentField = (typeof CONTENT_FIELDS)[number];
 
 export async function PUT(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;

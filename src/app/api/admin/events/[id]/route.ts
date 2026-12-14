@@ -8,12 +8,12 @@ import {
   updateEventRecord,
   validateEventPayload,
 } from '@/lib/events-db';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 type Params = { params: { id: string } };
 
 export async function GET(_: NextRequest, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('events:read');
   if (unauthorized) return unauthorized;
 
   const event = await prisma.event.findUnique({ where: { id: params.id }, include: eventInclude });
@@ -26,7 +26,7 @@ export async function GET(_: NextRequest, { params }: Params) {
 }
 
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('events:write');
   if (unauthorized) return unauthorized;
 
   try {
@@ -74,7 +74,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_: NextRequest, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('events:delete');
   if (unauthorized) return unauthorized;
 
   await prisma.event.delete({ where: { id: params.id } });

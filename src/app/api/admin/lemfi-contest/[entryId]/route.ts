@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { decideEntry, getEntryDetailForAdmin } from '@/lib/lemfiContest';
 
 export const runtime = 'nodejs';
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 type Ctx = { params: { entryId: string } };
 
 export async function GET(_req: NextRequest, { params }: Ctx) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:read');
   if (unauth) return unauth;
 
   const entry = await getEntryDetailForAdmin(params.entryId);
@@ -17,7 +17,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 }
 
 export async function POST(req: NextRequest, { params }: Ctx) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:write');
   if (unauth) return unauth;
 
   let body: { action?: unknown; reason?: unknown } = {};

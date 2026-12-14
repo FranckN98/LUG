@@ -8,7 +8,7 @@ import { parseNameFromEmail } from '@/lib/emailName';
 import { CAMPAIGN_LOCALES, type CampaignLocale, pickCampaignTranslation } from '@/lib/newsletterCampaignI18n';
 import { resolveAttachmentsForResend } from '@/lib/newsletterAttachments';
 import { getInlineLogoAttachment, loadHeaderImageAsInline } from '@/lib/emailLogoAttachment';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 /**
  * Best-effort first name resolution for a newsletter subscriber.
@@ -28,7 +28,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } },
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:send');
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(req.url);

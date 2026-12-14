@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const COLUMNS = [
   'id',
@@ -30,7 +30,7 @@ function csvEscape(v: unknown): string {
 }
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('booths:export');
   if (unauthorized) return unauthorized;
 
   const rows = await prisma.boothReservation.findMany({ orderBy: { createdAt: 'desc' } });

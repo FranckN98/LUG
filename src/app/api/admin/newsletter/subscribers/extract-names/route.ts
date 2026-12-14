@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { parseNameFromEmail } from '@/lib/emailName';
 
 /**
@@ -10,7 +10,7 @@ import { parseNameFromEmail } from '@/lib/emailName';
  * Safe to re-run: only touches rows where `firstName` is still empty.
  */
 export async function POST() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_subscribers:write');
   if (unauthorized) return unauthorized;
 
   const candidates = await prisma.newsletterSubscriber.findMany({

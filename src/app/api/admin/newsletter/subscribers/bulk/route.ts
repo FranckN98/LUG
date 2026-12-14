@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { parseNameFromEmail } from '@/lib/emailName';
 import { normalizeTagsInput, parseTags, serializeTags } from '@/lib/newsletterTags';
 
@@ -72,7 +72,7 @@ function parseBulkInput(raw: string): ParsedRow[] {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_subscribers:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => ({}));

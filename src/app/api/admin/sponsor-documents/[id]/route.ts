@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { buildUniqueSlug } from '@/lib/sponsorDocuments';
 
 type Params = { params: { id: string } };
 
 export async function PATCH(request: Request, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('sponsor_documents:write');
   if (unauthorized) return unauthorized;
 
   let body: Record<string, unknown>;
@@ -55,7 +55,7 @@ export async function PATCH(request: Request, { params }: Params) {
 }
 
 export async function DELETE(_request: Request, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('sponsor_documents:delete');
   if (unauthorized) return unauthorized;
 
   const doc = await prisma.sponsorDocument.findUnique({ where: { id: params.id } });

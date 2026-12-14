@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 // PATCH /api/admin/hero/[id]
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
@@ -23,7 +23,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 // DELETE /api/admin/hero/[id]
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:delete');
   if (unauthorized) return unauthorized;
 
   await prisma.heroSlide.delete({ where: { id: params.id } });

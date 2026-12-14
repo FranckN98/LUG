@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { translateRecord, type TranslatableLocale } from '@/lib/translateText';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const ALLOWED: TranslatableLocale[] = ['fr', 'en', 'de'];
 /**
@@ -12,7 +12,7 @@ const ALLOWED: TranslatableLocale[] = ['fr', 'en', 'de'];
  *   OPENAI_API_KEY → DEEPL_API_KEY → MyMemory (free fallback).
  */
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission(['blog:write', 'events:write', 'newsletter_campaigns:write', 'team:write', 'ticketing:write', 'homepage:write']);
   if (unauthorized) return unauthorized;
 
   const body = await req.json().catch(() => null) as

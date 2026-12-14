@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { randomUUID } from 'crypto';
 import { parseNameFromEmail } from '@/lib/emailName';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { normalizeTagsInput, parseTags, serializeTags } from '@/lib/newsletterTags';
 
 export async function GET(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_subscribers:read');
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(req.url);
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_subscribers:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();

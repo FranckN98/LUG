@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import type { CountdownAdminPayload } from '@/lib/countdown';
 
 export const runtime = 'nodejs';
@@ -34,7 +34,7 @@ function toAdminPayload(row: Awaited<ReturnType<typeof prisma.countdownConfig.fi
 }
 
 export async function GET() {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('homepage:read');
   if (unauth) return unauth;
 
   const row = await prisma.countdownConfig.findUnique({ where: { id: 'singleton' } });
@@ -42,7 +42,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('homepage:write');
   if (unauth) return unauth;
 
   const body = (await req.json()) as Partial<CountdownAdminPayload>;

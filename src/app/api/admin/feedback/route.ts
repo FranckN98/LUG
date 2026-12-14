@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { listAllFeedback, listFeedback, listTags } from '@/lib/feedback';
 import { parseFeedbackFilters, toCsv } from '@/lib/feedbackUtils';
 
@@ -7,13 +7,15 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('feedback:read');
   if (unauth) return unauth;
 
   const sp = req.nextUrl.searchParams;
   const filters = parseFeedbackFilters(sp);
 
   if (sp.get('format') === 'csv') {
+    const forbidden = await requirePermission('feedback:export');
+    if (forbidden) return forbidden;
     const rows = await listAllFeedback(filters);
     const csv = toCsv(
       [

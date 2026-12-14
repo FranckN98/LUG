@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendMemberWelcomeEmail } from '@/lib/memberEmails';
 import { subscribeMemberToNewsletter } from '@/lib/memberNewsletter';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function POST(_req: NextRequest, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('members:write');
   if (unauthorized) return unauthorized;
 
   const { id } = await params;

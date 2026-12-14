@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 // GET /api/admin/buttons
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:read');
   if (unauthorized) return unauthorized;
 
   const buttons = await prisma.homeButton.findMany({

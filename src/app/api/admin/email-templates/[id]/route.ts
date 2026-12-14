@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/adminAuth";
+import { requirePermission } from "@/lib/adminAuth";
 import { CONTACT_CATEGORIES, LANGUAGES, type ContactCategory, type EmailTemplate, type Language } from "@/types/emailTemplate";
 
 function normalizeCategory(raw: unknown): ContactCategory {
@@ -41,7 +41,7 @@ function toApi(row: {
 }
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('email_templates:write');
   if (unauthorized) return unauthorized;
   const body = await req.json().catch(() => ({}));
   try {
@@ -68,7 +68,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('email_templates:delete');
   if (unauthorized) return unauthorized;
   try {
     await prisma.emailTemplateRecord.delete({ where: { id: params.id } });

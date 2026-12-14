@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { LEMFI_MAX_DRAW_COUNT, LEMFI_PRIZE_PRESETS } from '@/config/lemfiContest';
 import { drawWinners, getDrawState } from '@/lib/lemfiContestDraw';
 
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 export async function GET() {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:read');
   if (unauth) return unauth;
 
   const state = await getDrawState();
@@ -20,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:write');
   if (unauth) return unauth;
 
   let body: { prize?: unknown; count?: unknown } = {};

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const ALLOWED_CATEGORIES = new Set([
   'partner',
@@ -19,7 +19,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('partners:write');
   if (unauthorized) return unauthorized;
 
   const { id } = await params;
@@ -56,7 +56,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('partners:delete');
   if (unauthorized) return unauthorized;
 
   const { id } = await params;

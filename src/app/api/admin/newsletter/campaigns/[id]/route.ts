@@ -7,13 +7,13 @@ import {
   pickLegacyMirror,
 } from '@/lib/newsletterCampaignI18n';
 import { normalizeAttachmentsInput } from '@/lib/newsletterAttachments';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: { id: string } },
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:read');
   if (unauthorized) return unauthorized;
 
   const campaign = await prisma.newsletterCampaign.findUnique({
@@ -31,7 +31,7 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } },
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
@@ -191,7 +191,7 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: { id: string } },
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:delete');
   if (unauthorized) return unauthorized;
 
   const campaign = await prisma.newsletterCampaign.findUnique({ where: { id: params.id } });

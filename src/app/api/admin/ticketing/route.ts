@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('ticketing:read');
   if (unauthorized) return unauthorized;
 
   const config = await prisma.ticketingConfig.findUnique({
@@ -17,7 +17,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('ticketing:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();

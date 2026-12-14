@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/adminAuth";
+import { requirePermission } from "@/lib/adminAuth";
 import type { EmailTemplate, ContactCategory, Language } from "@/types/emailTemplate";
 import { CONTACT_CATEGORIES, LANGUAGES } from "@/types/emailTemplate";
 
@@ -46,7 +46,7 @@ function normalizeLanguage(raw: unknown): Language {
 }
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('email_templates:read');
   if (unauthorized) return unauthorized;
   const rows = await prisma.emailTemplateRecord.findMany({
     orderBy: { updatedAt: "desc" },
@@ -55,7 +55,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('email_templates:write');
   if (unauthorized) return unauthorized;
   const body = await req.json().catch(() => ({}));
   const name = typeof body.name === "string" ? body.name.trim() : "";

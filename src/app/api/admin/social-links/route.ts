@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { resolveSocialLinkCoverImage, seedSocialLinksIfEmpty, translateSocialLinkFields } from '@/lib/socialLinks';
 
 function parseUrl(raw: unknown): string | null {
@@ -26,7 +26,7 @@ function parseUrl(raw: unknown): string | null {
 }
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('linktree:read');
   if (unauthorized) return unauthorized;
 
   await seedSocialLinksIfEmpty();
@@ -40,7 +40,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('linktree:write');
   if (unauthorized) return unauthorized;
 
   let body: unknown;

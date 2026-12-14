@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/adminAuth";
+import { requirePermission } from "@/lib/adminAuth";
 import { renderEmailHtml } from "@/lib/emailTemplateRenderer";
 import { getEmailSocialLinks } from "@/lib/emailSocialLinks";
 import { LANGUAGES, type Language } from "@/types/emailTemplate";
 
 /** Server-side renders the email HTML for preview. Admin only. */
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('email_templates:read');
   if (unauthorized) return unauthorized;
   const body = await req.json().catch(() => ({}));
   const t = body.template || {};

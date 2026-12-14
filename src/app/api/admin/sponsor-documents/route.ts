@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { buildUniqueSlug } from '@/lib/sponsorDocuments';
 
 const MAX_SIZE = 100 * 1024 * 1024; // 100 MB (covers full book PDFs)
@@ -36,7 +36,7 @@ async function saveFile(buffer: Buffer, savedFilename: string): Promise<string> 
 }
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('sponsor_documents:read');
   if (unauthorized) return unauthorized;
 
   // Backfill slugs for any legacy rows that don't have one yet.
@@ -56,7 +56,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('sponsor_documents:write');
   if (unauthorized) return unauthorized;
 
   const contentType = request.headers.get('content-type') || '';

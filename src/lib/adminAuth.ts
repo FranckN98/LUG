@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { isAdminRole, type AdminRole } from '@/lib/adminRoles';
+import { canAny, type Permission } from '@/lib/permissions';
+import { logAdminAction } from '@/lib/auditLog';
 
 export const SESSION_COOKIE = 'admin_session';
 export const SESSION_TTL_SECONDS = 60 * 60 * 8;
@@ -106,6 +108,41 @@ export async function requireAdmin(): Promise<NextResponse | null> {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   return null;
+}
+
+type Authorization =
+  | { user: AdminSessionUser; response: null }
+  | { user: null; response: NextResponse };
+
+/**
+ * Checks the session and one permission. 401 without a valid session,
+ * 403 when the role lacks the permission (the attempt is audit-logged).
+ *
+ *   const { user, response } = await authorize('blog:publish');
+ *   if (response) return response;
+ */
+export async function authorize(permission: Permission | readonly Permission[]): Promise<Authorization> {
+  const user = await getAdminUser();
+  if (!user) {
+    return { user: null, response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+  }
+  const wanted = typeof permission === 'string' ? [permission] : permission;
+  if (!canAny(user, wanted)) {
+    await logAdminAction({ userId: user.id, action: 'forbidden', resource: wanted[0].split(':')[0], details: wanted.join(' | ') });
+    return { user: null, response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
+  }
+  return { user, response: null };
+}
+
+/**
+ * Route guard: returns a 401/403 response to send back, or null to continue.
+ * Pass a list to accept any one of several permissions.
+ *
+ *   const unauthorized = await requirePermission('blog:write');
+ *   if (unauthorized) return unauthorized;
+ */
+export async function requirePermission(permission: Permission | readonly Permission[]): Promise<NextResponse | null> {
+  return (await authorize(permission)).response;
 }
 
 /** Cookie options shared by login and logout. */

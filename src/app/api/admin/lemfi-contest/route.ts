@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { getLemfiRetentionDays, LEMFI_CAPACITY } from '@/config/lemfiContest';
 import {
   countEntriesWithoutConfirmedEmail,
@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:read');
   if (unauth) return unauth;
 
   const sp = req.nextUrl.searchParams;

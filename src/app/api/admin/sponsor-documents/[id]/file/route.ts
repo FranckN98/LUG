@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { writeFile, mkdir, unlink } from 'fs/promises';
 import { join } from 'path';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 const MAX_SIZE = 100 * 1024 * 1024; // 100 MB (covers full book PDFs)
 const ALLOWED_TYPES = new Set(['application/pdf']);
@@ -51,7 +51,7 @@ async function removeOldFile(url: string): Promise<void> {
 type Params = { params: { id: string } };
 
 export async function PUT(request: Request, { params }: Params) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('sponsor_documents:write');
   if (unauthorized) return unauthorized;
 
   const existing = await prisma.sponsorDocument.findUnique({ where: { id: params.id } });

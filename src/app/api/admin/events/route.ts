@@ -7,10 +7,10 @@ import {
   normalizeEventPayload,
   validateEventPayload,
 } from '@/lib/events-db';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('events:read');
   if (unauthorized) return unauthorized;
 
   const events = await prisma.event.findMany({
@@ -22,7 +22,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('events:write');
   if (unauthorized) return unauthorized;
 
   try {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 /**
  * Duplicate a campaign (template or already-sent/draft campaign) into a brand
@@ -13,7 +13,7 @@ export async function POST(
   _req: NextRequest,
   { params }: { params: { id: string } },
 ) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:write');
   if (unauthorized) return unauthorized;
 
   const source = await prisma.newsletterCampaign.findUnique({

@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { revalidatePath } from 'next/cache';
 
 // GET /api/admin/team — returns all stored team member records
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:read');
   if (unauthorized) return unauthorized;
 
   const members = await prisma.teamMember.findMany({ include: { categories: { select: { id: true } } } });
@@ -17,7 +17,7 @@ export async function GET() {
 
 // POST /api/admin/team — upsert a team member by name
 export async function POST(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
 
 // PATCH /api/admin/team?id=<id> — update a team member by id
 export async function PATCH(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:write');
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(req.url);
@@ -145,7 +145,7 @@ export async function PATCH(req: Request) {
 
 // DELETE /api/admin/team?id=<id> — delete a team member by id
 export async function DELETE(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:delete');
   if (unauthorized) return unauthorized;
 
   const { searchParams } = new URL(req.url);

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 function parseJsonList(val: unknown): string[] {
   if (Array.isArray(val)) return val as string[];
@@ -37,7 +37,7 @@ function parsePassBody(body: Record<string, unknown>) {
 }
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('ticketing:read');
   if (unauthorized) return unauthorized;
 
   const passes = await prisma.ticketingPass.findMany({
@@ -48,7 +48,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('ticketing:write');
   if (unauthorized) return unauthorized;
 
   // Ensure singleton config exists first

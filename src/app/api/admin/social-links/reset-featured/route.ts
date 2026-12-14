@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { resetFeaturedSocialLinksToDefaults } from '@/lib/socialLinks';
 
 export async function POST() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('linktree:write');
   if (unauthorized) return unauthorized;
 
   try {

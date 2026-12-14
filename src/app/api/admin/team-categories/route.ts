@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 function revalidateTeamPages() {
   for (const locale of ['fr', 'en', 'de']) revalidatePath(`/${locale}/who-we-are`);
 }
 
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:read');
   if (unauthorized) return unauthorized;
   const categories = await prisma.teamCategory.findMany({
     orderBy: { sortOrder: 'asc' },
@@ -18,7 +18,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:write');
   if (unauthorized) return unauthorized;
   const body = await req.json();
   const nameDe = String(body.nameDe ?? '').trim();
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:write');
   if (unauthorized) return unauthorized;
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
@@ -48,7 +48,7 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('team:delete');
   if (unauthorized) return unauthorized;
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');

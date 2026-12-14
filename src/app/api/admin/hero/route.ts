@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 // GET /api/admin/hero — list all slides
 export async function GET() {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:read');
   if (unauthorized) return unauthorized;
 
   const slides = await prisma.heroSlide.findMany({
@@ -15,7 +15,7 @@ export async function GET() {
 
 // POST /api/admin/hero — create a slide
 export async function POST(req: Request) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('homepage:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();

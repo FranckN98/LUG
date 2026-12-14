@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,7 +75,7 @@ function monthlySeries(rows: AnalyticsRow[]) {
 }
 
 export async function GET(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('analytics:read');
   if (unauthorized) return unauthorized;
 
   try {

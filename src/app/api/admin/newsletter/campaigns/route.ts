@@ -6,10 +6,10 @@ import {
   pickLegacyMirror,
 } from '@/lib/newsletterCampaignI18n';
 import { normalizeAttachmentsInput } from '@/lib/newsletterAttachments';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 
 export async function GET(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:read');
   if (unauthorized) return unauthorized;
 
   const scope = new URL(req.url).searchParams.get('scope'); // 'templates' | 'campaigns' | null (= all)
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const unauthorized = await requireAdmin();
+  const unauthorized = await requirePermission('newsletter_campaigns:write');
   if (unauthorized) return unauthorized;
 
   const body = await req.json();

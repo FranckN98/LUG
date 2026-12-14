@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { createTag, listTags } from '@/lib/feedback';
 
 export const runtime = 'nodejs';
@@ -12,13 +12,13 @@ const MESSAGES = {
 } as const;
 
 export async function GET() {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('feedback:read');
   if (unauth) return unauth;
   return NextResponse.json({ tags: await listTags() }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req: NextRequest) {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('feedback:write');
   if (unauth) return unauth;
 
   let body: { name?: unknown } = {};

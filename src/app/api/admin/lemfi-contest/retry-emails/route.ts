@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/adminAuth';
+import { requirePermission } from '@/lib/adminAuth';
 import { listEntriesWithoutConfirmedEmail } from '@/lib/lemfiContest';
 import { deliverConfirmation } from '@/lib/lemfiContestDelivery';
 
@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 /** Relance les e-mails de confirmation qui n'ont jamais été confirmés par le service d'envoi. */
 export async function POST() {
-  const unauth = await requireAdmin();
+  const unauth = await requirePermission('lemfi_contest:write');
   if (unauth) return unauth;
 
   const entries = await listEntriesWithoutConfirmedEmail(20);
