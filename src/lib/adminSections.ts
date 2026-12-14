@@ -28,7 +28,6 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { href: '/admin/social-links', label: 'Linktree', permission: 'linktree:read' },
   { href: '/admin/ticketing', label: 'Billetterie 2026', permission: 'ticketing:read' },
   { href: '/admin/countdown', label: 'Countdown', permission: 'homepage:read' },
-  { href: '/admin/lemfi-contest', label: 'LemFi', permission: 'lemfi_contest:read' },
   { href: '/admin/users', label: 'Utilisateurs & rôles', permission: 'users:read' },
 ];
 

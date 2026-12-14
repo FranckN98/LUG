@@ -1,5 +1,5 @@
 import { DEFAULT_FEEDBACK_TAGS, FEEDBACK_LIMITS } from '@/content/feedback';
-import { cleanPersonName, isValidEmail, normalizeEmail } from './lemfiContestUtils';
+import { cleanPersonName, isValidEmail, normalizeEmail } from './personUtils';
 
 export { DEFAULT_FEEDBACK_TAGS };
 

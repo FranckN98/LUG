@@ -53,17 +53,18 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  /* ── Jeu concours LemFi : /lemfi-contest → /{langue}/lemfi-contest (cookie, puis navigateur, puis français) ── */
-  const lemfiLegacy = pathname.match(/^\/lemfi-contest(\/.*)?$/);
+  /* ── Ancien jeu concours LemFi (retiré le 14/12/2026) : les anciens liens et QR codes
+     (/lemfi-contest, /{langue}/lemfi-contest/…) mènent à l'accueil dans la langue du visiteur
+     (langue de l'URL, puis cookie, puis navigateur, puis français). ── */
+  const lemfiLegacy = pathname.match(/^\/(?:(de|en|fr)\/)?lemfi-contest(?:\/.*)?$/);
   if (lemfiLegacy) {
     const cookieLoc = request.cookies.get('lug_locale')?.value;
     const target =
-      cookieLoc && locales.includes(cookieLoc as Locale)
+      (lemfiLegacy[1] as Locale | undefined) ??
+      (cookieLoc && locales.includes(cookieLoc as Locale)
         ? (cookieLoc as Locale)
-        : localeFromAcceptLanguage(request.headers.get('accept-language')) ?? 'fr';
-    const url = new URL(`/${target}/lemfi-contest${lemfiLegacy[1] ?? ''}`, request.url);
-    url.search = request.nextUrl.search;
-    return NextResponse.redirect(url, 307);
+        : localeFromAcceptLanguage(request.headers.get('accept-language')) ?? 'fr');
+    return NextResponse.redirect(new URL(`/${target}`, request.url), 307);
   }
   /**
    * Fichiers sous public/ sont servis à la racine (/events/…, /downloads/…, /hero/…).

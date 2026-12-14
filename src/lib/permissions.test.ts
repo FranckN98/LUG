@@ -27,7 +27,6 @@ const SPEC: Record<Resource, string> = {
   partners: 'C P L P -',
   linktree: 'C P - - P',
   ticketing: 'C P P - -',
-  lemfi_contest: 'C P - - -',
   users: 'C - - - -',
   audit_log: 'C L - - -',
 };

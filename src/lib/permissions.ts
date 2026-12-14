@@ -27,7 +27,6 @@ export const RESOURCES = [
   'partners',
   'linktree',
   'ticketing',
-  'lemfi_contest',
   'users',
   'audit_log',
 ] as const;
@@ -67,8 +66,6 @@ const MATRIX: Record<Resource, Partial<Record<Exclude<AdminRole, 'owner'>, Level
   partners: { admin: 'P', events: 'L', partnerships: 'P' },
   linktree: { admin: 'P', editor: 'P' },
   ticketing: { admin: 'P', events: 'P' },
-  // Not in the spec's matrix: the contest holds participants' personal data.
-  lemfi_contest: { admin: 'P' },
   users: {},
   audit_log: { admin: 'L' },
 };
