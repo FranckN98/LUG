@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
   })();
   if (!firstName || !lastName || !EMAIL_REGEX.test(email) || !role || !THEMES.includes(theme as (typeof THEMES)[number])
     || !talkTitle || words < 100 || words > 200 || languages.length === 0
-    || (!linkedinUrl && !cvUrl) || !linkedinHostValid
+    || !linkedinHostValid
     || !isHttpsUrl(linkedinUrl) || !isHttpsUrl(cvUrl) || !isHttpsUrl(relatedContentUrl)
     || !privacyAcknowledged || !submissionKey) {
     return NextResponse.json({ error: 'Certaines informations sont manquantes ou invalides. Vérifiez le formulaire et réessayez.' }, { status: 400 });
