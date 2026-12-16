@@ -1309,3 +1309,33 @@ model AdminInvite {
   @@index([email])
   @@map("admin_invites")
 }
+
+model SpeakerApplication {
+  id                    String   @id @default(uuid())
+  submissionKey         String   @unique @map("submission_key")
+  firstName             String   @map("first_name")
+  lastName              String   @map("last_name")
+  email                 String
+  role                  String
+  organization          String?
+  theme                 String
+  talkTitle             String   @map("talk_title")
+  talkSummary           String   @map("talk_summary")
+  languages             String[] @default([])
+  linkedinUrl           String?  @map("linkedin_url")
+  cvUrl                 String?  @map("cv_url")
+  relatedContentUrl     String?  @map("related_content_url")
+  privacyAcknowledged   Boolean  @default(false) @map("privacy_acknowledged")
+  newsletterOptIn       Boolean  @default(false) @map("newsletter_opt_in")
+  confirmationEmailSent Boolean  @default(false) @map("confirmation_email_sent")
+  locale                String   @default("en")
+  status                String   @default("received")
+  internalNotes         String?  @map("internal_notes")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([theme, createdAt])
+  @@index([email])
+  @@map("speaker_applications")
+}

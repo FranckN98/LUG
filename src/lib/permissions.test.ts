@@ -17,6 +17,7 @@ const SPEC: Record<Resource, string> = {
   newsletter_subscribers: 'C P L - L',
   newsletter_campaigns: 'C P - - B',
   events: 'C P P L L',
+  speaker_applications: 'C P P - -',
   communication: 'C P P - B',
   feedback: 'C L L - L',
   members: 'C P P - -',

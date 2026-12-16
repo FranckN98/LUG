@@ -161,6 +161,11 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
                 </Link>
               </li>
               <li>
+                <Link href={`${base}/become-a-speaker`} className={linkClass}>
+                  {locale === 'de' ? 'Speaker werden' : locale === 'fr' ? 'Devenir speaker' : 'Become a speaker'}
+                </Link>
+              </li>
+              <li>
                 <Link href={`${base}/links`} className={linkClass}>
                   {locale === 'de' ? 'Alle Links' : locale === 'fr' ? 'Tous les liens' : 'All links'}
                 </Link>

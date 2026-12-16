@@ -15,6 +15,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { href: '/admin/blog', label: 'Blog & Impact', permission: 'blog:read' },
   { href: '/admin/newsletter', label: 'Newsletter', permission: 'newsletter_subscribers:read' },
   { href: '/admin/events', label: 'Événements', permission: 'events:read' },
+  { href: '/admin/speaker-applications', label: 'Candidatures Speakers', permission: 'speaker_applications:read' },
   { href: '/admin/events_backup', label: 'Événements (ancienne version)', permission: 'events:read' },
   { href: '/admin/communication', label: 'Communication', permission: 'communication:read' },
   { href: '/admin/feedback', label: 'Feedback', permission: 'feedback:read' },
