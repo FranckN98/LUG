@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { authorize } from '@/lib/adminAuth';
-import { isAdminRole } from '@/lib/adminRoles';
+import { getRole } from '@/lib/roleStore';
 import { createInvite, inviteLink, sendInviteEmail } from '@/lib/adminInvites';
 import { logAdminAction } from '@/lib/auditLog';
 import { getClientIp } from '@/lib/rateLimit';
@@ -12,7 +12,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (response) return response;
 
   const previous = await prisma.adminInvite.findUnique({ where: { id: params.id } });
-  if (!previous || previous.acceptedAt || previous.revokedAt || !isAdminRole(previous.role)) {
+  if (!previous || previous.acceptedAt || previous.revokedAt || !(await getRole(previous.role))) {
     return NextResponse.json({ error: "Cette invitation n'est plus en attente." }, { status: 404 });
   }
 

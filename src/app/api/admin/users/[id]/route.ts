@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authorize } from '@/lib/adminAuth';
-import { changeAdminUser, resetTwoFactor, type UserChange } from '@/lib/adminUsers';
+import { changeAdminUser, resetTwoFactor, setUserPermissions, type UserChange } from '@/lib/adminUsers';
 import { logAdminAction } from '@/lib/auditLog';
 import { getClientIp } from '@/lib/rateLimit';
 
@@ -9,7 +9,15 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const { user, response } = await authorize('users:write');
   if (response) return response;
 
-  const body = (await req.json().catch(() => ({}))) as Partial<UserChange> & { resetTwoFactor?: boolean };
+  const body = (await req.json().catch(() => ({}))) as Partial<UserChange> & { resetTwoFactor?: boolean; permissions?: unknown };
+
+  // Tailor-made access for this one person.
+  if (body.permissions !== undefined) {
+    const result = await setUserPermissions(user.id, params.id, body.permissions);
+    if ('error' in result) return NextResponse.json({ error: result.error }, { status: result.status });
+    await logAdminAction({ userId: user.id, action: 'access_change', resource: 'users', resourceId: params.id, ip: getClientIp(req), details: `personal role ${result.roleKey}` });
+    return NextResponse.json({ ok: true });
+  }
 
   if (body.resetTwoFactor === true) {
     const reset = await resetTwoFactor(user.id, params.id);

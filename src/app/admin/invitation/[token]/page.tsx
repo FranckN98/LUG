@@ -1,5 +1,5 @@
 import { findInvite, INVITE_PROBLEM_MESSAGES } from '@/lib/adminInvites';
-import { ROLE_DESCRIPTIONS, ROLE_LABELS } from '@/lib/adminRoles';
+import { getRole } from '@/lib/roleStore';
 import { MIN_PASSWORD_LENGTH } from '@/lib/password';
 import AcceptInviteForm from './AcceptInviteForm';
 import { AdminLogo, AuthBackdrop } from '../../components/AuthBackdrop';
@@ -12,6 +12,9 @@ export const dynamic = 'force-dynamic';
  */
 export default async function InvitationPage({ params }: { params: { token: string } }) {
   const { invite, problem } = await findInvite(params.token);
+  const role = invite ? await getRole(invite.role) : null;
+  const roleName = role?.personalForEmail ? 'Accès sur mesure' : role?.name ?? '';
+  const roleDescription = role?.personalForEmail ? 'Des accès choisis spécialement pour vous par un owner.' : role?.description ?? '';
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
@@ -32,8 +35,8 @@ export default async function InvitationPage({ params }: { params: { token: stri
             <>
               <div className="mb-5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm">
                 <p className="text-white/50">Rôle attribué</p>
-                <p className="font-semibold text-white">{ROLE_LABELS[invite.role]}</p>
-                <p className="mt-1 text-xs text-white/45">{ROLE_DESCRIPTIONS[invite.role]}</p>
+                <p className="font-semibold text-white">{roleName}</p>
+                <p className="mt-1 text-xs text-white/45">{roleDescription}</p>
               </div>
               <AcceptInviteForm token={params.token} email={invite.email} minPasswordLength={MIN_PASSWORD_LENGTH} />
             </>

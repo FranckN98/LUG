@@ -1,7 +1,6 @@
 import { Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { getAdminUser } from '@/lib/adminAuth';
-import { ROLE_PERMISSIONS } from '@/lib/permissions';
 import AdminShell from './components/AdminShell';
 import { ADMIN_THEME_COOKIE } from '@/lib/adminTheme';
 
@@ -18,8 +17,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className={`${inter.variable} admin-root`}>
       <AdminShell
-        user={user ? { name: user.name, email: user.email, role: user.role } : null}
-        permissions={user ? Array.from(ROLE_PERMISSIONS[user.role]) : []}
+        user={user ? { name: user.name, email: user.email, role: user.role, roleName: user.roleName } : null}
+        permissions={user ? user.permissions : []}
         initialTheme={initialTheme}
       >
         {children}

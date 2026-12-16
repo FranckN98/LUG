@@ -2,8 +2,9 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
-import { isAdminRole, LEGACY_ADMIN_ID, type AdminRole } from '@/lib/adminRoles';
-import { canAny, type Permission } from '@/lib/permissions';
+import { LEGACY_ADMIN_ID } from '@/lib/adminRoles';
+import { ALL_PERMISSIONS, canAny, type Permission } from '@/lib/permissions';
+import { getRole } from '@/lib/roleStore';
 import { logAdminAction } from '@/lib/auditLog';
 
 export const SESSION_COOKIE = 'admin_session';
@@ -14,7 +15,11 @@ export type AdminSessionUser = {
   id: string;
   email: string;
   name: string;
-  role: AdminRole;
+  /** Role key (built-in like "editor", or a custom/personal role's key) */
+  role: string;
+  roleName: string;
+  /** The role's current permissions, loaded on every request */
+  permissions: Permission[];
 };
 
 type SessionPayload = {
@@ -29,7 +34,7 @@ type SessionPayload = {
 };
 
 /** Roles that must confirm each new login with a two-factor code. */
-export const TWO_FACTOR_ROLES: readonly AdminRole[] = ['owner'];
+export const TWO_FACTOR_ROLES: readonly string[] = ['owner'];
 
 export function requiresTwoFactor(role: string): boolean {
   return (TWO_FACTOR_ROLES as readonly string[]).includes(role);
@@ -158,6 +163,8 @@ export async function getAdminUser(): Promise<AdminSessionUser | null> {
       email: (process.env.ADMIN_EMAIL ?? '').toLowerCase().trim(),
       name: 'Ancien compte partagé',
       role: 'owner',
+      roleName: 'Owner',
+      permissions: [...ALL_PERMISSIONS],
     };
   }
 
@@ -165,13 +172,16 @@ export async function getAdminUser(): Promise<AdminSessionUser | null> {
     where: { id: session.uid },
     select: { id: true, email: true, name: true, role: true, status: true, sessionVersion: true },
   });
-  if (!user || user.status !== 'active' || user.sessionVersion !== session.sv || !isAdminRole(user.role)) {
+  if (!user || user.status !== 'active' || user.sessionVersion !== session.sv) {
     return null;
   }
   // Owners must have confirmed this login with a code: older sessions opened
   // with the password alone stop working.
   if (requiresTwoFactor(user.role) && session.m !== 1) return null;
-  return { id: user.id, email: user.email, name: user.name, role: user.role };
+  // Current permissions of the role: an edit by an owner applies right away.
+  const role = await getRole(user.role);
+  if (!role) return null;
+  return { id: user.id, email: user.email, name: user.name, role: role.key, roleName: role.name, permissions: role.permissions };
 }
 
 export async function isAdmin(): Promise<boolean> {

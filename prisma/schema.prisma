@@ -1278,6 +1278,25 @@ model AdminUser {
   @@map("admin_users")
 }
 
+// Admin roles edited by owners in Users & roles. The built-in roles (owner,
+// admin, events, partnerships, editor) have defaults in src/lib/permissions.ts
+// and only get a row once an owner edits them. `key` is what AdminUser.role
+// holds. `permissions` is a JSON array of "resource:action". A personal role
+// ("Accès sur mesure") belongs to one person, named by personalForEmail.
+model AdminRoleRecord {
+  id               String   @id @default(uuid())
+  key              String   @unique
+  name             String
+  description      String   @default("")
+  permissions      String   @default("[]")
+  isSystem         Boolean  @default(false) @map("is_system")
+  personalForEmail String?  @map("personal_for_email")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("admin_roles")
+}
+
 // Who did what in the admin. `userId` is null for failed logins with an unknown email.
 model AdminAuditLog {
   id         String     @id @default(uuid())

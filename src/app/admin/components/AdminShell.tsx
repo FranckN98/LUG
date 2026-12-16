@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { AdminNotificationBell } from './AdminNotificationBell';
 import { AdminToaster, adminNotify } from './AdminToaster';
 import { ADMIN_SECTIONS } from '@/lib/adminSections';
-import { ROLE_LABELS, type AdminRole } from '@/lib/adminRoles';
 import { ADMIN_THEME_COOKIE, type AdminTheme } from '@/lib/adminTheme';
 
 const allNavItems = [
@@ -194,7 +193,7 @@ const allNavItems = [
   },
 ];
 
-export type AdminShellUser = { name: string; email: string; role: AdminRole };
+export type AdminShellUser = { name: string; email: string; role: string; roleName: string };
 
 
 /** White "U" mark, from the media library (Vercel Blob). */
@@ -396,7 +395,7 @@ export default function AdminShell({
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-[13px] font-medium text-white">{user?.name ?? ''}</p>
-            <p className="truncate text-[11px] text-[#8f8f8f]">{user ? ROLE_LABELS[user.role] : ''}</p>
+            <p className="truncate text-[11px] text-[#8f8f8f]">{user?.roleName ?? ''}</p>
           </div>
           <button
             type="button"

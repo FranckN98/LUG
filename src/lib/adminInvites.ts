@@ -2,7 +2,8 @@ import { createHash, randomBytes } from 'crypto';
 import { Resend } from 'resend';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, MIN_PASSWORD_LENGTH } from '@/lib/password';
-import { ROLE_DESCRIPTIONS, ROLE_LABELS, isAdminRole, storedUserId, type AdminRole } from '@/lib/adminRoles';
+import { storedUserId } from '@/lib/adminRoles';
+import { getRole } from '@/lib/roleStore';
 
 export const INVITE_TTL_HOURS = 48;
 const MAX_PASSWORD_LENGTH = 200;
@@ -27,7 +28,7 @@ export function inviteLink(origin: string, token: string): string {
  * Creates an invitation and returns the raw token (only ever shown in the
  * link). Any earlier pending invitation for the same email is revoked.
  */
-export async function createInvite(input: { email: string; role: AdminRole; invitedById: string }) {
+export async function createInvite(input: { email: string; role: string; invitedById: string }) {
   const token = randomBytes(32).toString('base64url');
   const invite = await prisma.$transaction(async (tx) => {
     await tx.adminInvite.updateMany({
@@ -52,11 +53,11 @@ export type InviteProblem = 'invalid' | 'expired' | 'used' | 'revoked';
 export async function findInvite(token: string) {
   if (!token || token.length > 100) return { invite: null, problem: 'invalid' as InviteProblem };
   const invite = await prisma.adminInvite.findUnique({ where: { tokenHash: hashToken(token) } });
-  if (!invite || !isAdminRole(invite.role)) return { invite: null, problem: 'invalid' as InviteProblem };
+  if (!invite || !(await getRole(invite.role))) return { invite: null, problem: 'invalid' as InviteProblem };
   if (invite.acceptedAt) return { invite: null, problem: 'used' as InviteProblem };
   if (invite.revokedAt) return { invite: null, problem: 'revoked' as InviteProblem };
   if (invite.expiresAt <= new Date()) return { invite: null, problem: 'expired' as InviteProblem };
-  return { invite: { ...invite, role: invite.role as AdminRole }, problem: null };
+  return { invite, problem: null };
 }
 
 export const INVITE_PROBLEM_MESSAGES: Record<InviteProblem, string> = {
@@ -131,14 +132,16 @@ function escapeHtml(value: string): string {
  * throwing) when email isn't configured or fails, so the owner can copy the
  * link from the admin instead.
  */
-export async function sendInviteEmail(input: { to: string; role: AdminRole; link: string; inviterName: string }): Promise<boolean> {
+export async function sendInviteEmail(input: { to: string; role: string; link: string; inviterName: string }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn('[admin-invite] RESEND_API_KEY is not set: invitation email not sent');
     return false;
   }
   const from = process.env.NEWSLETTER_FROM_EMAIL ?? 'Level Up in Germany <info@levelupingermany.com>';
-  const role = ROLE_LABELS[input.role];
+  const roleInfo = await getRole(input.role);
+  const role = roleInfo?.personalForEmail ? 'Accès sur mesure' : roleInfo?.name ?? input.role;
+  const roleDescription = roleInfo?.personalForEmail ? 'Des accès choisis spécialement pour vous par un owner.' : roleInfo?.description ?? '';
   const inviter = escapeHtml(input.inviterName);
   const html = `<!DOCTYPE html>
 <html lang="fr"><body style="margin:0;background:#f6f3ef;font-family:Arial,Helvetica,sans-serif;color:#1c1414">
@@ -147,7 +150,7 @@ export async function sendInviteEmail(input: { to: string; role: AdminRole; link
       <p style="margin:0 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9b1c1c">Espace admin</p>
       <h1 style="margin:0 0 16px;font-size:22px">Vous êtes invité·e dans l'admin de Level Up in Germany</h1>
       <p style="margin:0 0 12px;line-height:1.5">${inviter} vous a donné accès à l'espace d'administration du site avec le rôle <strong>${escapeHtml(role)}</strong>.</p>
-      <p style="margin:0 0 24px;line-height:1.5;color:#555">${escapeHtml(ROLE_DESCRIPTIONS[input.role])}</p>
+      <p style="margin:0 0 24px;line-height:1.5;color:#555">${escapeHtml(roleDescription)}</p>
       <p style="margin:0 0 24px"><a href="${escapeHtml(input.link)}" style="display:inline-block;background:#9b1c1c;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Créer mon compte</a></p>
       <p style="margin:0 0 8px;font-size:13px;color:#555;line-height:1.5">Vous choisirez votre nom et un mot de passe d'au moins 12 caractères. Ce lien ne fonctionne qu'une fois et expire dans ${INVITE_TTL_HOURS} heures.</p>
       <p style="margin:0;font-size:12px;color:#888;line-height:1.5">Si le bouton ne marche pas, copiez ce lien dans votre navigateur :<br>${escapeHtml(input.link)}</p>

@@ -111,12 +111,113 @@ function buildRolePermissions(): Record<AdminRole, ReadonlySet<Permission>> {
   return result;
 }
 
+/** Default permissions of the built-in roles. Owners can change them (except owner) in Users & roles. */
 export const ROLE_PERMISSIONS: Record<AdminRole, ReadonlySet<Permission>> = buildRolePermissions();
 
-export function can(user: { role: AdminRole } | null | undefined, permission: Permission): boolean {
-  return !!user && ROLE_PERMISSIONS[user.role].has(permission);
+export function defaultPermissionsFor(role: string): Permission[] | null {
+  const set = (ROLE_PERMISSIONS as Record<string, ReadonlySet<Permission> | undefined>)[role];
+  return set ? Array.from(set) : null;
 }
 
-export function canAny(user: { role: AdminRole } | null | undefined, permissions: readonly Permission[]): boolean {
+/**
+ * A signed-in admin carries the permissions of their role, loaded from the
+ * database (getAdminUser). Without that list (tests, built-in defaults), the
+ * built-in role's defaults apply. Owners can always do everything.
+ */
+export type PermissionHolder = { role: string; permissions?: readonly string[] };
+
+export function can(user: PermissionHolder | null | undefined, permission: Permission): boolean {
+  if (!user) return false;
+  if (user.role === 'owner') return true;
+  if (user.permissions) return user.permissions.includes(permission);
+  return (ROLE_PERMISSIONS as Record<string, ReadonlySet<Permission> | undefined>)[user.role]?.has(permission) ?? false;
+}
+
+export function canAny(user: PermissionHolder | null | undefined, permissions: readonly Permission[]): boolean {
   return permissions.some((permission) => can(user, permission));
+}
+
+// ── Roles edited by owners ────────────────────────────────────────────────────
+
+export const ALL_PERMISSIONS: readonly Permission[] = RESOURCES.flatMap((r) => ACTIONS.map((a) => `${r}:${a}` as Permission));
+
+export function isPermission(value: unknown): value is Permission {
+  return typeof value === 'string' && (ALL_PERMISSIONS as readonly string[]).includes(value);
+}
+
+/**
+ * Rules of the spec that no edited role may break: managing users and roles,
+ * and permanent deletion, stay with owners.
+ */
+export function isGrantable(permission: Permission): boolean {
+  return !permission.startsWith('users:') && !permission.endsWith(':delete');
+}
+
+/** Keeps only known, grantable permissions, without duplicates. */
+export function sanitizePermissions(input: unknown): Permission[] {
+  if (!Array.isArray(input)) return [];
+  return Array.from(new Set(input.filter(isPermission).filter(isGrantable)));
+}
+
+/** French names of the sections, for the role editor. */
+export const RESOURCE_LABELS: Record<Resource, string> = {
+  dashboard: 'Dashboard & KPI',
+  homepage: "Page d'accueil & Countdown",
+  team: 'Équipe',
+  media: 'Médiathèque',
+  blog: 'Blog & Impact',
+  newsletter_subscribers: 'Newsletter : abonnés',
+  newsletter_campaigns: 'Newsletter : campagnes',
+  events: 'Événements',
+  speaker_applications: 'Candidatures Speakers',
+  communication: 'Communication (pop-up)',
+  feedback: 'Feedback',
+  members: 'Membres (adhésions)',
+  analytics: 'Analytics',
+  email_templates: 'Email Templates',
+  sponsor_documents: 'PDFs Sponsors',
+  booths: 'Stands',
+  partners: 'Partenaires & Sponsors',
+  linktree: 'Linktree',
+  ticketing: 'Billetterie',
+  users: 'Utilisateurs & rôles',
+  audit_log: "Journal d'activité",
+};
+
+/** Sections shown in the role editor (users stays with owners). */
+export const EDITABLE_RESOURCES: readonly Resource[] = RESOURCES.filter((r) => r !== 'users');
+
+/** Sections where a CSV export or sending emails exists. */
+export const EXPORTABLE_RESOURCES: readonly Resource[] = ['booths', 'feedback', 'members', 'newsletter_subscribers', 'events', 'ticketing', 'partners', 'sponsor_documents', 'speaker_applications'];
+export const SENDABLE_RESOURCES: readonly Resource[] = SENDABLE;
+
+export type AccessLevel = 'none' | 'read' | 'write' | 'publish';
+
+export const ACCESS_LEVEL_LABELS: Record<AccessLevel, string> = {
+  none: 'Aucun accès',
+  read: 'Lecture',
+  write: 'Brouillon (préparer)',
+  publish: 'Publier',
+};
+
+export function accessLevelOf(permissions: readonly string[], resource: Resource): AccessLevel {
+  if (permissions.includes(`${resource}:publish`)) return 'publish';
+  if (permissions.includes(`${resource}:write`)) return 'write';
+  if (permissions.includes(`${resource}:read`)) return 'read';
+  return 'none';
+}
+
+/** Replaces one section's permissions in a list. */
+export function withAccess(
+  permissions: readonly string[],
+  resource: Resource,
+  level: AccessLevel,
+  extras: { export?: boolean; send?: boolean } = {},
+): Permission[] {
+  const others = permissions.filter((p) => !p.startsWith(`${resource}:`)) as Permission[];
+  if (level === 'none') return others;
+  const actions: Action[] = level === 'read' ? ['read'] : level === 'write' ? ['read', 'write'] : ['read', 'write', 'publish'];
+  if (extras.export && EXPORTABLE_RESOURCES.includes(resource)) actions.push('export');
+  if (extras.send && SENDABLE.includes(resource) && level !== 'read') actions.push('send');
+  return [...others, ...actions.map((a) => `${resource}:${a}` as Permission)];
 }
