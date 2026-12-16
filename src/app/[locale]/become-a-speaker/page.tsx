@@ -36,10 +36,12 @@ export default async function BecomeASpeakerPage({ params }: { params: Promise<{
   const loc = (locale === 'de' || locale === 'fr' ? locale : 'en') as Locale;
 
   return (
-    <div data-header-hero className="relative isolate min-h-screen overflow-hidden">
+    <div className="relative isolate min-h-screen overflow-hidden">
       <Image src="/sponsorship/growth-speakers.jpg" alt="" fill priority sizes="100vw" className="-z-20 scale-105 object-cover blur-sm" />
       <div className="absolute inset-0 -z-10 bg-brand-dark/60" />
-      <section className="px-4 pb-16 pt-28 sm:px-8 sm:pb-24 sm:pt-36">
+      {/* Header stays transparent only until the form card slides under it. */}
+      <div data-header-hero aria-hidden className="absolute inset-x-0 top-0 h-6" />
+      <section className="px-4 pb-12 pt-20 sm:px-8 sm:pb-16 sm:pt-24 md:pt-[6.5rem]">
         <SpeakerApplicationForm locale={loc} />
       </section>
     </div>

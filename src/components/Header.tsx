@@ -176,6 +176,7 @@ export function Header({
     pathname.startsWith(`/${locale}/events`) ||
     pathname.startsWith(`/${locale}/partners`) ||
     pathname.startsWith(`/${locale}/blog-impact`) ||
+    pathname.startsWith(`/${locale}/become-a-speaker`) ||
     isWhoWeArePathname(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [surface, setSurface] = useState<HeaderSurface>(() =>
