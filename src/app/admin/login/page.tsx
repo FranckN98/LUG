@@ -43,7 +43,8 @@ export default function AdminLoginPage() {
     setLoading(false);
     // Show the server's message (wrong password, too many attempts, service down).
     const data = (await res.json().catch(() => ({}))) as { error?: string };
-    setError(data.error ?? 'Email ou mot de passe incorrect.');
+    // A server error is not a wrong password: say so instead of blaming the credentials.
+    setError(data.error ?? (res.status >= 500 ? 'Service momentanément indisponible. Réessayez dans un instant.' : 'Email ou mot de passe incorrect.'));
   }
 
   return (
