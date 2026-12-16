@@ -290,7 +290,7 @@ export default function AdminShell({
     { id: 'overview', hrefs: ['/admin', '/admin/analytics'] },
     { id: 'site', hrefs: ['/admin/homepage', '/admin/countdown', '/admin/blog', '/admin/team', '/admin/social-links', '/admin/media'] },
     { id: 'communication', hrefs: ['/admin/newsletter', '/admin/communication', '/admin/email-templates'] },
-    { id: 'events', hrefs: ['/admin/events', '/admin/ticketing', '/admin/booth-reservations', '/admin/feedback'] },
+    { id: 'events', hrefs: ['/admin/events', '/admin/speaker-applications', '/admin/ticketing', '/admin/booth-reservations', '/admin/feedback'] },
     { id: 'community', hrefs: ['/admin/members', '/admin/partners', '/admin/sponsor-documents'] },
     { id: 'administration', hrefs: ['/admin/users'] },
   ];
