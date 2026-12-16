@@ -294,11 +294,10 @@ export default function UsersAdmin({
         <>
           {signedInWithLegacyAccount && (
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm">
-              <p className="font-semibold text-white">Vous êtes connecté avec l’ancien compte partagé</p>
+              <p className="font-semibold text-white">Vous êtes connecté avec le compte partagé Level Up</p>
               <p className="mt-1 text-white/70">
-                Il fonctionne seulement tant qu’aucun compte owner n’existe. Invitez-vous ci-dessous avec votre propre email et le rôle
-                Owner, ouvrez le lien et choisissez votre mot de passe. Dès que votre compte owner est créé, l’ancien accès est coupé
-                automatiquement : reconnectez-vous alors avec votre nouveau compte.
+                Ce compte a les droits d’un owner. Les actions faites avec lui apparaissent dans le journal comme « compte partagé » :
+                pour savoir qui a fait quoi, chacun peut aussi avoir son propre compte, à inviter ci-dessous.
               </p>
             </div>
           )}

@@ -26,7 +26,7 @@ export async function logAdminAction(entry: AuditEntry): Promise<void> {
         resource: entry.resource,
         resourceId: entry.resourceId ?? null,
         ip: entry.ip ?? null,
-        details: (entry.userId === LEGACY_ADMIN_ID ? `[ancien compte partagé] ${entry.details ?? ''}`.trim() : entry.details)?.slice(0, 1000) ?? null,
+        details: (entry.userId === LEGACY_ADMIN_ID ? `[compte partagé] ${entry.details ?? ''}`.trim() : entry.details)?.slice(0, 1000) ?? null,
       },
     });
   } catch (error) {

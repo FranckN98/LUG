@@ -16,7 +16,7 @@ vi.mock('@/lib/prisma', () => ({
 import { createAdminSession, getAdminUser, legacyLoginAllowed } from './adminAuth';
 import { LEGACY_ADMIN_ID, storedUserId } from './adminRoles';
 
-describe('old shared login during the transition', () => {
+describe('shared levelupdiaspo login', () => {
   beforeEach(() => {
     state.owners = 0;
     process.env.ADMIN_EMAIL = 'Shared@Example.invalid';
@@ -24,15 +24,15 @@ describe('old shared login during the transition', () => {
     state.cookie = createAdminSession({ id: LEGACY_ADMIN_ID, sessionVersion: 0 });
   });
 
-  it('is allowed, with owner rights, while no owner account exists', async () => {
+  it('is allowed, with owner rights', async () => {
     expect(await legacyLoginAllowed()).toBe(true);
     expect(await getAdminUser()).toMatchObject({ id: LEGACY_ADMIN_ID, role: 'owner', email: 'shared@example.invalid' });
   });
 
-  it('stops, including open sessions, once an owner account exists', async () => {
-    state.owners = 1;
-    expect(await legacyLoginAllowed()).toBe(false);
-    expect(await getAdminUser()).toBeNull();
+  it('keeps working once owner accounts exist', async () => {
+    state.owners = 2;
+    expect(await legacyLoginAllowed()).toBe(true);
+    expect(await getAdminUser()).toMatchObject({ id: LEGACY_ADMIN_ID, role: 'owner' });
   });
 
   it('is off when the shared credentials are not configured', async () => {

@@ -28,7 +28,7 @@ function sameSecret(a: string, b: string): boolean {
   return timingSafeEqual(ha, hb);
 }
 
-/** The old shared login (ADMIN_EMAIL / ADMIN_PASSWORD), accepted only while no owner account exists. */
+/** The association's shared login (ADMIN_EMAIL / ADMIN_PASSWORD). */
 async function isLegacyLogin(email: string, password: string): Promise<boolean> {
   const expectedEmail = (process.env.ADMIN_EMAIL ?? '').toLowerCase().trim();
   const expectedPassword = process.env.ADMIN_PASSWORD ?? '';
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
   const valid = user ? await verifyPassword(password, user.passwordHash) : await verifyAgainstDummy(password);
 
   if ((!user || !valid) && (await isLegacyLogin(email, password))) {
-    await logAdminAction({ userId: LEGACY_ADMIN_ID, action: 'login', resource: 'auth', ip, details: 'no owner account yet' });
+    await logAdminAction({ userId: LEGACY_ADMIN_ID, action: 'login', resource: 'auth', ip, details: 'shared account' });
     const res = NextResponse.json({ success: true });
     res.cookies.set(SESSION_COOKIE, createAdminSession({ id: LEGACY_ADMIN_ID, sessionVersion: 0 }), sessionCookieOptions(req, SESSION_TTL_SECONDS));
     return res;

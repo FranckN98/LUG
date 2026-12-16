@@ -66,17 +66,13 @@ export function createAdminSession(user: { id: string; sessionVersion: number },
 }
 
 /**
- * Transition from the old shared login (ADMIN_EMAIL / ADMIN_PASSWORD).
- *
- * The shared account keeps working, with owner rights, as long as no active
- * owner account exists, so the first owner can sign in and invite themself
- * from /admin/users. As soon as one active owner exists, the shared login is
- * refused and its open sessions stop working, without any other change.
+ * The association's shared login (ADMIN_EMAIL / ADMIN_PASSWORD, the
+ * levelupdiaspo account): always allowed, with owner rights, as long as both
+ * variables are set. It has no admin_users row, so it never gets an email code;
+ * its actions are tagged "[compte partagé]" in the audit log.
  */
 export async function legacyLoginAllowed(): Promise<boolean> {
-  if (!process.env.ADMIN_EMAIL?.trim() || !process.env.ADMIN_PASSWORD) return false;
-  const owners = await prisma.adminUser.count({ where: { role: 'owner', status: 'active' } });
-  return owners === 0;
+  return !!process.env.ADMIN_EMAIL?.trim() && !!process.env.ADMIN_PASSWORD;
 }
 
 /** Checks the signature and expiry only. The account itself is checked in getAdminUser(). */
@@ -178,13 +174,13 @@ export async function getAdminUser(): Promise<AdminSessionUser | null> {
   const session = readSessionToken(cookies().get(SESSION_COOKIE)?.value);
   if (!session) return null;
 
-  // Transition: the old shared account works only until a real owner exists.
+  // The association's shared account (levelupdiaspo), see legacyLoginAllowed.
   if (session.uid === LEGACY_ADMIN_ID) {
     if (!(await legacyLoginAllowed())) return null;
     return {
       id: LEGACY_ADMIN_ID,
       email: (process.env.ADMIN_EMAIL ?? '').toLowerCase().trim(),
-      name: 'Ancien compte partagé',
+      name: 'Compte partagé Level Up',
       role: 'owner',
       roleName: 'Owner',
       permissions: [...ALL_PERMISSIONS],
