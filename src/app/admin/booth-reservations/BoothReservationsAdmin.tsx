@@ -153,12 +153,8 @@ export function BoothReservationsAdmin() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Réservations de stands</h1>
-          <p className="text-sm text-white/60">Demandes envoyées via la page publique de réservation.</p>
-        </div>
+      {/* Actions (the page above already shows the title) */}
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <a
             href="/api/admin/booth-reservations/export"
