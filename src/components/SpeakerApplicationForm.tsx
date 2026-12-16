@@ -86,6 +86,7 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
   const [submitted, setSubmitted] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileKey, setTurnstileKey] = useState(0);
   const [website, setWebsite] = useState('');
   const [submissionKey, setSubmissionKey] = useState<string | null>(null);
   const submitLock = useRef(false);
@@ -128,6 +129,7 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
     submitLock.current = true;
     setSubmitting(true);
     setErrors([]);
+    let succeeded = false;
     const key = submissionKey ?? crypto.randomUUID();
     setSubmissionKey(key);
     try { window.sessionStorage.setItem('speaker-application-key', key); } catch { /* session storage may be disabled */ }
@@ -148,6 +150,7 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
       }
       setEmailSent(Boolean(data.emailSent));
       setSubmitted(true);
+      succeeded = true;
       try {
         window.sessionStorage.removeItem('speaker-application-key');
         window.sessionStorage.removeItem('speaker-application-draft');
@@ -155,6 +158,11 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
     } catch {
       setErrors([t.submitError]);
     } finally {
+      // A Turnstile token is single-use, even when the submission itself failed.
+      if (!succeeded && TURNSTILE_SITE_KEY) {
+        setTurnstileToken(null);
+        setTurnstileKey((current) => current + 1);
+      }
       submitLock.current = false;
       setSubmitting(false);
     }
@@ -254,14 +262,14 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
                   <label className="flex items-start gap-3 border-t border-gray-200 pt-4 text-sm leading-relaxed text-gray-600"><input type="checkbox" checked={values.newsletterOptIn} onChange={(event) => setField('newsletterOptIn', event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" /><span>{t.newsletter}</span></label>
                 </div>
                 <label className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></label>
-                {TURNSTILE_SITE_KEY && <TurnstileField siteKey={TURNSTILE_SITE_KEY} onToken={setTurnstileToken} />}
+                {TURNSTILE_SITE_KEY && <TurnstileField key={turnstileKey} siteKey={TURNSTILE_SITE_KEY} onToken={setTurnstileToken} />}
               </>
             )}
 
             {errors.length > 0 && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{errors.map((error, index) => <p key={`${error}-${index}`}>{error}</p>)}</div>}
 
             <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              {step > 0 ? <button type="button" onClick={() => { setErrors([]); setStep((current) => current - 1); }} className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-brand-dark transition hover:bg-gray-50">← {t.back}</button> : <span className="text-xs text-gray-400">{t.requiredMark}</span>}
+              {step > 0 ? <button type="button" onClick={() => { setErrors([]); setTurnstileToken(null); setStep((current) => current - 1); }} className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-brand-dark transition hover:bg-gray-50">← {t.back}</button> : <span className="text-xs text-gray-400">{t.requiredMark}</span>}
               {step < 2 ? (
                 <button type="button" onClick={() => { if (validateStep(step)) setStep((current) => current + 1); }} className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary-light">{t.next} →</button>
               ) : (

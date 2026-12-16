@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { getClientIp, rateLimit } from '@/lib/rateLimit';
-import { verifyTurnstileToken } from '@/lib/turnstile';
+import { verifyTurnstileToken, isTurnstileConfigured } from '@/lib/turnstile';
 
 const THEMES = ['career', 'entrepreneurship', 'healthcare'] as const;
 const LANGUAGES = ['en', 'fr', 'de'] as const;
@@ -94,8 +94,12 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Données invalides.' }, { status: 400 });
   if (text(body.website, 200)) return NextResponse.json({ ok: true, stored: false, emailSent: false });
-  if (!(await verifyTurnstileToken(typeof body.turnstileToken === 'string' ? body.turnstileToken : undefined))) {
-    return NextResponse.json({ error: 'La vérification de sécurité a échoué. Veuillez réessayer.' }, { status: 400 });
+  if (isTurnstileConfigured()) {
+    const token = typeof body.turnstileToken === 'string' ? body.turnstileToken : undefined;
+    const captchaOk = await verifyTurnstileToken(token).catch(() => false);
+    if (!captchaOk) {
+      return NextResponse.json({ error: 'La vérification de sécurité a échoué. Veuillez réessayer.' }, { status: 400 });
+    }
   }
 
   const firstName = text(body.firstName, 100);
