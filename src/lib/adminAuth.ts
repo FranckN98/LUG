@@ -24,7 +24,16 @@ type SessionPayload = {
   sv: number;
   /** Expiry, in seconds since the epoch */
   exp: number;
+  /** 1 when the session was opened after a two-factor code */
+  m?: 1;
 };
+
+/** Roles that must confirm each new login with a two-factor code. */
+export const TWO_FACTOR_ROLES: readonly AdminRole[] = ['owner'];
+
+export function requiresTwoFactor(role: string): boolean {
+  return (TWO_FACTOR_ROLES as readonly string[]).includes(role);
+}
 
 /**
  * Key that signs admin sessions. Falls back to ADMIN_PASSWORD, as the code did
@@ -39,12 +48,13 @@ function sign(payload: string): string {
   return createHmac('sha256', signingSecret()).update(payload).digest('base64url');
 }
 
-export function createAdminSession(user: { id: string; sessionVersion: number }): string {
+export function createAdminSession(user: { id: string; sessionVersion: number }, options: { twoFactor?: boolean } = {}): string {
   if (!signingSecret()) throw new Error('ADMIN_SESSION_SECRET is not set');
   const payload: SessionPayload = {
     uid: user.id,
     sv: user.sessionVersion,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    ...(options.twoFactor ? { m: 1 as const } : {}),
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
   return `${encoded}.${sign(encoded)}`;
@@ -78,7 +88,47 @@ export function readSessionToken(value: string | undefined): SessionPayload | nu
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<SessionPayload>;
     if (typeof parsed.uid !== 'string' || typeof parsed.sv !== 'number' || typeof parsed.exp !== 'number') return null;
     if (parsed.exp <= Math.floor(Date.now() / 1000)) return null;
-    return { uid: parsed.uid, sv: parsed.sv, exp: parsed.exp };
+    return { uid: parsed.uid, sv: parsed.sv, exp: parsed.exp, ...(parsed.m === 1 ? { m: 1 as const } : {}) };
+  } catch {
+    return null;
+  }
+}
+
+// ── Two-factor step ──────────────────────────────────────────────────────────
+// After a correct password, an owner gets this short-lived cookie instead of a
+// session. It is signed in its own domain ("2fa:"), so it can never be used as
+// a session, and it only lets the person set up or type their code.
+
+export const TWO_FACTOR_COOKIE = 'admin_2fa';
+export const TWO_FACTOR_TTL_SECONDS = 10 * 60;
+
+export type TwoFactorMode = 'verify' | 'setup';
+type TwoFactorPayload = { uid: string; sv: number; exp: number; mode: TwoFactorMode };
+
+function signTwoFactor(payload: string): string {
+  return createHmac('sha256', signingSecret()).update(`2fa:${payload}`).digest('base64url');
+}
+
+export function createTwoFactorToken(user: { id: string; sessionVersion: number }, mode: TwoFactorMode): string {
+  if (!signingSecret()) throw new Error('ADMIN_SESSION_SECRET is not set');
+  const payload: TwoFactorPayload = { uid: user.id, sv: user.sessionVersion, exp: Math.floor(Date.now() / 1000) + TWO_FACTOR_TTL_SECONDS, mode };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  return `${encoded}.${signTwoFactor(encoded)}`;
+}
+
+export function readTwoFactorToken(value: string | undefined): TwoFactorPayload | null {
+  if (!value || !signingSecret()) return null;
+  const [payload, signature, extra] = value.split('.');
+  if (!payload || !signature || extra !== undefined) return null;
+  const actual = Buffer.from(signature);
+  const expected = Buffer.from(signTwoFactor(payload));
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<TwoFactorPayload>;
+    if (typeof parsed.uid !== 'string' || typeof parsed.sv !== 'number' || typeof parsed.exp !== 'number') return null;
+    if (parsed.mode !== 'verify' && parsed.mode !== 'setup') return null;
+    if (parsed.exp <= Math.floor(Date.now() / 1000)) return null;
+    return { uid: parsed.uid, sv: parsed.sv, exp: parsed.exp, mode: parsed.mode };
   } catch {
     return null;
   }
@@ -118,6 +168,9 @@ export async function getAdminUser(): Promise<AdminSessionUser | null> {
   if (!user || user.status !== 'active' || user.sessionVersion !== session.sv || !isAdminRole(user.role)) {
     return null;
   }
+  // Owners must have confirmed this login with a code: older sessions opened
+  // with the password alone stop working.
+  if (requiresTwoFactor(user.role) && session.m !== 1) return null;
   return { id: user.id, email: user.email, name: user.name, role: user.role };
 }
 

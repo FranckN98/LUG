@@ -11,7 +11,7 @@ export async function GET() {
 
   const [users, invites] = await Promise.all([
     prisma.adminUser.findMany({
-      select: { id: true, email: true, name: true, role: true, status: true, lastLoginAt: true, createdAt: true },
+      select: { id: true, email: true, name: true, role: true, status: true, lastLoginAt: true, createdAt: true, totpEnabledAt: true },
       orderBy: [{ status: 'asc' }, { name: 'asc' }],
     }),
     prisma.adminInvite.findMany({
@@ -23,7 +23,7 @@ export async function GET() {
 
   const now = new Date();
   return NextResponse.json({
-    users,
+    users: users.map(({ totpEnabledAt, ...u }) => ({ ...u, twoFactorEnabled: !!totpEnabledAt })),
     invites: invites.map((i) => ({ ...i, expired: i.expiresAt <= now })),
   });
 }

@@ -5,6 +5,7 @@
  * Usage (from the project folder):
  *   node scripts/create-admin-user.mjs --email ryan@example.com --name "Ryan Curtis Dombeu" --role owner
  *   node scripts/create-admin-user.mjs --email ryan@example.com --reset-password
+ *   node scripts/create-admin-user.mjs --email ryan@example.com --reset-2fa   (lost phone)
  *
  * The password is typed at a hidden prompt (or read from ADMIN_NEW_PASSWORD
  * for automation) and stored only as a scrypt hash. It is never printed.
@@ -102,6 +103,17 @@ async function main() {
   const prisma = new PrismaClient();
   try {
     const existing = await prisma.adminUser.findUnique({ where: { email } });
+
+    if (args['reset-2fa']) {
+      if (!existing) throw new Error(`Aucun compte admin pour ${email}.`);
+      await prisma.adminUser.update({
+        where: { id: existing.id },
+        data: { totpSecret: null, totpEnabledAt: null, totpLastStep: null, sessionVersion: { increment: 1 } },
+      });
+      await prisma.adminAuditLog.create({ data: { userId: existing.id, action: 'two_factor_reset', resource: 'users', resourceId: existing.id, details: 'via CLI script' } });
+      console.log(`Double authentification réinitialisée pour ${email}. Un nouveau QR code sera proposé à la prochaine connexion.`);
+      return;
+    }
 
     if (args['reset-password']) {
       if (!existing) throw new Error(`Aucun compte admin pour ${email}.`);

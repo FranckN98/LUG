@@ -12,6 +12,7 @@ type AdminUserRow = {
   status: 'active' | 'disabled';
   lastLoginAt: string | null;
   createdAt: string;
+  twoFactorEnabled: boolean;
 };
 type InviteRow = {
   id: string;
@@ -128,7 +129,7 @@ export default function UsersAdmin({
     void load();
   }
 
-  async function changeUser(row: AdminUserRow, change: { role?: string; status?: string }, confirmText?: string) {
+  async function changeUser(row: AdminUserRow, change: { role?: string; status?: string; resetTwoFactor?: boolean }, confirmText?: string) {
     if (confirmText && !window.confirm(confirmText)) return;
     setBusyId(row.id);
     const res = await fetch(`/api/admin/users/${row.id}`, {
@@ -264,6 +265,7 @@ export default function UsersAdmin({
                     <p className="truncate text-sm font-medium text-white">
                       {row.name} {isMe && <span className="text-xs font-normal text-white/40">(vous)</span>}
                       {disabled && <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-white/60">désactivé</span>}
+                      {row.twoFactorEnabled && <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">2FA activée</span>}
                     </p>
                     <p className="truncate text-xs text-white/45">{row.email} · dernière connexion : {formatDate(row.lastLoginAt)}</p>
                   </div>
@@ -281,6 +283,22 @@ export default function UsersAdmin({
                         <option key={r.value} value={r.value} className="bg-[#1a0808]">{r.label}</option>
                       ))}
                     </select>
+                    {row.twoFactorEnabled && !isMe && (
+                      <button
+                        type="button"
+                        disabled={busyId === row.id}
+                        onClick={() =>
+                          changeUser(
+                            row,
+                            { resetTwoFactor: true },
+                            `Réinitialiser la double authentification de ${row.name} ? À sa prochaine connexion, la personne devra scanner un nouveau QR code. Faites-le seulement si elle a perdu l’accès à son application.`,
+                          )
+                        }
+                        className={smallButton}
+                      >
+                        Réinitialiser la 2FA
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={isMe || busyId === row.id}

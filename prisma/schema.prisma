@@ -1265,6 +1265,10 @@ model AdminUser {
   passwordHash   String?         @map("password_hash")
   sessionVersion Int             @default(1) @map("session_version")
   totpSecret     String?         @map("totp_secret")
+  // Two-factor (TOTP): the secret is confirmed once totpEnabledAt is set.
+  // totpLastStep is the last accepted 30 s step, so a code can only be used once.
+  totpEnabledAt  DateTime?       @map("totp_enabled_at")
+  totpLastStep   Int?            @map("totp_last_step")
   lastLoginAt    DateTime?       @map("last_login_at")
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @updatedAt @map("updated_at")

@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
-import { createAdminSession, legacyLoginAllowed, sessionCookieOptions, signingSecret, SESSION_COOKIE, SESSION_TTL_SECONDS } from '@/lib/adminAuth';
+import {
+  createAdminSession,
+  createTwoFactorToken,
+  legacyLoginAllowed,
+  requiresTwoFactor,
+  sessionCookieOptions,
+  signingSecret,
+  SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+  TWO_FACTOR_COOKIE,
+  TWO_FACTOR_TTL_SECONDS,
+} from '@/lib/adminAuth';
 import { LEGACY_ADMIN_ID } from '@/lib/adminRoles';
 import { createHash, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
@@ -81,6 +92,16 @@ export async function POST(req: NextRequest) {
     });
     // Same message in every case, so the form does not reveal which emails have an account.
     return NextResponse.json({ error: INVALID }, { status: 401 });
+  }
+
+  // Owners confirm each login with a code from their authenticator app: the
+  // password only opens the code step (set the app up first if needed).
+  if (requiresTwoFactor(user.role)) {
+    const mode = user.totpEnabledAt ? 'verify' : 'setup';
+    await logAdminAction({ userId: user.id, action: 'login_password_ok', resource: 'auth', ip, details: `two-factor ${mode}` });
+    const res = NextResponse.json({ success: true, twoFactor: mode });
+    res.cookies.set(TWO_FACTOR_COOKIE, createTwoFactorToken(user, mode), sessionCookieOptions(req, TWO_FACTOR_TTL_SECONDS));
+    return res;
   }
 
   await prisma.adminUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authorize } from '@/lib/adminAuth';
-import { changeAdminUser, type UserChange } from '@/lib/adminUsers';
+import { changeAdminUser, resetTwoFactor, type UserChange } from '@/lib/adminUsers';
 import { logAdminAction } from '@/lib/auditLog';
 import { getClientIp } from '@/lib/rateLimit';
 
@@ -9,7 +9,14 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const { user, response } = await authorize('users:write');
   if (response) return response;
 
-  const body = (await req.json().catch(() => ({}))) as Partial<UserChange>;
+  const body = (await req.json().catch(() => ({}))) as Partial<UserChange> & { resetTwoFactor?: boolean };
+
+  if (body.resetTwoFactor === true) {
+    const reset = await resetTwoFactor(user.id, params.id);
+    if ('error' in reset) return NextResponse.json({ error: reset.error }, { status: reset.status });
+    await logAdminAction({ userId: user.id, action: 'two_factor_reset', resource: 'users', resourceId: params.id, ip: getClientIp(req) });
+    return NextResponse.json({ ok: true });
+  }
   const change: UserChange = {};
   if (body.role !== undefined) change.role = body.role;
   if (body.status !== undefined) change.status = body.status;
