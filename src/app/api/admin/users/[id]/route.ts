@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authorize } from '@/lib/adminAuth';
-import { changeAdminUser, setUserPermissions, type UserChange } from '@/lib/adminUsers';
+import { changeAdminUser, deleteAdminUser, setUserPermissions, type UserChange } from '@/lib/adminUsers';
 import { logAdminAction } from '@/lib/auditLog';
 import { getClientIp } from '@/lib/rateLimit';
 
@@ -36,5 +36,17 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (change.status !== undefined && change.status !== result.before.status) {
     await logAdminAction({ userId: user.id, action: change.status === 'disabled' ? 'disable' : 'enable', resource: 'users', resourceId: params.id, ip });
   }
+  return NextResponse.json({ ok: true });
+}
+
+/** Deletes an account for good. Owners only (users:delete). */
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const { user, response } = await authorize('users:delete');
+  if (response) return response;
+
+  const result = await deleteAdminUser(user.id, params.id);
+  if ('error' in result) return NextResponse.json({ error: result.error }, { status: result.status });
+  // The account is gone, so the log keeps who it was in the details.
+  await logAdminAction({ userId: user.id, action: 'user_delete', resource: 'users', resourceId: params.id, ip: getClientIp(req), details: `${result.deleted.name} <${result.deleted.email}> (${result.deleted.role})` });
   return NextResponse.json({ ok: true });
 }

@@ -13,11 +13,15 @@ vi.mock('@/lib/prisma', () => {
       Object.assign(user, { role: data.role, status: data.status, sessionVersion: user.sessionVersion + 1 });
       return user;
     },
+    delete: async ({ where }: { where: { id: string } }) => {
+      db.users = db.users.filter((u) => u.id !== where.id);
+      return {};
+    },
   };
   return { prisma: { $transaction: (fn: (tx: unknown) => unknown) => fn({ adminUser }) } };
 });
 
-import { changeAdminUser } from './adminUsers';
+import { changeAdminUser, deleteAdminUser } from './adminUsers';
 
 const user = (id: string, role: string, status = 'active'): Row => ({ id, role, status, sessionVersion: 1 });
 
@@ -59,5 +63,17 @@ describe('changeAdminUser', () => {
   it('rejects unknown roles and statuses', async () => {
     expect(await changeAdminUser('ryan', 'dani', { role: 'superuser' as never })).toMatchObject({ status: 400 });
     expect(await changeAdminUser('ryan', 'dani', { status: 'deleted' as never })).toMatchObject({ status: 400 });
+  });
+
+  it('deletes an account, but not your own', async () => {
+    expect(await deleteAdminUser('ryan', 'ryan')).toMatchObject({ status: 400 });
+    expect(await deleteAdminUser('ryan', 'dani')).toMatchObject({ ok: true, deleted: { role: 'admin' } });
+    expect(db.users.map((u) => u.id)).toEqual(['franck', 'ryan']);
+  });
+
+  it('refuses to delete an owner when only 2 are active', async () => {
+    expect(await deleteAdminUser('ryan', 'franck')).toMatchObject({ status: 409 });
+    db.users.push(user('third', 'owner'));
+    expect(await deleteAdminUser('ryan', 'franck')).toMatchObject({ ok: true });
   });
 });

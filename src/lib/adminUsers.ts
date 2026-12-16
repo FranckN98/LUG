@@ -74,6 +74,33 @@ export async function changeAdminUser(
   return result;
 }
 
+/**
+ * Deletes an account for good (owners only). Nobody deletes their own account,
+ * and an active owner can't be deleted if fewer than MIN_OWNERS would remain.
+ * Audit log entries and invitations they sent stay (their link becomes empty);
+ * their personal role goes with them.
+ */
+export async function deleteAdminUser(
+  actorId: string,
+  targetId: string,
+): Promise<{ ok: true; deleted: { email: string; name: string; role: string } } | { error: string; status: number }> {
+  if (actorId === targetId) return { error: 'Vous ne pouvez pas supprimer votre propre compte. Demandez à un autre owner.', status: 400 };
+  const result = await prisma.$transaction(async (tx) => {
+    const target = await tx.adminUser.findUnique({ where: { id: targetId } });
+    if (!target) return { error: 'Utilisateur introuvable.', status: 404 };
+    if (target.role === 'owner' && target.status === 'active') {
+      const activeOwners = await tx.adminUser.count({ where: { role: 'owner', status: 'active' } });
+      if (activeOwners - 1 < MIN_OWNERS) {
+        return { error: `Il doit toujours rester au moins ${MIN_OWNERS} owners actifs. Nommez d'abord un autre owner.`, status: 409 };
+      }
+    }
+    await tx.adminUser.delete({ where: { id: targetId } });
+    return { ok: true as const, deleted: { email: target.email, name: target.name, role: target.role } };
+  });
+  if ('ok' in result && result.deleted) await removePersonalRoleIfUnused(result.deleted.role);
+  return result as { ok: true; deleted: { email: string; name: string; role: string } } | { error: string; status: number };
+}
+
 async function removePersonalRoleIfUnused(key: string): Promise<void> {
   const role = await getRole(key);
   if (!role?.personalForEmail) return;

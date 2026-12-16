@@ -190,6 +190,16 @@ export default function UsersAdmin({
     return true;
   }
 
+  async function deleteUser(row: AdminUserRow) {
+    if (!window.confirm(`Supprimer définitivement le compte de ${row.name} (${row.email}) ?\n\nLa personne est déconnectée et ne pourra plus se connecter. Cette action est irréversible. Pour un départ temporaire, préférez « Désactiver ».`)) return;
+    setBusyId(row.id);
+    const res = await fetch(`/api/admin/users/${row.id}`, { method: 'DELETE' });
+    setBusyId(null);
+    if (!res.ok) adminNotify.error(await readError(res));
+    else adminNotify.success(`Compte de ${row.name} supprimé.`);
+    void load();
+  }
+
   function openAccess(row: AdminUserRow) {
     setAccessUserId(row.id);
     setAccessDraft([...(roleOf(row.role)?.permissions ?? [])]);
@@ -379,7 +389,7 @@ export default function UsersAdmin({
           <section className={card}>
             <h2 className="text-base font-semibold text-white">Comptes</h2>
             <p className="mt-1 text-xs text-white/45">
-              Un compte n’est jamais supprimé : désactivez-le quand une personne quitte l’équipe. Il doit toujours rester au moins {minOwners} owners actifs ({activeOwners} aujourd’hui).
+              Pour un départ temporaire, désactivez le compte ; « Supprimer » est définitif. Il doit toujours rester au moins {minOwners} owners actifs ({activeOwners} aujourd’hui).
             </p>
             {users.length === 0 ? (
               <p className="mt-3 text-sm text-white/40">{loading ? 'Chargement…' : 'Aucun compte.'}</p>
@@ -434,6 +444,11 @@ export default function UsersAdmin({
                           >
                             {disabled ? 'Réactiver' : 'Désactiver'}
                           </button>
+                          {!isMe && (
+                            <button type="button" disabled={busyId === row.id} onClick={() => void deleteUser(row)} className={`${smallButton} text-red-300 hover:text-red-200`}>
+                              Supprimer
+                            </button>
+                          )}
                         </div>
                       </div>
                       {editingAccess && (
