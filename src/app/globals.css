@@ -1097,3 +1097,31 @@ body.paper-texture::after {
 .admin-surface-dark :is(a, button):focus-visible { outline: 2px solid #ededed; outline-offset: 2px; }
 .admin-shell .admin-surface-dark :is(nav, textarea) { scrollbar-color: #3a3a3a transparent; }
 .admin-shell main.admin-surface-dark { scrollbar-color: #3a3a3a transparent; }
+
+/* Dark mode for pages written in light Tailwind colours (slate palette, -50 tints),
+   such as Speaker applications. */
+.admin-surface-dark :is(.text-slate-950, .text-slate-900, .text-slate-800) { color: #ededed !important; }
+.admin-surface-dark .text-slate-700 { color: #d4d4d4 !important; }
+.admin-surface-dark :is(.text-slate-600, .text-slate-500) { color: #a3a3a3 !important; }
+.admin-surface-dark .text-slate-400 { color: #8a8a8a !important; }
+.admin-surface-dark :is([class*="border-slate-"], [class*="divide-slate-"] > * + *) { border-color: #2e2e2e !important; }
+.admin-surface-dark [class*="ring-slate-"] { --tw-ring-color: #2e2e2e !important; }
+.admin-surface-dark :is(.bg-slate-50, [class*="bg-slate-50/"], .bg-slate-100) { background-color: #222222 !important; }
+.admin-surface-dark .hover\:bg-slate-50:hover { background-color: #262626 !important; }
+.admin-surface-dark :is(.bg-slate-900, .bg-slate-950) { background-color: #ededed !important; color: #111111 !important; }
+.admin-surface-dark :is(.bg-slate-900, .bg-slate-950).text-white { color: #111111 !important; }
+.admin-surface-dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
+.admin-surface-dark .text-emerald-800 { color: #6ee7b7 !important; }
+.admin-surface-dark .ring-emerald-200 { --tw-ring-color: rgba(16, 185, 129, 0.35) !important; }
+.admin-surface-dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.14) !important; }
+.admin-surface-dark .text-red-800 { color: #fca5a5 !important; }
+.admin-surface-dark .bg-amber-50 { background-color: rgba(255, 210, 63, 0.14) !important; }
+.admin-surface-dark .text-amber-800 { color: #ffd23f !important; }
+.admin-surface-dark .ring-amber-200 { --tw-ring-color: rgba(255, 210, 63, 0.35) !important; }
+.admin-surface-dark .bg-blue-50 { background-color: rgba(96, 165, 250, 0.14) !important; }
+.admin-surface-dark .text-blue-800 { color: #93c5fd !important; }
+.admin-surface-dark .ring-blue-200 { --tw-ring-color: rgba(96, 165, 250, 0.35) !important; }
+.admin-surface-dark .bg-violet-50 { background-color: rgba(167, 139, 250, 0.14) !important; }
+.admin-surface-dark .text-violet-800 { color: #c4b5fd !important; }
+.admin-surface-dark .ring-violet-200 { --tw-ring-color: rgba(167, 139, 250, 0.35) !important; }
+.admin-surface-dark .shadow-sm { box-shadow: none !important; }

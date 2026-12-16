@@ -109,23 +109,23 @@ export default function SpeakerApplicationsAdmin() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f7f6] px-4 py-8 text-slate-900 sm:px-7 lg:px-10">
+    <main className="px-4 py-5 text-slate-900 sm:px-6 sm:py-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-red-800">Événements · Talents</p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Candidatures Speakers</h1>
+            <p className="text-[13px] font-medium text-slate-500">Événements · Talents</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight">Candidatures Speakers</h1>
             <p className="mt-2 text-sm text-slate-500">Consultez les propositions, échangez avec les candidats et suivez leur avancement.</p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Candidatures affichées</p>
-            <p className="mt-1 text-2xl font-black tabular-nums">{visibleApplications.length}<span className="ml-1 text-sm font-medium text-slate-400">/ {applications.length}</span></p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{visibleApplications.length}<span className="ml-1 text-sm font-medium text-slate-400">/ {applications.length}</span></p>
           </div>
         </header>
 
         <section className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[minmax(220px,1fr)_220px_220px_auto] md:items-end">
           <label className="block text-xs font-bold text-slate-600">Rechercher par nom ou e-mail
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Prénom, nom, adresse e-mail…" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 outline-none focus:border-red-700" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Prénom, nom, adresse e-mail…" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900 outline-none focus:border-slate-900" />
           </label>
           <label className="block text-xs font-bold text-slate-600">Thème
             <select value={themeFilter} onChange={(event) => setThemeFilter(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-900">
@@ -155,7 +155,7 @@ export default function SpeakerApplicationsAdmin() {
                 <article key={application.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(220px,1.1fr)_minmax(210px,1fr)_minmax(220px,1fr)_190px] lg:items-center">
                     <button type="button" onClick={() => setExpandedId(expanded ? null : application.id)} className="min-w-0 text-left">
-                      <span className="block truncate text-base font-extrabold text-slate-950">{application.firstName} {application.lastName}</span>
+                      <span className="block truncate text-base font-semibold text-slate-950">{application.firstName} {application.lastName}</span>
                       <span className="mt-1 block truncate text-sm text-slate-500">{application.role}{application.organization ? ` · ${application.organization}` : ''}</span>
                       <span className="mt-1 block text-xs text-slate-400">{application.email}</span>
                     </button>
@@ -186,15 +186,15 @@ export default function SpeakerApplicationsAdmin() {
                           <p className="mt-2 text-sm text-slate-700">{application.role}{application.organization ? ` — ${application.organization}` : ''}</p>
                           <a href={`mailto:${application.email}`} className="mt-2 block break-all text-sm font-semibold text-red-800 underline underline-offset-2">{application.email}</a>
                           <div className="mt-4 flex flex-wrap gap-2">
-                            {application.linkedinUrl && <a href={application.linkedinUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-red-300">Ouvrir LinkedIn ↗</a>}
-                            {application.cvUrl && <a href={application.cvUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-red-300">Ouvrir le CV ↗</a>}
-                            {application.relatedContentUrl && <a href={application.relatedContentUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-red-300">Contenu pertinent ↗</a>}
+                            {application.linkedinUrl && <a href={application.linkedinUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-slate-300">Ouvrir LinkedIn ↗</a>}
+                            {application.cvUrl && <a href={application.cvUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-slate-300">Ouvrir le CV ↗</a>}
+                            {application.relatedContentUrl && <a href={application.relatedContentUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-slate-300">Contenu pertinent ↗</a>}
                           </div>
                         </div>
                       </div>
                       <div className="mt-6 border-t border-slate-200 pt-5">
                         <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">Notes internes <span className="font-normal normal-case tracking-normal">(visibles uniquement dans l’administration)</span>
-                          <textarea maxLength={5000} rows={3} value={notesDraft[application.id] ?? ''} onChange={(event) => setNotesDraft((current) => ({ ...current, [application.id]: event.target.value }))} className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal normal-case leading-6 tracking-normal text-slate-800 outline-none focus:border-red-700" placeholder="Échange, retour du comité, prochaines étapes…" />
+                          <textarea maxLength={5000} rows={3} value={notesDraft[application.id] ?? ''} onChange={(event) => setNotesDraft((current) => ({ ...current, [application.id]: event.target.value }))} className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal normal-case leading-6 tracking-normal text-slate-800 outline-none focus:border-slate-900" placeholder="Échange, retour du comité, prochaines étapes…" />
                         </label>
                         <button type="button" disabled={savingId === application.id || (notesDraft[application.id] ?? '') === (application.internalNotes ?? '')} onClick={() => void updateApplication(application.id, { internalNotes: notesDraft[application.id] ?? '' })} className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{savingId === application.id ? 'Enregistrement…' : 'Enregistrer les notes'}</button>
                       </div>
