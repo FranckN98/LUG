@@ -218,8 +218,8 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
         </div>
       </section>
 
-      {/* Level Up Business Tour */}
-      <section className="relative py-24 sm:py-36 overflow-hidden bg-[#0c0c0c] text-white">
+      {/* Level Up Business Tour (the homepage "Business and Career Tour" card links here) */}
+      <section id="business-tour" className="relative scroll-mt-24 py-24 sm:py-36 overflow-hidden bg-[#0c0c0c] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_80%_50%,rgba(233,140,11,0.12),transparent)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_10%_30%,rgba(140,26,26,0.18),transparent)]" />
 

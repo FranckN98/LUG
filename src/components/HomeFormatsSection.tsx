@@ -5,6 +5,14 @@ import type { HomeFormatsCopy } from '@/content/home-formats';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import type { Locale } from '@/i18n/config';
 
+/**
+ * Where each card leads: the second one ("Business and Career Tour") to the
+ * Business Tour section of the homepage, the others to Blog & Impact.
+ */
+function cardHref(slot: number, locale: Locale): string {
+  return slot === 1 ? `/${locale}#business-tour` : `/${locale}/blog-impact`;
+}
+
 const PLACEHOLDER_LABEL: Record<Locale, string> = {
   fr: 'Visuel bientôt disponible',
   en: 'Image coming soon',
@@ -36,7 +44,10 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
         <div className="grid items-stretch gap-5 md:grid-cols-3 md:gap-6">
           {content.cards.map((card, index) => (
             <RevealOnScroll key={card.slot} delayMs={index * 90} className="h-full">
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white/80 shadow-[0_18px_48px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 hover:border-accent/45 hover:bg-white motion-reduce:transform-none motion-reduce:transition-none">
+              <a
+                href={cardHref(card.slot, locale)}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white/80 shadow-[0_18px_48px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-1 hover:border-accent/45 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
+              >
                 <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-black/10 bg-gradient-to-br from-primary/30 via-[#f2efe8] to-accent/10">
                   {card.imageUrl ? (
                     <img
@@ -65,7 +76,7 @@ export function HomeFormatsSection({ content, locale }: { content: HomeFormatsCo
                   <p className="mt-2 min-h-[3.25rem] text-sm font-medium leading-relaxed text-accent/90 sm:text-base">{card.subtitle}</p>
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-[#51483f]">{card.description}</p>
                 </div>
-              </article>
+              </a>
             </RevealOnScroll>
           ))}
         </div>
