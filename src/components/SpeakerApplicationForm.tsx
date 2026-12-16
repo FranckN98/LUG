@@ -160,8 +160,8 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
     }
   }
 
-  const inputClass = 'mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10';
-  const labelClass = 'block text-sm font-semibold text-slate-800';
+  const inputClass = 'mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-brand-dark outline-none transition placeholder:text-gray-400 focus:border-transparent focus:ring-2 focus:ring-primary';
+  const labelClass = 'block text-sm font-medium text-brand-dark';
   const externalLinkAttrs = { target: '_blank', rel: 'noopener noreferrer' };
 
   useEffect(() => {
@@ -187,28 +187,28 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
   return (
     <div id="speaker-application" className="scroll-mt-24">
       {submitted ? (
-        <section role="status" className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-xl shadow-emerald-950/5 sm:p-12">
+        <section role="status" className="mx-auto max-w-2xl rounded-2xl bg-white/95 p-8 text-center shadow-2xl backdrop-blur-sm sm:p-12">
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-700">✓</span>
-          <h2 className="mt-6 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{t.thanksTitle}</h2>
-          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-slate-600">{t.thanksBody}</p>
+          <h2 className="mt-6 font-display text-3xl font-semibold text-brand-dark sm:text-4xl">{t.thanksTitle}</h2>
+          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-gray-600">{t.thanksBody}</p>
           <p className={`mt-5 rounded-xl px-4 py-3 text-sm ${emailSent ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}>
             {emailSent ? t.emailSent : t.emailFailed}
           </p>
         </section>
       ) : (
-        <form onSubmit={submitApplication} noValidate className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/10">
-          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-6 sm:px-9 sm:py-8">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-800">{t.formTitle}</p>
+        <form onSubmit={submitApplication} noValidate className="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white/95 shadow-2xl backdrop-blur-sm">
+          <div className="border-b border-gray-100 bg-[#faf8f4] px-5 py-6 sm:px-9 sm:py-8">
+            <h1 className="font-display text-3xl font-semibold text-brand-dark sm:text-4xl">{t.formTitle}</h1>
             <div className="mt-5 flex items-center justify-between gap-3">
               {t.steps.map((name, index) => (
                 <div key={name} className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${index <= step ? 'bg-red-800 text-white' : 'bg-slate-200 text-slate-500'}`}>{index + 1}</span>
-                  <span className={`hidden truncate text-xs font-semibold sm:block ${index === step ? 'text-slate-900' : 'text-slate-400'}`}>{name}</span>
-                  {index < 2 && <span className={`h-px flex-1 ${index < step ? 'bg-red-800' : 'bg-slate-200'}`} />}
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${index <= step ? 'bg-primary text-white' : 'bg-gray-200 text-gray-500'}`}>{index + 1}</span>
+                  <span className={`hidden truncate text-xs font-semibold sm:block ${index === step ? 'text-brand-dark' : 'text-gray-400'}`}>{name}</span>
+                  {index < 2 && <span className={`h-px flex-1 ${index < step ? 'bg-primary' : 'bg-gray-200'}`} />}
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-slate-500">{t.step} {step + 1} {t.of} 3 · {t.steps[step]}</p>
+            <p className="mt-3 text-xs text-gray-500">{t.step} {step + 1} {t.of} 3 · {t.steps[step]}</p>
           </div>
 
           <div className="space-y-5 px-5 py-7 sm:px-9 sm:py-9">
@@ -229,14 +229,14 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
                 <label className={labelClass}>{t.theme} *<select required value={values.theme} onChange={(event) => setField('theme', event.target.value as Theme | '')} className={inputClass}><option value="">{t.choose}</option>{THEMES.map((theme) => <option key={theme} value={theme}>{t.themes[themeKeys[theme]][0]}</option>)}</select></label>
                 <label className={labelClass}>{t.titleField} *<input required maxLength={180} value={values.talkTitle} onChange={updateText('talkTitle')} className={inputClass} /></label>
                 <label className={labelClass}>{t.summary} *
-                  <span className="mt-2 block rounded-xl border-l-4 border-amber-400 bg-amber-50 p-4 text-sm leading-relaxed text-slate-800">{t.summaryPrompt}<span className="mt-2 block font-semibold">{t.summaryWords}</span></span>
+                  <span className="mt-2 block rounded-xl border-l-4 border-accent bg-accent/10 p-4 text-sm leading-relaxed text-brand-dark">{t.summaryPrompt}<span className="mt-2 block font-semibold">{t.summaryWords}</span></span>
                   <textarea required rows={7} maxLength={3000} value={values.talkSummary} onChange={updateText('talkSummary')} className={`${inputClass} resize-y`} />
                   <span className={`mt-1 block text-right text-xs ${words < 100 || words > 200 ? 'text-amber-700' : 'text-emerald-700'}`}>{words} / 200 {locale === 'fr' ? 'mots' : locale === 'de' ? 'Wörter' : 'words'}</span>
-                  <span className="mt-2 block text-xs font-semibold leading-relaxed text-red-900">{t.importance}</span>
+                  <span className="mt-2 block text-xs font-semibold leading-relaxed text-primary">{t.importance}</span>
                 </label>
                 <fieldset>
                   <legend className={labelClass}>{t.languages} *</legend>
-                  <div className="mt-2 flex flex-wrap gap-3">{LANGUAGES.map((language) => <label key={language} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-700"><input type="checkbox" checked={values.languages.includes(language)} onChange={(event) => setField('languages', event.target.checked ? [...values.languages, language] : values.languages.filter((item) => item !== language))} className="accent-red-800" />{language.toUpperCase()}</label>)}</div>
+                  <div className="mt-2 flex flex-wrap gap-3">{LANGUAGES.map((language) => <label key={language} className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 text-sm text-brand-dark"><input type="checkbox" checked={values.languages.includes(language)} onChange={(event) => setField('languages', event.target.checked ? [...values.languages, language] : values.languages.filter((item) => item !== language))} className="accent-primary" />{language.toUpperCase()}</label>)}</div>
                 </fieldset>
               </>
             )}
@@ -247,12 +247,12 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
                   <label className={labelClass}>{t.linkedin}<input type="url" inputMode="url" placeholder="https://www.linkedin.com/in/…" value={values.linkedinUrl} onChange={updateText('linkedinUrl')} className={inputClass} /></label>
                   <label className={labelClass}>{t.cv}<input type="url" inputMode="url" placeholder="https://…" value={values.cvUrl} onChange={updateText('cvUrl')} className={inputClass} /></label>
                 </div>
-                <p className="-mt-2 text-xs text-slate-500">{t.either}</p>
+                <p className="-mt-2 text-xs text-gray-500">{t.either}</p>
                 <label className={labelClass}>{t.related}<input type="url" inputMode="url" placeholder="https://…" value={values.relatedContentUrl} onChange={updateText('relatedContentUrl')} className={inputClass} /></label>
-                <div className="space-y-4 rounded-2xl bg-slate-50 p-4 sm:p-5">
-                  <p className="text-sm leading-relaxed text-slate-600">{t.privacyInfo} <Link href={`/${locale}/privacy`} {...externalLinkAttrs} className="font-semibold text-red-800 underline underline-offset-2">{t.privacyLink}</Link>.</p>
-                  <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-700"><input type="checkbox" required checked={values.privacyAcknowledged} onChange={(event) => setField('privacyAcknowledged', event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-red-800" /><span>{t.privacy} *</span></label>
-                  <label className="flex items-start gap-3 border-t border-slate-200 pt-4 text-sm leading-relaxed text-slate-600"><input type="checkbox" checked={values.newsletterOptIn} onChange={(event) => setField('newsletterOptIn', event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-red-800" /><span>{t.newsletter}</span></label>
+                <div className="space-y-4 rounded-xl bg-[#faf8f4] p-4 sm:p-5">
+                  <p className="text-sm leading-relaxed text-gray-600">{t.privacyInfo} <Link href={`/${locale}/privacy`} {...externalLinkAttrs} className="font-semibold text-primary underline underline-offset-2">{t.privacyLink}</Link>.</p>
+                  <label className="flex items-start gap-3 text-sm leading-relaxed text-brand-dark"><input type="checkbox" required checked={values.privacyAcknowledged} onChange={(event) => setField('privacyAcknowledged', event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" /><span>{t.privacy} *</span></label>
+                  <label className="flex items-start gap-3 border-t border-gray-200 pt-4 text-sm leading-relaxed text-gray-600"><input type="checkbox" checked={values.newsletterOptIn} onChange={(event) => setField('newsletterOptIn', event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-primary" /><span>{t.newsletter}</span></label>
                 </div>
                 <label className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></label>
                 {TURNSTILE_SITE_KEY && <TurnstileField siteKey={TURNSTILE_SITE_KEY} onToken={setTurnstileToken} />}
@@ -261,12 +261,12 @@ export function SpeakerApplicationForm({ locale }: { locale: Locale }) {
 
             {errors.length > 0 && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{errors.map((error, index) => <p key={`${error}-${index}`}>{error}</p>)}</div>}
 
-            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              {step > 0 ? <button type="button" onClick={() => { setErrors([]); setStep((current) => current - 1); }} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">← {t.back}</button> : <span className="text-xs text-slate-400">{t.requiredMark}</span>}
+            <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              {step > 0 ? <button type="button" onClick={() => { setErrors([]); setStep((current) => current - 1); }} className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-brand-dark transition hover:bg-gray-50">← {t.back}</button> : <span className="text-xs text-gray-400">{t.requiredMark}</span>}
               {step < 2 ? (
-                <button type="button" onClick={() => { if (validateStep(step)) setStep((current) => current + 1); }} className="rounded-xl bg-red-800 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/15 transition hover:bg-red-900">{t.next} →</button>
+                <button type="button" onClick={() => { if (validateStep(step)) setStep((current) => current + 1); }} className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary-light">{t.next} →</button>
               ) : (
-                <button type="submit" disabled={submitting} className="rounded-xl bg-red-800 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/15 transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? t.sending : t.send} →</button>
+                <button type="submit" disabled={submitting} className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-60">{submitting ? t.sending : t.send} →</button>
               )}
             </div>
           </div>
