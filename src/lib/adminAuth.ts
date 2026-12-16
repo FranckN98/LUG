@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { LEGACY_ADMIN_ID } from '@/lib/adminRoles';
 import { ALL_PERMISSIONS, canAny, type Permission } from '@/lib/permissions';
@@ -33,7 +33,7 @@ type SessionPayload = {
   m?: 1;
 };
 
-/** Roles that must confirm each new login with a two-factor code. */
+/** Roles that must confirm each password login with a code sent by email. */
 export const TWO_FACTOR_ROLES: readonly string[] = ['owner'];
 
 export function requiresTwoFactor(role: string): boolean {
@@ -99,44 +99,67 @@ export function readSessionToken(value: string | undefined): SessionPayload | nu
   }
 }
 
-// ── Two-factor step ──────────────────────────────────────────────────────────
-// After a correct password, an owner gets this short-lived cookie instead of a
-// session. It is signed in its own domain ("2fa:"), so it can never be used as
-// a session, and it only lets the person set up or type their code.
+// ── Signed short-lived tokens ──────────────────────────────────────────────────
+// Each kind is signed in its own domain ("2fa:", "oauth:"...), so one can never
+// be used as another, nor as a session.
 
-export const TWO_FACTOR_COOKIE = 'admin_2fa';
-export const TWO_FACTOR_TTL_SECONDS = 10 * 60;
-
-export type TwoFactorMode = 'verify' | 'setup';
-type TwoFactorPayload = { uid: string; sv: number; exp: number; mode: TwoFactorMode };
-
-function signTwoFactor(payload: string): string {
-  return createHmac('sha256', signingSecret()).update(`2fa:${payload}`).digest('base64url');
-}
-
-export function createTwoFactorToken(user: { id: string; sessionVersion: number }, mode: TwoFactorMode): string {
+export function createSignedToken(domain: string, payload: Record<string, unknown>, ttlSeconds: number): string {
   if (!signingSecret()) throw new Error('ADMIN_SESSION_SECRET is not set');
-  const payload: TwoFactorPayload = { uid: user.id, sv: user.sessionVersion, exp: Math.floor(Date.now() / 1000) + TWO_FACTOR_TTL_SECONDS, mode };
-  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  return `${encoded}.${signTwoFactor(encoded)}`;
+  const encoded = Buffer.from(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + ttlSeconds })).toString('base64url');
+  return `${encoded}.${createHmac('sha256', signingSecret()).update(`${domain}:${encoded}`).digest('base64url')}`;
 }
 
-export function readTwoFactorToken(value: string | undefined): TwoFactorPayload | null {
+export function readSignedToken<T extends Record<string, unknown>>(domain: string, value: string | undefined): (T & { exp: number }) | null {
   if (!value || !signingSecret()) return null;
   const [payload, signature, extra] = value.split('.');
   if (!payload || !signature || extra !== undefined) return null;
   const actual = Buffer.from(signature);
-  const expected = Buffer.from(signTwoFactor(payload));
+  const expected = Buffer.from(createHmac('sha256', signingSecret()).update(`${domain}:${payload}`).digest('base64url'));
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<TwoFactorPayload>;
-    if (typeof parsed.uid !== 'string' || typeof parsed.sv !== 'number' || typeof parsed.exp !== 'number') return null;
-    if (parsed.mode !== 'verify' && parsed.mode !== 'setup') return null;
-    if (parsed.exp <= Math.floor(Date.now() / 1000)) return null;
-    return { uid: parsed.uid, sv: parsed.sv, exp: parsed.exp, mode: parsed.mode };
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as T & { exp?: unknown };
+    if (typeof parsed.exp !== 'number' || parsed.exp <= Math.floor(Date.now() / 1000)) return null;
+    return parsed as T & { exp: number };
   } catch {
     return null;
   }
+}
+
+// ── Two-factor step: a code sent by email ─────────────────────────────────────
+// After a correct password, an owner gets this cookie instead of a session and
+// receives a 6-digit code by email. The cookie only holds a keyed hash of the
+// code (with a random nonce): the code can't be read or guessed offline from it.
+
+export const TWO_FACTOR_COOKIE = 'admin_2fa';
+export const TWO_FACTOR_TTL_SECONDS = 10 * 60;
+
+/** iat: when the code was issued (ms). A login after that makes the code unusable. */
+type TwoFactorPayload = { uid: string; sv: number; nonce: string; codeHash: string; iat: number };
+
+function hashEmailCode(nonce: string, code: string): string {
+  return createHmac('sha256', signingSecret()).update(`email-code:${nonce}:${code}`).digest('base64url');
+}
+
+/** A new 6-digit code and the token that can check it. */
+export function createTwoFactorChallenge(user: { id: string; sessionVersion: number }): { code: string; token: string } {
+  const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+  const nonce = randomBytes(16).toString('base64url');
+  const token = createSignedToken('2fa', { uid: user.id, sv: user.sessionVersion, nonce, codeHash: hashEmailCode(nonce, code), iat: Date.now() }, TWO_FACTOR_TTL_SECONDS);
+  return { code, token };
+}
+
+export function readTwoFactorToken(value: string | undefined): (TwoFactorPayload & { exp: number }) | null {
+  const parsed = readSignedToken<TwoFactorPayload>('2fa', value);
+  if (!parsed || typeof parsed.uid !== 'string' || typeof parsed.sv !== 'number' || typeof parsed.nonce !== 'string' || typeof parsed.codeHash !== 'string' || typeof parsed.iat !== 'number') return null;
+  return parsed;
+}
+
+export function emailCodeMatches(token: TwoFactorPayload, typed: string): boolean {
+  const code = typed.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return false;
+  const actual = Buffer.from(hashEmailCode(token.nonce, code));
+  const expected = Buffer.from(token.codeHash);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 /**

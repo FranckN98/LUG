@@ -55,7 +55,7 @@ import { createAdminSession } from '@/lib/adminAuth';
 signedIn.cookie = createAdminSession({ id: 'user-1', sessionVersion: 1 });
 
 const ROOT = path.join(__dirname);
-const PUBLIC_ROUTES = new Set(['login', 'logout', 'two-factor/setup', 'two-factor/verify']);
+const PUBLIC_ROUTES = new Set(['login', 'logout', 'two-factor/verify', 'two-factor/resend', 'oauth/google/start', 'oauth/google/callback']);
 /** Handlers that do nothing (they only answer 405), so they need no check. */
 const NO_OP_HANDLERS = new Set(['buttons POST']);
 

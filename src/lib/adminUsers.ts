@@ -8,22 +8,6 @@ export const MIN_OWNERS = 2;
 
 export type UserChange = { role?: string; status?: AdminUserStatus };
 
-/**
- * Clears someone's two-factor setup (lost phone). They set it up again at their
- * next login, and their open sessions stop. Nobody resets their own.
- */
-export async function resetTwoFactor(actorId: string, targetId: string): Promise<{ ok: true } | { error: string; status: number }> {
-  if (actorId === targetId) {
-    return { error: 'Vous ne pouvez pas réinitialiser votre propre double authentification. Demandez à un autre owner.', status: 400 };
-  }
-  const target = await prisma.adminUser.findUnique({ where: { id: targetId }, select: { id: true } });
-  if (!target) return { error: 'Utilisateur introuvable.', status: 404 };
-  await prisma.adminUser.update({
-    where: { id: targetId },
-    data: { totpSecret: null, totpEnabledAt: null, totpLastStep: null, sessionVersion: { increment: 1 } },
-  });
-  return { ok: true };
-}
 
 /**
  * Applies a role or status change, enforcing the rules of the RBAC spec:

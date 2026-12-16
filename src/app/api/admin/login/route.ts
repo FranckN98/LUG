@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { rateLimit, getClientIp } from '@/lib/rateLimit';
+import { rateLimit, getClientIp, resetRateLimit } from '@/lib/rateLimit';
 import {
   createAdminSession,
-  createTwoFactorToken,
+  createTwoFactorChallenge,
   legacyLoginAllowed,
   requiresTwoFactor,
   sessionCookieOptions,
@@ -17,6 +17,7 @@ import { createHash, timingSafeEqual } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { verifyAgainstDummy, verifyPassword } from '@/lib/password';
 import { logAdminAction } from '@/lib/auditLog';
+import { maskEmail, sendLoginCodeEmail } from '@/lib/adminLoginEmails';
 
 const INVALID = 'Email ou mot de passe incorrect.';
 
@@ -94,13 +95,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: INVALID }, { status: 401 });
   }
 
-  // Owners confirm each login with a code from their authenticator app: the
-  // password only opens the code step (set the app up first if needed).
+  // Correct password: only failed attempts count towards the limit.
+  resetRateLimit('admin-login', ip);
+
+  // Owners confirm each password login with a 6-digit code sent to their email.
   if (requiresTwoFactor(user.role)) {
-    const mode = user.totpEnabledAt ? 'verify' : 'setup';
-    await logAdminAction({ userId: user.id, action: 'login_password_ok', resource: 'auth', ip, details: `two-factor ${mode}` });
-    const res = NextResponse.json({ success: true, twoFactor: mode });
-    res.cookies.set(TWO_FACTOR_COOKIE, createTwoFactorToken(user, mode), sessionCookieOptions(req, TWO_FACTOR_TTL_SECONDS));
+    const { code, token } = createTwoFactorChallenge(user);
+    const sent = await sendLoginCodeEmail({ to: user.email, name: user.name, code });
+    if (!sent) {
+      await logAdminAction({ userId: user.id, action: 'login_failed', resource: 'auth', ip, details: 'login code email not sent' });
+      return NextResponse.json({ error: "Impossible d'envoyer le code de connexion par email. Réessayez dans un instant." }, { status: 503 });
+    }
+    await logAdminAction({ userId: user.id, action: 'login_password_ok', resource: 'auth', ip, details: 'email code sent' });
+    const res = NextResponse.json({ success: true, twoFactor: 'email', sentTo: maskEmail(user.email) });
+    res.cookies.set(TWO_FACTOR_COOKIE, token, sessionCookieOptions(req, TWO_FACTOR_TTL_SECONDS));
     return res;
   }
 

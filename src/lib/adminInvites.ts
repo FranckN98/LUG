@@ -90,11 +90,32 @@ export async function acceptInvite(
 ): Promise<{ email: string; userId: string } | { error: string; status: number }> {
   const formError = validateAccountForm(form);
   if (formError) return { error: formError, status: 400 };
+  return createAccountFromInvite(token, { name: (form.name as string).trim(), passwordHash: await hashPassword(form.password as string) });
+}
 
+/**
+ * Creates the account from an invitation with Google ("Continuer avec Google"):
+ * no password. The Google address must be the invited one.
+ */
+export async function acceptInviteWithGoogle(
+  token: string,
+  identity: { email: string; name: string },
+): Promise<{ email: string; userId: string } | { error: string; status: number }> {
   const { invite, problem } = await findInvite(token);
   if (!invite) return { error: INVITE_PROBLEM_MESSAGES[problem], status: 410 };
+  if (invite.email !== identity.email) {
+    return { error: `Ce compte Google (${identity.email}) n’est pas l’adresse invitée. Choisissez le compte Google de ${invite.email}.`, status: 403 };
+  }
+  return createAccountFromInvite(token, { name: identity.name.slice(0, 100), passwordHash: null });
+}
 
-  const passwordHash = await hashPassword(form.password as string);
+async function createAccountFromInvite(
+  token: string,
+  account: { name: string; passwordHash: string | null },
+): Promise<{ email: string; userId: string } | { error: string; status: number }> {
+  const { invite, problem } = await findInvite(token);
+  if (!invite) return { error: INVITE_PROBLEM_MESSAGES[problem], status: 410 };
+  const { passwordHash } = account;
   try {
     const user = await prisma.$transaction(async (tx) => {
       // Marks the invitation used first, so two submissions can't both succeed.
@@ -105,7 +126,7 @@ export async function acceptInvite(
       if (claimed.count !== 1) throw new Error('invite_already_used');
       if (await tx.adminUser.findUnique({ where: { email: invite.email } })) throw new Error('account_exists');
       return tx.adminUser.create({
-        data: { email: invite.email, name: (form.name as string).trim(), role: invite.role, passwordHash },
+        data: { email: invite.email, name: account.name, role: invite.role, passwordHash },
       });
     });
     await prisma.adminAuditLog.create({

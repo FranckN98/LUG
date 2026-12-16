@@ -76,3 +76,8 @@ export function getClientIp(req: Request): string {
     'unknown'
   );
 }
+
+/** Forgets the attempts of one identifier, e.g. after a successful login, so only failures count. */
+export function resetRateLimit(key: string, id: string): void {
+  buckets.delete(`${key}::${id}`);
+}
