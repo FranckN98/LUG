@@ -227,7 +227,10 @@ export default function AdminShell({
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
       const url = typeof args[0] === 'string' ? args[0] : args[0] instanceof URL ? args[0].href : args[0].url;
-      if (response.status === 403 && url.includes('/api/admin/')) {
+      // Only for something the person did (save, send, delete...). A page that
+      // loads data the role can't read (GET) shows what it can, without an alert.
+      const method = (args[1]?.method ?? (args[0] instanceof Request ? args[0].method : 'GET')).toUpperCase();
+      if (response.status === 403 && url.includes('/api/admin/') && method !== 'GET' && method !== 'HEAD') {
         adminNotify.error("Votre rôle ne permet pas cette action. Demandez à un owner si vous en avez besoin.");
       }
       return response;

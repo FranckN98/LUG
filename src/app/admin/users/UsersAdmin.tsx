@@ -93,7 +93,7 @@ export default function UsersAdmin({
   const roleLabel = (key: string) => {
     const role = roleOf(key);
     if (!role) return key;
-    return role.personalForEmail ? 'Accès sur mesure' : role.name;
+    return role.personalForEmail ? `${role.name} (sur mesure)` : role.name;
   };
   const activeOwners = users.filter((u) => u.role === 'owner' && u.status === 'active').length;
 
@@ -320,7 +320,7 @@ export default function UsersAdmin({
                     {sharedRoles.map((r) => (
                       <option key={r.key} value={r.key} className="bg-[#1a0808]">{r.name}</option>
                     ))}
-                    <option value={CUSTOM} className="bg-[#1a0808]">Accès sur mesure…</option>
+                    <option value={CUSTOM} className="bg-[#1a0808]">Membre Level Up (accès sur mesure)…</option>
                   </select>
                 </div>
                 <button type="submit" disabled={sending} className={`${primaryButton} h-[42px]`}>
@@ -417,7 +417,7 @@ export default function UsersAdmin({
                               <option key={r.key} value={r.key} className="bg-[#1a0808]">{r.name}</option>
                             ))}
                             {ownRole?.personalForEmail && (
-                              <option value={ownRole.key} className="bg-[#1a0808]">Accès sur mesure</option>
+                              <option value={ownRole.key} className="bg-[#1a0808]">Membre Level Up (sur mesure)</option>
                             )}
                           </select>
                           {!isMe && row.role !== 'owner' && (
@@ -528,7 +528,7 @@ export default function UsersAdmin({
 
           {roles.some((r) => r.personalForEmail) && (
             <section className={card}>
-              <h2 className="text-base font-semibold text-white">Accès sur mesure</h2>
+              <h2 className="text-base font-semibold text-white">Membres Level Up (accès sur mesure)</h2>
               <p className="mt-1 text-xs text-white/45">Des accès propres à une seule personne. Modifiez-les depuis l’onglet Utilisateurs.</p>
               <ul className="mt-3 divide-y divide-white/5">
                 {roles

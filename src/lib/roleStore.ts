@@ -12,6 +12,9 @@ import { ALL_PERMISSIONS, defaultPermissionsFor, sanitizePermissions, type Permi
  * roles and personal roles ("Accès sur mesure", one person) only exist as rows.
  */
 
+/** What people with tailor-made access are called (sidebar, emails, lists). */
+export const PERSONAL_ROLE_NAME = 'Membre Level Up';
+
 export type RoleInfo = {
   key: string;
   name: string;
@@ -59,7 +62,7 @@ function fromRow(row: RoleRow): RoleInfo {
   const isOwner = row.key === 'owner';
   return {
     key: row.key,
-    name: row.name,
+    name: row.personalForEmail ? PERSONAL_ROLE_NAME : row.name,
     description: row.description,
     permissions: isOwner ? [...ALL_PERMISSIONS] : parsePermissions(row.permissions),
     isSystem: row.isSystem,

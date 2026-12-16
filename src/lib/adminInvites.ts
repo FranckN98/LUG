@@ -140,7 +140,7 @@ export async function sendInviteEmail(input: { to: string; role: string; link: s
   }
   const from = process.env.NEWSLETTER_FROM_EMAIL ?? 'Level Up in Germany <info@levelupingermany.com>';
   const roleInfo = await getRole(input.role);
-  const role = roleInfo?.personalForEmail ? 'Accès sur mesure' : roleInfo?.name ?? input.role;
+  const role = roleInfo?.name ?? input.role;
   const roleDescription = roleInfo?.personalForEmail ? 'Des accès choisis spécialement pour vous par un owner.' : roleInfo?.description ?? '';
   const inviter = escapeHtml(input.inviterName);
   const html = `<!DOCTYPE html>

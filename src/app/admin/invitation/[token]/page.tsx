@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export default async function InvitationPage({ params }: { params: { token: string } }) {
   const { invite, problem } = await findInvite(params.token);
   const role = invite ? await getRole(invite.role) : null;
-  const roleName = role?.personalForEmail ? 'Accès sur mesure' : role?.name ?? '';
+  const roleName = role?.name ?? '';
   const roleDescription = role?.personalForEmail ? 'Des accès choisis spécialement pour vous par un owner.' : role?.description ?? '';
 
   return (

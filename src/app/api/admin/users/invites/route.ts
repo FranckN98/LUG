@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { authorize } from '@/lib/adminAuth';
-import { createRole, getRole } from '@/lib/roleStore';
+import { createRole, getRole, PERSONAL_ROLE_NAME } from '@/lib/roleStore';
 import { sanitizePermissions } from '@/lib/permissions';
 import { createInvite, inviteLink, normalizeEmail, sendInviteEmail } from '@/lib/adminInvites';
 import { logAdminAction } from '@/lib/auditLog';
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   if (body.permissions !== undefined) {
     const permissions = sanitizePermissions(body.permissions);
     if (permissions.length === 0) return NextResponse.json({ error: 'Cochez au moins un accès.' }, { status: 400 });
-    const created = await createRole({ name: `Accès sur mesure · ${email}`, permissions }, email);
+    const created = await createRole({ name: PERSONAL_ROLE_NAME, permissions }, email);
     if ('error' in created) return NextResponse.json({ error: created.error }, { status: 400 });
     roleKey = created.key;
   } else {

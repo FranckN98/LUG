@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { type AdminUserStatus } from '@/lib/adminRoles';
-import { createRole, getRole, updateRole } from '@/lib/roleStore';
+import { createRole, getRole, updateRole, PERSONAL_ROLE_NAME } from '@/lib/roleStore';
 import { sanitizePermissions } from '@/lib/permissions';
 
 /** The spec requires at least 2 active owners at all times. */
@@ -124,7 +124,7 @@ export async function setUserPermissions(
     return { ok: true, roleKey: current.key };
   }
 
-  const created = await createRole({ name: `Accès sur mesure · ${target.email}`, permissions }, target.email);
+  const created = await createRole({ name: PERSONAL_ROLE_NAME, permissions }, target.email);
   if ('error' in created) return { error: created.error, status: 400 };
   await prisma.adminUser.update({ where: { id: targetId }, data: { role: created.key } });
   return { ok: true, roleKey: created.key };
