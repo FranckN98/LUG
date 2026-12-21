@@ -5,19 +5,19 @@ import type { Locale } from '@/i18n/config';
 import { getBlogCoverImageSrc } from '@/lib/blogCoverImage';
 import { prisma } from '@/lib/prisma';
 import { BlogPostActions } from '@/components/BlogPostActions';
+import { BlogArticleBody, parseBlogMarkdown } from '@/components/BlogArticleContent';
+import { BlogReadingProgress } from '@/components/BlogReadingProgress';
 import { formatReadingTime } from '@/lib/readingTime';
 import { buildPageMetadata } from '@/lib/seo';
 import { pickBlogTranslation } from '@/lib/blogTranslation';
 
-// Always render fresh from the DB so admin edits / new translations appear
-// immediately without redeploy.
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-const backLabel: Record<Locale, string> = {
-  fr: '← Retour au Blog',
-  en: '← Back to Blog',
-  de: '← Zurück zum Blog',
+const COPY: Record<Locale, { back: string; updated: string; contents: string; related: string; readMore: string }> = {
+  fr: { back: '← Retour au Blog', updated: 'Mis à jour le', contents: 'Dans cet article', related: 'À lire aussi', readMore: 'Lire l’article' },
+  en: { back: '← Back to Blog', updated: 'Updated', contents: 'In this article', related: 'Read next', readMore: 'Read story' },
+  de: { back: '← Zurück zum Blog', updated: 'Aktualisiert am', contents: 'In diesem Artikel', related: 'Mehr entdecken', readMore: 'Weiterlesen' },
 };
 
 function buildExcerpt(body: string, max = 180): string {
@@ -31,186 +31,136 @@ function buildExcerpt(body: string, max = 180): string {
   return stripped.slice(0, max).replace(/\s+\S*$/, '') + '…';
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string; id: string }>;
-}): Promise<Metadata> {
+function formatArticleDate(date: Date, locale: Locale) {
+  const localeCode = locale === 'de' ? 'de-DE' : locale === 'en' ? 'en-GB' : 'fr-FR';
+  return new Intl.DateTimeFormat(localeCode, {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'Europe/Berlin',
+  }).format(date);
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
   const loc = (locale === 'de' || locale === 'en' || locale === 'fr' ? locale : 'en') as Locale;
-
-  const post = await prisma.blogPost.findUnique({
-    where: { id },
-    include: { translations: true },
-  }).catch(() => null);
-  if (!post || !post.published) {
-    return buildPageMetadata(loc, `/blog-impact/${id}`, {
-      title: 'Article',
-      description: '',
-      noindex: true,
-    });
+  const post = await prisma.blogPost.findUnique({ where: { id }, include: { translations: true } }).catch(() => null);
+  if (!post || !post.published || (post.publishedAt && post.publishedAt.getTime() > Date.now())) {
+    return buildPageMetadata(loc, `/blog-impact/${id}`, { title: 'Article', description: '', noindex: true });
   }
-
-  const tr = pickBlogTranslation(post, loc);
+  const translation = pickBlogTranslation(post, loc);
   const cover = getBlogCoverImageSrc(post.coverImage);
   return buildPageMetadata(loc, `/blog-impact/${id}`, {
-    title: tr.metaTitle ?? tr.title,
-    description: tr.metaDescription ?? tr.excerpt ?? buildExcerpt(tr.body),
+    title: translation.metaTitle ?? translation.title,
+    description: translation.metaDescription ?? translation.excerpt ?? buildExcerpt(translation.body),
     image: cover ?? undefined,
-    imageAlt: tr.title,
+    imageAlt: translation.title,
   });
 }
 
-export default async function ArticlePage({
-  params,
-}: {
-  params: Promise<{ locale: string; id: string }>;
-}) {
+export default async function ArticlePage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   const loc = (locale === 'de' || locale === 'en' || locale === 'fr' ? locale : 'en') as Locale;
+  const labels = COPY[loc];
+  const post = await prisma.blogPost.findUnique({ where: { id }, include: { translations: true } });
+  if (!post || !post.published || (post.publishedAt && post.publishedAt.getTime() > Date.now())) notFound();
 
-  const post = await prisma.blogPost.findUnique({
-    where: { id },
-    include: { translations: true },
-  });
-  if (!post || !post.published) notFound();
-  // Hide scheduled future posts from the public
-  if (post.publishedAt && post.publishedAt.getTime() > Date.now()) notFound();
-
-  const tr = pickBlogTranslation(post, loc);
-  const paragraphs = tr.body.split('\n').filter(Boolean);
+  const translation = pickBlogTranslation(post, loc);
   const coverImageSrc = getBlogCoverImageSrc(post.coverImage);
-
-  // Render **bold** segments inline. Splits on `**...**` while keeping the matched
-  // groups so we can wrap them in <strong>. Unmatched `**` are left as-is.
-  const renderInline = (text: string) => {
-    const parts = text.split(/(\*\*[^*]+\*\*)/g);
-    return parts.map((part, i) => {
-      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-        return <strong key={i} className="font-semibold text-brand-dark">{part.slice(2, -2)}</strong>;
-      }
-      return <span key={i}>{part}</span>;
-    });
-  };
-
-  // A line is a heading only if the WHOLE line is wrapped in a single pair of `**`
-  // (no other bold markers inside).
-  const isHeadingLine = (p: string) => {
-    if (!p.startsWith('**') || !p.endsWith('**') || p.length <= 4) return false;
-    const inner = p.slice(2, -2);
-    return !inner.includes('**');
-  };
-
-  const getMarkdownHeading = (p: string) => p.match(/^(#{1,3})\s+(.+)$/);
+  const { blocks, headings } = parseBlogMarkdown(translation.body);
+  const publishedDate = post.publishedAt ?? post.createdAt;
+  const hasMeaningfulUpdate = post.updatedAt.getTime() > publishedDate.getTime() + 60_000;
+  const relatedPosts = post.category
+    ? await prisma.blogPost.findMany({
+        where: {
+          id: { not: post.id },
+          category: post.category,
+          published: true,
+          OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }],
+        },
+        orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+        take: 3,
+        include: { translations: true },
+      }).catch(() => [])
+    : [];
 
   return (
-    <div className="overflow-hidden">
-
-      {/* ── HERO ── */}
-      <section data-header-hero className="relative min-h-[42vh] flex items-end overflow-hidden">
-        {coverImageSrc ? (
-          <>
-            <img src={coverImageSrc} alt={tr.title} className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0505] via-[#0d050580] to-transparent" />
-          </>
-        ) : (
-          <>
-            <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
-            <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />
-          </>
-        )}
-
-        {/* Reading time badge over cover */}
-        <span className="absolute top-24 sm:top-28 right-4 sm:right-6 z-20 inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
-          <svg className="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          {formatReadingTime(tr.body, loc)}
-        </span>
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 pt-24 sm:pt-28 w-full">
-          {post.category && (
-            <span className="inline-block mb-4 text-[0.6rem] font-bold uppercase tracking-[0.3em] px-3 py-1 rounded-full bg-accent/85 text-brand-dark shadow-md backdrop-blur-md ring-1 ring-white/15">
-              {post.category}
-            </span>
-          )}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white font-display leading-tight max-w-3xl">
-            {tr.title}
-          </h1>
-          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/50">
-            <span>{post.author}</span>
-            <span aria-hidden>·</span>
-            <span>{new Date(post.publishedAt ?? post.createdAt).toLocaleDateString(loc === 'de' ? 'de-DE' : loc === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-          </p>
-        </div>
-      </section>
-
-      {/* ── CONTENT ── */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-
-          <Link
-            href={`/${loc}/blog-impact`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary mb-10 hover:opacity-75 transition"
-          >
-            {backLabel[loc]}
+    <div className="bg-white text-[#28221d]">
+      <BlogReadingProgress />
+      <header data-header-hero className="bg-[#faf8f4]">
+        <div className="mx-auto max-w-7xl px-4 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28">
+          <Link href={`/${loc}/blog-impact`} className="inline-flex rounded-sm text-sm font-semibold text-[#8c1a1a] underline decoration-[#8c1a1a]/35 underline-offset-4 hover:decoration-[#8c1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
+            {labels.back}
           </Link>
+          <div className="mx-auto mt-10 max-w-4xl">
+            <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold uppercase tracking-[0.16em] text-[#8c1a1a]">
+              {post.category && <span>{post.category}</span>}
+              {post.category && <span aria-hidden="true" className="text-[#b0a698]">/</span>}
+              <span>{formatReadingTime(translation.body, loc)}</span>
+            </div>
+            <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-[#211b17] sm:text-5xl lg:text-6xl">
+              {translation.title}
+            </h1>
+            {translation.excerpt && <p className="mt-6 max-w-3xl text-lg leading-8 text-[#554c43] sm:text-xl">{translation.excerpt}</p>}
+            <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#62594f]">
+              <span className="font-semibold text-[#342a22]">{post.author}</span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={publishedDate.toISOString()}>{formatArticleDate(publishedDate, loc)}</time>
+              {hasMeaningfulUpdate && <>
+                <span aria-hidden="true">·</span>
+                <span>{labels.updated} <time dateTime={post.updatedAt.toISOString()}>{formatArticleDate(post.updatedAt, loc)}</time></span>
+              </>}
+            </div>
+          </div>
+        </div>
+        {coverImageSrc && <figure className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-12">
+          <div className="flex aspect-video items-center justify-center overflow-hidden bg-[#eee9e1]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={coverImageSrc} alt={translation.title} fetchPriority="high" className="h-full max-h-[76vh] w-full object-contain" />
+          </div>
+        </figure>}
+      </header>
 
-          <div className="prose prose-gray max-w-none">
-            {paragraphs.map((p, i) => {
-              const img = p.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-              if (img) {
-                // eslint-disable-next-line @next/next/no-img-element
-                return (
-                  <img
-                    key={i}
-                    src={img[2]}
-                    alt={img[1]}
-                    className="my-6 w-full rounded-xl border border-gray-200"
-                    loading="lazy"
-                  />
-                );
-              }
-              const heading = getMarkdownHeading(p);
-              if (heading) {
-                const [, markers, text] = heading;
-                if (markers.length === 1) {
-                  return <h2 key={i} className="text-2xl font-bold text-brand-dark mt-10 mb-4">{renderInline(text)}</h2>;
-                }
-                if (markers.length === 2) {
-                  return <h3 key={i} className="text-xl font-bold text-brand-dark mt-8 mb-3">{renderInline(text)}</h3>;
-                }
-                return <h4 key={i} className="text-lg font-bold text-brand-dark mt-7 mb-3">{renderInline(text)}</h4>;
-              }
-              if (isHeadingLine(p)) {
-                return <h3 key={i} className="text-lg font-bold text-brand-dark mt-8 mb-3">{p.slice(2, -2)}</h3>;
-              }
-              if (p.startsWith('- ')) {
-                return <li key={i} className="text-gray-600 leading-relaxed ml-4">{renderInline(p.slice(2))}</li>;
-              }
-              return <p key={i} className="text-gray-600 leading-relaxed mb-4">{renderInline(p)}</p>;
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[14rem_minmax(0,46rem)] lg:justify-center lg:gap-16">
+        <aside className="min-w-0 lg:pt-2">
+          {headings.length > 1 && <>
+            <details className="group rounded-lg border-y border-[#ded8cd] py-3 lg:hidden">
+              <summary className="cursor-pointer list-none text-sm font-semibold text-[#362c24] marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8c1a1a]">{labels.contents}<span aria-hidden="true" className="float-right text-[#8c1a1a] group-open:rotate-180">⌄</span></summary>
+              <nav aria-label={labels.contents} className="mt-3 space-y-2 border-l border-[#d6cbbd] pl-3">
+                {headings.map((heading) => <a key={heading.id} href={`#${heading.id}`} className={`block text-sm leading-5 text-[#5b5147] hover:text-[#8c1a1a] ${heading.level === 3 ? 'pl-3' : ''}`}>{heading.text}</a>)}
+              </nav>
+            </details>
+            <div className="sticky top-24 hidden lg:block">
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-[#8c1a1a]">{labels.contents}</p>
+              <nav aria-label={labels.contents} className="space-y-3 border-l border-[#d6cbbd] pl-4">
+                {headings.map((heading) => <a key={heading.id} href={`#${heading.id}`} className={`block text-sm leading-5 text-[#5b5147] hover:text-[#8c1a1a] ${heading.level === 3 ? 'pl-3' : ''}`}>{heading.text}</a>)}
+              </nav>
+            </div>
+          </>}
+        </aside>
+
+        <article className="min-w-0">
+          <div className="max-w-[46rem]">
+            <BlogArticleBody blocks={blocks} />
+          </div>
+          <BlogPostActions postId={post.id} postTitle={translation.title} initialLikes={post.likes} initialShares={post.shares} locale={loc} />
+        </article>
+      </main>
+
+      {relatedPosts.length > 0 && <section className="border-t border-[#ded8cd] bg-[#faf8f4] py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <h2 className="mb-6 font-display text-2xl font-bold text-[#251e19]">{labels.related}</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {relatedPosts.map((related) => {
+              const relatedTranslation = pickBlogTranslation(related, loc);
+              return <Link key={related.id} href={`/${loc}/blog-impact/${related.id}`} className="group border-t-2 border-[#8c1a1a] py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a]">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">{related.category}</p>
+                <h3 className="font-display text-xl font-bold leading-snug text-[#251e19] group-hover:text-[#8c1a1a]">{relatedTranslation.title}</h3>
+                <span className="mt-3 inline-block text-sm font-semibold text-[#8c1a1a]">{labels.readMore} →</span>
+              </Link>;
             })}
           </div>
-
-          <BlogPostActions
-            postId={post.id}
-            postTitle={tr.title}
-            initialLikes={post.likes}
-            initialShares={post.shares}
-            locale={loc}
-          />
-
-          <div className="mt-12 pt-8 border-t border-gray-100">
-            <Link
-              href={`/${loc}/blog-impact`}
-              className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-white px-5 py-2.5 text-sm font-semibold text-primary shadow-sm hover:bg-primary hover:text-white hover:border-primary transition"
-            >
-              {backLabel[loc]}
-            </Link>
-          </div>
-
         </div>
-      </section>
-
+      </section>}
     </div>
   );
 }

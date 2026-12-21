@@ -7,6 +7,8 @@ import type { Locale } from '@/i18n/config';
 import { MediaPicker } from '@/app/admin/components/MediaPicker';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 import { InlineImageInserter, type InlineImageInserterHandle } from './InlineImageInserter';
+import { BlogRichEditor } from './BlogRichEditor';
+import { BlogArticleBody, parseBlogMarkdown } from '@/components/BlogArticleContent';
 
 const CATEGORIES = ['Événements', 'Carrière', 'Études', 'Entrepreneuriat', 'Intégration', 'Impact'];
 
@@ -85,34 +87,50 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
   const [success, setSuccess] = useState(false);
   const [view, setView] = useState<'edit' | 'preview'>('edit');
   const [draftRestored, setDraftRestored] = useState(false);
+  const [localDraftRecovery, setLocalDraftRecovery] = useState<BlogPostFormValues | null>(null);
+  const [draftSaveState, setDraftSaveState] = useState<'saving' | 'saved' | 'failed'>('saved');
+  const [coverResolution, setCoverResolution] = useState<{ width: number; height: number } | null>(null);
   const [activeLocale, setActiveLocale] = useState<Locale>('fr');
   const initialRef = useRef<BlogPostFormValues>(initial ?? DEFAULT_VALUES);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const imageInserterRef = useRef<InlineImageInserterHandle | null>(null);
+  const draftKey = mode === 'new' ? DRAFT_KEY : `${DRAFT_KEY}-${postId}`;
 
-  // ── Draft auto-save (new only) ──
+  // ── Local draft recovery ──
   useEffect(() => {
-    if (mode !== 'new') return;
     try {
-      const raw = localStorage.getItem(DRAFT_KEY);
+      const raw = localStorage.getItem(draftKey);
       if (raw) {
         const draft = JSON.parse(raw) as BlogPostFormValues;
         const hasContent = LOCALES.some((l) => draft?.translations?.[l]?.title || draft?.translations?.[l]?.body);
         if (hasContent) {
-          setForm(draft);
-          setDraftRestored(true);
+          if (mode === 'new') {
+            setForm(draft);
+            setDraftRestored(true);
+          } else {
+            setLocalDraftRecovery(draft);
+          }
         }
       }
     } catch {/* ignore */}
-  }, [mode]);
+  }, [draftKey, mode]);
 
+  // Device-local recovery protects work without ever changing publication state.
   useEffect(() => {
-    if (mode !== 'new') return;
+    if (localDraftRecovery) {
+      setDraftSaveState('saved');
+      return;
+    }
+    setDraftSaveState('saving');
     const t = setTimeout(() => {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); } catch {/* ignore */}
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(form));
+        setDraftSaveState('saved');
+      } catch {
+        setDraftSaveState('failed');
+      }
     }, 400);
     return () => clearTimeout(t);
-  }, [form, mode]);
+  }, [draftKey, form, localDraftRecovery]);
 
   // ── Dirty tracking ──
   const isDirty = useMemo(() => {
@@ -135,7 +153,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
     const text = currentTr.body.trim();
     const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
     const chars = currentTr.body.length;
-    const minutes = Math.max(1, Math.round(words / 200));
+    const minutes = Math.max(1, Math.ceil(words / 200));
     return { words, chars, minutes };
   }, [currentTr.body]);
 
@@ -179,6 +197,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
   }, [activeLocale, form.translations, getPreferredSourceLocale]);
 
   const updateShared = <K extends Exclude<keyof BlogPostFormValues, 'translations'>>(field: K, value: BlogPostFormValues[K]) => {
+    if (field === 'coverImage') setCoverResolution(null);
     setForm((f) => ({ ...f, [field]: value }));
   };
 
@@ -192,72 +211,9 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
     }));
   };
 
-  // ── Formatting helpers (operate on textarea selection in active locale) ──
-  const applyFormat = useCallback((kind: 'h1' | 'h2' | 'h3' | 'bold' | 'italic' | 'list' | 'paragraph') => {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const value = ta.value;
-    const selected = value.slice(start, end);
-
-    let replacement = selected;
-    let cursorOffset = 0;
-
-    if (kind === 'h1' || kind === 'h2' || kind === 'h3') {
-      const prefix = kind === 'h1' ? '# ' : kind === 'h2' ? '## ' : '### ';
-      const lines = (selected || 'Titre de section').split('\n');
-      replacement = lines.map((line) => line.replace(/^#{1,3}\s+/, prefix)).join('\n');
-      cursorOffset = replacement.length;
-    } else if (kind === 'bold') {
-      const text = selected || 'texte';
-      replacement = `**${text}**`;
-      cursorOffset = replacement.length;
-    } else if (kind === 'italic') {
-      const text = selected || 'texte';
-      replacement = `*${text}*`;
-      cursorOffset = replacement.length;
-    } else if (kind === 'list') {
-      const lines = (selected || 'Élément 1\nÉlément 2').split('\n');
-      replacement = lines.map((l) => (l.startsWith('- ') ? l : `- ${l}`)).join('\n');
-      cursorOffset = replacement.length;
-    } else if (kind === 'paragraph') {
-      replacement = `${selected}\n\n`;
-      cursorOffset = replacement.length;
-    }
-
-    const next = value.slice(0, start) + replacement + value.slice(end);
-    updateTr(activeLocale, 'body', next);
-    requestAnimationFrame(() => {
-      const ta2 = textareaRef.current;
-      if (!ta2) return;
-      ta2.focus();
-      const pos = start + cursorOffset;
-      ta2.setSelectionRange(pos, pos);
-    });
-  }, [activeLocale]);
-
-  const insertImageMarkdown = useCallback((url: string, alt: string) => {
-    const ta = textareaRef.current;
-    const safeAlt = (alt || 'image').replace(/[\[\]]/g, '');
-    const snippet = `\n![${safeAlt}](${url})\n`;
-    if (!ta) {
-      updateTr(activeLocale, 'body', currentTr.body + snippet);
-      return;
-    }
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const value = ta.value;
-    const next = value.slice(0, start) + snippet + value.slice(end);
-    updateTr(activeLocale, 'body', next);
-    requestAnimationFrame(() => {
-      const ta2 = textareaRef.current;
-      if (!ta2) return;
-      ta2.focus();
-      const pos = start + snippet.length;
-      ta2.setSelectionRange(pos, pos);
-    });
-  }, [activeLocale, currentTr.body]);
+  const insertImage = useCallback((url: string, alt: string, caption: string) => {
+    window.dispatchEvent(new CustomEvent('blog-editor-insert-image', { detail: { url, alt, caption } }));
+  }, []);
 
   // ── Copy from another locale ──
   const copyFromLocale = (source: Locale) => {
@@ -340,6 +296,11 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
     e?.preventDefault();
     if (saving) return;
 
+    if (form.published && !initialRef.current.published) {
+      const confirmed = window.confirm('Confirmer la publication ? L’article sera visible publiquement après son enregistrement.');
+      if (!confirmed) return;
+    }
+
     // At least one fully-filled locale required.
     const filled = LOCALES.filter((l) => form.translations[l].title.trim() && form.translations[l].body.trim());
     if (!filled.length) {
@@ -377,15 +338,25 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
       translations: translationsPayload,
     };
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      setSaving(false);
+      setError('Connexion impossible. Votre brouillon reste enregistré sur cet appareil.');
+      setDraftSaveState('failed');
+      adminNotify.error('Connexion impossible. Le brouillon local est conservé.');
+      return;
+    }
     setSaving(false);
     if (res.ok) {
+      try { localStorage.removeItem(draftKey); } catch {/* ignore */}
+      setDraftSaveState('saved');
       if (mode === 'new') {
-        try { localStorage.removeItem(DRAFT_KEY); } catch {/* ignore */}
         adminNotify.success('Article créé avec succès.');
         router.push('/admin/blog');
         router.refresh();
@@ -401,7 +372,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
       setError(msg);
       adminNotify.error(msg);
     }
-  }, [form, mode, postId, router, saving]);
+  }, [draftKey, form, mode, postId, router, saving]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -415,9 +386,16 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
   }, [handleSubmit]);
 
   const discardDraft = () => {
-    try { localStorage.removeItem(DRAFT_KEY); } catch {/* ignore */}
+    try { localStorage.removeItem(draftKey); } catch {/* ignore */}
     setForm(DEFAULT_VALUES);
     setDraftRestored(false);
+  };
+
+  const restoreLocalDraft = () => {
+    if (!localDraftRecovery) return;
+    setForm(localDraftRecovery);
+    setLocalDraftRecovery(null);
+    setDraftRestored(mode === 'new');
   };
 
   const inputCls =
@@ -425,6 +403,9 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
 
   const headerLabel = mode === 'new' ? 'Nouveau' : 'Modifier';
   const headerTitle = mode === 'new' ? 'Créer un article' : "Éditer l'article";
+  const coverIsLowResolution = coverResolution !== null && (
+    coverResolution.width < 500 || coverResolution.height < 500 || coverResolution.width * coverResolution.height < 750_000
+  );
 
   return (
     <div className="max-w-4xl px-4 py-5 sm:px-6 sm:py-6 lg:p-8 pb-32">
@@ -439,7 +420,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent/70">{headerLabel}</p>
           <h1 className="text-xl font-bold text-white sm:text-2xl truncate">{headerTitle}</h1>
         </div>
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="flex items-center gap-2">
           {isDirty && !saving && !success && (
             <span className="text-[0.65rem] font-bold uppercase tracking-wider px-2 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300">
               Non sauvegardé
@@ -455,6 +436,15 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
               ✓ À jour
             </span>
           )}
+          {!saving && isDirty && draftSaveState === 'saved' && (
+            <span aria-live="polite" className="text-[0.65rem] font-semibold text-white/55">Brouillon sauvegardé sur cet appareil</span>
+          )}
+          {!saving && draftSaveState === 'saving' && (
+            <span aria-live="polite" className="text-[0.65rem] font-semibold text-white/55">Enregistrement du brouillon…</span>
+          )}
+          {!saving && draftSaveState === 'failed' && (
+            <span aria-live="assertive" className="text-[0.65rem] font-semibold text-red-300">Échec de la sauvegarde locale</span>
+          )}
         </div>
       </div>
 
@@ -469,6 +459,15 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
           >
             Effacer le brouillon
           </button>
+        </div>
+      )}
+      {localDraftRecovery && (
+        <div className="mb-5 flex flex-col gap-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+          <span>Un brouillon local plus récent a été trouvé. Le contenu publié n’a pas été modifié.</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={restoreLocalDraft} className="rounded-lg border border-amber-400/40 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-400/10">Restaurer</button>
+            <button type="button" onClick={() => { localStorage.removeItem(draftKey); setLocalDraftRecovery(null); }} className="rounded-lg border border-white/15 px-3 py-1.5 font-semibold text-white/65 hover:bg-white/5">Ignorer</button>
+          </div>
         </div>
       )}
 
@@ -513,9 +512,14 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
             <img
               src={form.coverImage}
               alt="Aperçu de couverture"
-              className="h-40 w-full object-cover sm:h-56"
+              className="h-40 w-full bg-black/20 object-contain sm:h-56"
+              onLoad={(e) => setCoverResolution({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
             />
+            {coverResolution && <p className={`px-3 py-2 text-xs ${coverIsLowResolution ? 'text-amber-300' : 'text-white/45'}`}>
+              {coverResolution.width} × {coverResolution.height} px
+              {coverIsLowResolution && ' — résolution limitée : cette image peut paraître floue en grand format.'}
+            </p>}
           </div>
         )}
 
@@ -641,6 +645,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
 
           {/* ── Body editor (per-locale) ── */}
           <div>
+            <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-accent/70">Contenu</p>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-semibold text-white/50 uppercase tracking-wider">
                 Contenu — {LOCALE_LABELS[activeLocale]} *
@@ -665,33 +670,13 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
 
             {view === 'edit' ? (
               <>
-                <div className="flex flex-wrap items-center gap-1 rounded-t-xl border border-b-0 border-white/10 bg-white/[0.04] px-2 py-1.5">
-                  <ToolbarBtn label="H1" title="Titre de section (# texte)" onClick={() => applyFormat('h1')} />
-                  <ToolbarBtn label="H2" title="Sous-titre (## texte)" onClick={() => applyFormat('h2')} />
-                  <ToolbarBtn label="H3" title="Sous-sous-titre (### texte)" onClick={() => applyFormat('h3')} />
-                  <ToolbarBtn label="B" title="Gras (**texte**)" bold onClick={() => applyFormat('bold')} />
-                  <ToolbarBtn label="I" title="Italique (*texte*)" italic onClick={() => applyFormat('italic')} />
-                  <ToolbarBtn label="• Liste" title="Liste à puces (- élément)" onClick={() => applyFormat('list')} />
-                  <ToolbarBtn label="¶" title="Nouveau paragraphe" onClick={() => applyFormat('paragraph')} />
-                  <ToolbarBtn
-                    label="🖼 Image"
-                    title="Insérer une image (upload ou médiathèque)"
-                    onClick={() => imageInserterRef.current?.open()}
-                  />
-                  <span className="ml-auto text-[0.65rem] text-white/30 px-1">
-                    {stats.words} mots · ~{stats.minutes} min
-                  </span>
-                </div>
-                <textarea
-                  ref={textareaRef}
+                <BlogRichEditor
                   value={currentTr.body}
-                  onChange={(e) => updateTr(activeLocale, 'body', e.target.value)}
-                  rows={18}
-                  placeholder={`Écrivez votre article ici…\n\n# Titre de section\nUn paragraphe de texte.\n\n## Sous-titre\n\n- Premier point\n- Deuxième point`}
-                  className="w-full rounded-b-xl bg-white/[0.06] border border-white/10 text-white placeholder-white/25 px-4 py-3 text-sm leading-relaxed font-mono focus:outline-none focus:border-accent/40 focus:bg-white/[0.09] transition resize-y"
+                  onChange={(markdown) => updateTr(activeLocale, 'body', markdown)}
+                  onRequestImage={() => imageInserterRef.current?.open()}
                 />
-                <p className="mt-1.5 text-[0.65rem] text-white/30">
-                  Mise en forme : <code className="text-white/50"># Titre</code>, <code className="text-white/50">## Sous-titre</code>, <code className="text-white/50">### Niveau 3</code> · <code className="text-white/50">**gras**</code> · <code className="text-white/50">*italique*</code> · <code className="text-white/50">- élément</code> = liste · <code className="text-white/50">![alt](url)</code> = image
+                <p className="mt-2 text-[0.7rem] text-white/45">
+                  {stats.words} mots · environ {stats.minutes} min de lecture. Les styles restent cohérents sur le site ; les articles existants sont conservés.
                 </p>
               </>
             ) : (
@@ -818,7 +803,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
         <div className="h-2" />
       </form>
 
-      <InlineImageInserter ref={imageInserterRef} onInsert={insertImageMarkdown} />
+      <InlineImageInserter ref={imageInserterRef} onInsert={insertImage} />
 
       {/* ── Sticky save bar ── */}
       <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#0a0606]/95 backdrop-blur supports-[backdrop-filter]:bg-[#0a0606]/80">
@@ -856,81 +841,17 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
 
 // ── Subcomponents ──
 
-function ToolbarBtn({
-  label, title, onClick, bold, italic,
-}: { label: string; title: string; onClick: () => void; bold?: boolean; italic?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      className={`min-w-[34px] h-7 rounded-md border border-white/8 bg-white/[0.03] px-2 text-xs text-white/65 transition hover:bg-white/10 hover:text-white focus:outline-none ${bold ? 'font-bold' : ''} ${italic ? 'italic' : ''}`}
-    >
-      {label}
-    </button>
-  );
-}
-
 function BlogPreview({ body, title }: { body: string; title: string }) {
-  const paragraphs = body.split('\n').filter(Boolean);
+  const { blocks } = parseBlogMarkdown(body);
   return (
     <div className="rounded-xl border border-white/10 bg-white px-5 py-6 sm:px-8 sm:py-8 max-h-[600px] overflow-y-auto">
       {title && (
         <h2 className="text-xl sm:text-2xl font-bold text-[#1a0a0a] leading-tight mb-5">{title}</h2>
       )}
-      {paragraphs.length === 0 && (
+      {blocks.length === 0 && (
         <p className="text-gray-400 text-sm italic">L&apos;aperçu apparaîtra ici…</p>
       )}
-      <div className="prose prose-sm max-w-none">
-        {paragraphs.map((p, i) => {
-          const img = p.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-          if (img) {
-            // eslint-disable-next-line @next/next/no-img-element
-            return <img key={i} src={img[2]} alt={img[1]} className="my-4 w-full rounded-lg border border-gray-200" />;
-          }
-          const heading = p.match(/^(#{1,3})\s+(.+)$/);
-          if (heading) {
-            const [, markers, text] = heading;
-            if (markers.length === 1) {
-              return <h2 key={i} className="text-xl font-bold text-[#1a0a0a] mt-8 mb-3">{renderInline(text)}</h2>;
-            }
-            if (markers.length === 2) {
-              return <h3 key={i} className="text-lg font-bold text-[#1a0a0a] mt-7 mb-2.5">{renderInline(text)}</h3>;
-            }
-            return <h4 key={i} className="text-base font-bold text-[#1a0a0a] mt-6 mb-2">{renderInline(text)}</h4>;
-          }
-          if (p.startsWith('**') && p.endsWith('**') && !p.slice(2, -2).includes('**')) {
-            return <h3 key={i} className="text-base font-bold text-[#1a0a0a] mt-6 mb-2">{p.replace(/\*\*/g, '')}</h3>;
-          }
-          if (p.startsWith('- ')) {
-            return <li key={i} className="text-gray-700 leading-relaxed ml-5 list-disc">{renderInline(p.slice(2))}</li>;
-          }
-          return <p key={i} className="text-gray-700 leading-relaxed mb-3">{renderInline(p)}</p>;
-        })}
-      </div>
+      <div className="text-[#3f3933]"><BlogArticleBody blocks={blocks} /></div>
     </div>
-  );
-}
-
-function renderInline(text: string): React.ReactNode {
-  const parts: Array<{ type: 'b' | 'i' | 't'; v: string }> = [];
-  let rest = text;
-  const re = /(\*\*[^*]+\*\*|\*[^*]+\*)/;
-  while (rest.length) {
-    const m = rest.match(re);
-    if (!m || m.index === undefined) {
-      parts.push({ type: 't', v: rest });
-      break;
-    }
-    if (m.index > 0) parts.push({ type: 't', v: rest.slice(0, m.index) });
-    const tok = m[0];
-    if (tok.startsWith('**')) parts.push({ type: 'b', v: tok.slice(2, -2) });
-    else parts.push({ type: 'i', v: tok.slice(1, -1) });
-    rest = rest.slice(m.index + tok.length);
-  }
-  return parts.map((p, i) =>
-    p.type === 'b' ? <strong key={i}>{p.v}</strong>
-    : p.type === 'i' ? <em key={i}>{p.v}</em>
-    : <span key={i}>{p.v}</span>
   );
 }

@@ -15,7 +15,7 @@ export type InlineImageInserterHandle = {
 };
 
 type Props = {
-  onInsert: (url: string, alt: string) => void;
+  onInsert: (url: string, alt: string, caption: string) => void;
 };
 
 type MediaItem = {
@@ -35,6 +35,7 @@ export const InlineImageInserter = forwardRef<InlineImageInserterHandle, Props>(
     const [error, setError] = useState('');
     const [pendingUrl, setPendingUrl] = useState('');
     const [pendingAlt, setPendingAlt] = useState('');
+    const [pendingCaption, setPendingCaption] = useState('');
     const [library, setLibrary] = useState<MediaItem[]>([]);
     const [libraryLoading, setLibraryLoading] = useState(false);
     const [showLibrary, setShowLibrary] = useState(false);
@@ -48,6 +49,7 @@ export const InlineImageInserter = forwardRef<InlineImageInserterHandle, Props>(
         setError('');
         setPendingUrl('');
         setPendingAlt('');
+        setPendingCaption('');
         setShowLibrary(false);
       },
     }));
@@ -127,7 +129,7 @@ export const InlineImageInserter = forwardRef<InlineImageInserterHandle, Props>(
 
     function confirmInsert() {
       if (!pendingUrl) return;
-      onInsert(pendingUrl, pendingAlt.trim());
+      onInsert(pendingUrl, pendingAlt.trim(), pendingCaption.trim());
       setOpen(false);
     }
 
@@ -329,6 +331,18 @@ export const InlineImageInserter = forwardRef<InlineImageInserterHandle, Props>(
                   <p className="mt-1.5 text-[0.65rem] text-white/30">
                     Décrit l&apos;image pour les lecteurs d&apos;écran et les moteurs de recherche.
                   </p>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-white/50 uppercase tracking-wider mb-2">
+                    Légende ou crédit (facultatif)
+                  </label>
+                  <input
+                    type="text"
+                    value={pendingCaption}
+                    onChange={(e) => setPendingCaption(e.target.value)}
+                    placeholder="Ex. Photo : nom de la personne / source"
+                    className="w-full rounded-xl bg-white/[0.06] border border-white/10 text-white placeholder-white/25 px-4 py-3 text-sm focus:outline-none focus:border-accent/40 transition"
+                  />
                 </div>
               </div>
             )}

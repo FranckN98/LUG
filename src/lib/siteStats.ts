@@ -115,12 +115,6 @@ const DEFAULT_STATS: DefaultStat[] = [
   },
 ];
 
-function pickLabel(loc: Locale, row: { labelDe: string; labelEn: string; labelFr: string }): string {
-  if (loc === 'fr') return row.labelFr || row.labelEn;
-  if (loc === 'de') return row.labelDe || row.labelEn;
-  return row.labelEn;
-}
-
 /**
  * Seeds default KPI rows for a given page if none exist. Idempotent.
  */
@@ -164,34 +158,11 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
       where: { page: 'home', isActive: true },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
-    if (rows.length === 0) return null;
-    return rows.map((r) => {
-      const isLegacyPartnerKpi = [r.labelDe, r.labelEn, r.labelFr].some((label) =>
-        ['Mobilisierte Partner', 'Partners mobilised', 'Partners mobilized', 'Partenaires mobilisés'].includes(label.trim()),
-      );
-      if (isLegacyPartnerKpi) {
-        return {
-          value: 30,
-          suffix: '',
-          label: loc === 'fr' ? 'Exposants' : loc === 'de' ? 'Aussteller' : 'Exhibitors',
-          complement: '',
-          icon: 'storefront',
-        };
-      }
-      const isParticipantKpi = [r.labelDe, r.labelEn, r.labelFr].some((label) =>
-        ['Versammelte Teilnehmende', 'Participants gathered', 'Participants réunis'].includes(label.trim()),
-      );
-      if (isParticipantKpi) {
-        return {
-          value: 380,
-          suffix: r.suffix ?? '',
-          label: loc === 'fr' ? 'Participants réunis' : loc === 'de' ? 'Versammelte Teilnehmende' : 'Participants gathered',
-          complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
-          icon: r.icon ?? 'users',
-        };
-      }
+    const valuedRows = rows.filter((row) => row.valueNumber !== null);
+    if (valuedRows.length === 0) return null;
+    return valuedRows.map((r) => {
       return {
-        value: r.valueNumber ?? 0,
+        value: r.valueNumber!,
         suffix: r.suffix ?? '',
         label: loc === 'fr' ? r.labelFr : loc === 'de' ? r.labelDe : r.labelEn,
         complement: loc === 'fr' ? r.complementFr ?? '' : loc === 'de' ? r.complementDe ?? '' : r.complementEn ?? '',
