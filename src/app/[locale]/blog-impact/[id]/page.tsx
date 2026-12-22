@@ -86,7 +86,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
   return (
     <div className="bg-white text-[#28221d]">
       <BlogReadingProgress />
-      <header data-header-hero className="bg-[#faf8f4]">
+      <header className="bg-[#faf8f4]">
         <div className="mx-auto max-w-7xl px-4 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28">
           <Link href={`/${loc}/blog-impact`} className="inline-flex rounded-sm text-sm font-semibold text-[#8c1a1a] underline decoration-[#8c1a1a]/35 underline-offset-4 hover:decoration-[#8c1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
             {labels.back}

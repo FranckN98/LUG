@@ -12,7 +12,6 @@ import navLogoImage from '@/assets/lug-mark-nobg.png';
 
 type HeaderSurface = { color: string; dark: boolean };
 
-const DEFAULT_HEADER_SURFACE: HeaderSurface = { color: 'rgb(20, 12, 12)', dark: true };
 const LIGHT_HEADER_SURFACE: HeaderSurface = { color: 'rgb(255, 255, 255)', dark: false };
 
 function parseCssColors(value: string): Array<{ r: number; g: number; b: number; a: number }> {
@@ -100,7 +99,7 @@ function Logo({ logoUrl, darkSurface }: { logoUrl?: string | null; darkSurface: 
         <img
           src={logoSrc}
           alt="Level Up in Germany"
-          className={`relative origin-left scale-[1.11] transition-[filter] duration-500 ${error ? 'hidden' : ''}`}
+          className={`relative origin-left scale-[1.11] ${darkSurface && !isDefaultLogo ? 'rounded bg-white p-1' : ''} ${error ? 'hidden' : ''}`}
           style={{ filter: darkSurface && isDefaultLogo ? 'brightness(0) invert(1) drop-shadow(0 1px 5px rgba(0,0,0,.35))' : undefined }}
           width={120}
           height={120}
@@ -126,7 +125,7 @@ const navItems: { href: string; de: string; en: string; fr: string }[] = [
 ];
 
 // Header CTA color variants — solid pill buttons over both light navbar and transparent hero.
-function headerBtnColorCls(variant?: string | null): string {
+function headerBtnColorCls(variant: string | null | undefined, darkSurface: boolean): string {
   switch (variant) {
     case 'yellow':
       return 'bg-accent text-white shadow-accent/20 hover:bg-accent-light hover:shadow-accent/25';
@@ -137,9 +136,13 @@ function headerBtnColorCls(variant?: string | null): string {
     case 'black':
       return 'bg-[#0f0606] text-white shadow-black/25 hover:bg-[#1a1010]';
     case 'outline-white':
-      return 'bg-transparent text-white border-2 border-white hover:bg-white hover:text-[#0f0606]';
+      return darkSurface
+        ? 'bg-transparent text-white border-2 border-white hover:bg-white hover:text-[#0f0606]'
+        : 'bg-transparent text-[#0f0606] border-2 border-[#0f0606] hover:bg-[#0f0606] hover:text-white';
     case 'outline-red':
-      return 'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white';
+      return darkSurface
+        ? 'bg-transparent text-white border-2 border-white hover:bg-white hover:text-[#0f0606]'
+        : 'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white';
     case 'red':
     default:
       return 'bg-primary text-white shadow-primary/20 hover:bg-primary-light hover:shadow-primary/25';
@@ -169,30 +172,34 @@ export function Header({
     headerSponsorColorVariant?: string | null;
   } | null;
 }) {
-  const pathname = usePathname();
-  const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
-  const startsWithDarkHero =
-    isHomePage ||
-    pathname.startsWith(`/${locale}/events`) ||
-    pathname.startsWith(`/${locale}/partners`) ||
-    pathname.startsWith(`/${locale}/blog-impact`) ||
-    pathname.startsWith(`/${locale}/become-a-speaker`) ||
-    isWhoWeArePathname(pathname);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [surface, setSurface] = useState<HeaderSurface>(() =>
-    startsWithDarkHero ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE,
-  );
-  const [isHeroSurface, setIsHeroSurface] = useState(startsWithDarkHero);
+  const [surface, setSurface] = useState<HeaderSurface>(LIGHT_HEADER_SURFACE);
+  const [isHeroSurface, setIsHeroSurface] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const updateSurface = useCallback(() => {
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
-    const hero = document.querySelector('[data-header-hero], [aria-label="Hero carousel"]');
+    const hero = document.querySelector<HTMLElement>('[data-header-hero][data-header-contrast], [aria-label="Hero carousel"][data-header-contrast]');
     const heroBounds = hero?.getBoundingClientRect();
-    setIsHeroSurface(Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0));
     if (menuOpen) return;
 
-    const sampleY = Math.min(window.innerHeight - 1, Math.ceil(headerHeight + 2));
+    // A hero must explicitly state which foreground treatment contrasts with
+    // its actual pixels. Do not infer this from scroll direction or route name.
+    const heroCoversHeader = Boolean(
+      heroBounds && heroBounds.top <= 0 && heroBounds.bottom >= headerHeight && heroBounds.height >= headerHeight,
+    );
+    if (heroCoversHeader && hero) {
+      setIsHeroSurface(true);
+      setSurface({ color: 'transparent', dark: hero.dataset.headerContrast === 'light' });
+      return;
+    }
+    setIsHeroSurface(false);
+
+    // Sample behind the middle of the fixed navigation, not beneath it. The
+    // previous below-header sample could describe a different section than
+    // the one actually visible through a transparent bar.
+    const sampleY = Math.max(0, Math.min(window.innerHeight - 1, Math.floor(headerHeight / 2)));
     const surfaces: HeaderSurface[] = [];
     for (const fraction of [0.18, 0.5, 0.82]) {
       const sample = document
@@ -219,13 +226,9 @@ export function Header({
   }, [menuOpen]);
 
   useLayoutEffect(() => {
-    setSurface(startsWithDarkHero ? DEFAULT_HEADER_SURFACE : LIGHT_HEADER_SURFACE);
-    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 88;
-    const hero = document.querySelector('[data-header-hero], [aria-label="Hero carousel"]');
-    const heroBounds = hero?.getBoundingClientRect();
-    setIsHeroSurface(Boolean(heroBounds && heroBounds.top < headerHeight && heroBounds.bottom > 0));
+    setSurface(LIGHT_HEADER_SURFACE);
     updateSurface();
-  }, [pathname, startsWithDarkHero, updateSurface]);
+  }, [pathname, updateSurface]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -248,9 +251,9 @@ export function Header({
   }, [pathname, updateSurface]);
 
   const transparentHero = isHeroSurface;
-  const darkSurface = menuOpen ? false : transparentHero ? true : surface.dark;
+  const darkSurface = menuOpen ? false : surface.dark;
   const headerStyle: React.CSSProperties = menuOpen
-    ? { backgroundColor: 'rgba(255, 255, 255, 0.97)' }
+    ? { backgroundColor: 'rgb(255, 255, 255)' }
     : transparentHero
       ? { backgroundColor: 'transparent' }
       : { backgroundColor: surface.color };
@@ -274,21 +277,22 @@ export function Header({
       : locale === 'fr'
         ? siteConfig?.headerSponsorLabelFr || 'Sponsor / Don'
         : siteConfig?.headerSponsorLabelEn || 'Sponsor / Donate';
-  const joinBtnCls = headerBtnColorCls(siteConfig?.headerJoinColorVariant);
-  const sponsorBtnCls = headerBtnColorCls(siteConfig?.headerSponsorColorVariant);
+  const joinBtnCls = headerBtnColorCls(siteConfig?.headerJoinColorVariant, darkSurface);
+  const sponsorBtnCls = headerBtnColorCls(siteConfig?.headerSponsorColorVariant, darkSurface);
   const getLabel = (item: (typeof navItems)[0]) => item[locale];
   return (
     <header
       ref={headerRef}
+      data-header-surface={menuOpen ? 'light' : transparentHero ? 'transparent' : surface.dark ? 'dark' : 'light'}
       style={headerStyle}
-      className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter,color] duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-50 border-b ${
         menuOpen
-          ? 'border-gray-200/80 bg-white/95 shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
+          ? 'border-gray-200/80 bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06),0_4px_24px_-4px_rgba(0,0,0,0.08)]'
           : transparentHero
             ? 'border-transparent shadow-none backdrop-blur-none'
             : darkSurface
-                    ? 'border-transparent shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)] backdrop-blur-xl'
-                    : 'border-transparent shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)] backdrop-blur-xl'
+                    ? 'border-transparent shadow-[0_1px_0_0_rgba(0,0,0,0.08),0_4px_24px_-4px_rgba(0,0,0,0.16)]'
+                    : 'border-transparent shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_24px_-4px_rgba(0,0,0,0.08)]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -356,7 +360,7 @@ export function Header({
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`p-2 rounded-lg transition-colors ${darkSurface && !menuOpen ? 'text-white hover:bg-white/20' : 'text-gray-600 hover:bg-gray-100'}`}
+              className={`p-2 rounded-lg ${darkSurface && !menuOpen ? 'text-white hover:bg-white/20' : 'text-gray-700 hover:bg-gray-100'}`}
               aria-label="Menu"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

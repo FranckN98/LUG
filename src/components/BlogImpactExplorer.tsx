@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getBlogCoverImageSrc } from '@/lib/blogCoverImage';
 import type { Locale } from '@/i18n/config';
@@ -22,18 +22,18 @@ type Props = {
   locale: Locale;
   posts: BlogListingItem[];
   labels: {
-    search: string;
-    searchPlaceholder: string;
     all: string;
     featured: string;
     readMore: string;
     noResults: string;
     clear: string;
     archive: string;
+    openImage: string;
   };
 };
 
 const DATE_LOCALE: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE' };
+const CLOSE_LABEL: Record<Locale, string> = { fr: 'Fermer l’image', en: 'Close image', de: 'Bild schließen' };
 
 function displayDate(post: BlogListingItem, locale: Locale) {
   return new Date(post.publishedAt ?? post.createdAt).toLocaleDateString(DATE_LOCALE[locale], {
@@ -41,115 +41,127 @@ function displayDate(post: BlogListingItem, locale: Locale) {
   });
 }
 
+function ZoomButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    title={label}
+    className="absolute bottom-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#1d1713]/85 text-white shadow-sm ring-1 ring-white/70 transition hover:bg-[#8c1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+  >
+    <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <circle cx="10.8" cy="10.8" r="6.5" strokeWidth="1.8" /><path d="m16 16 4 4M10.8 7.8v6m-3-3h6" strokeWidth="1.8" />
+    </svg>
+  </button>;
+}
+
 export function BlogImpactExplorer({ locale, posts, labels }: Props) {
-  const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
+  const [selectedImage, setSelectedImage] = useState<{ src: string; alt: string } | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const categories = useMemo(
     () => Array.from(new Set(posts.map((post) => post.category?.trim()).filter((value): value is string => !!value))),
     [posts],
   );
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase(locale);
-    return posts.filter((post) => {
-      const matchesCategory = !category || post.category === category;
-      const haystack = `${post.title} ${post.excerpt} ${post.category ?? ''} ${post.author}`.toLocaleLowerCase(locale);
-      return matchesCategory && (!needle || haystack.includes(needle));
-    });
-  }, [category, locale, posts, query]);
-
+  const filtered = useMemo(
+    () => posts.filter((post) => !category || post.category === category),
+    [category, posts],
+  );
   const featured = filtered[0];
   const morePosts = filtered.slice(1);
 
+  useEffect(() => {
+    if (!selectedImage) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedImage(null);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [selectedImage]);
+
   return (
     <div>
-      <div className="mb-10 flex flex-col gap-5 border-b border-[#ded8cd] pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex-1">
-          <label htmlFor="blog-search" className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-[#61584e]">
-            {labels.search}
-          </label>
-          <div className="flex max-w-xl items-center gap-3 border-b-2 border-[#8c1a1a] py-2 focus-within:border-[#b52828]">
-            <svg aria-hidden="true" className="h-5 w-5 shrink-0 text-[#8c1a1a]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <circle cx="11" cy="11" r="7" strokeWidth="1.8" /><path d="m16 16 4 4" strokeWidth="1.8" />
-            </svg>
-            <input
-              id="blog-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={labels.searchPlaceholder}
-              className="min-w-0 flex-1 bg-transparent text-base text-[#231c17] outline-none placeholder:text-[#81786e]"
-            />
-            {query && <button type="button" onClick={() => setQuery('')} className="text-sm font-semibold text-[#8c1a1a] hover:underline">{labels.clear}</button>}
-          </div>
-        </div>
-        {categories.length > 0 && (
-          <nav aria-label={labels.archive} className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setCategory('')} aria-pressed={!category} className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${!category ? 'border-[#8c1a1a] bg-[#8c1a1a] text-white' : 'border-[#c9c1b5] text-[#4c433b] hover:border-[#8c1a1a]'}`}>
-              {labels.all}
-            </button>
-            {categories.map((item) => (
-              <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${category === item ? 'border-[#8c1a1a] bg-[#8c1a1a] text-white' : 'border-[#c9c1b5] text-[#4c433b] hover:border-[#8c1a1a]'}`}>
-                {item}
-              </button>
-            ))}
-          </nav>
-        )}
-      </div>
+      {categories.length > 1 && <nav aria-label={labels.archive} className="mb-7 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setCategory('')} aria-pressed={!category} className={`rounded-full border px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${!category ? 'border-[#8c1a1a] bg-[#8c1a1a] text-white' : 'border-[#c9c1b5] text-[#4c433b] hover:border-[#8c1a1a]'}`}>
+          {labels.all}
+        </button>
+        {categories.map((item) => <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`rounded-full border px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${category === item ? 'border-[#8c1a1a] bg-[#8c1a1a] text-white' : 'border-[#c9c1b5] text-[#4c433b] hover:border-[#8c1a1a]'}`}>
+          {item}
+        </button>)}
+      </nav>}
 
       {!featured ? (
         <div className="border-y border-[#ded8cd] py-16 text-center">
           <p className="font-display text-2xl font-bold text-[#271f19]">{labels.noResults}</p>
-          <button type="button" onClick={() => { setQuery(''); setCategory(''); }} className="mt-3 text-sm font-semibold text-[#8c1a1a] underline underline-offset-4">{labels.clear}</button>
+          {category && <button type="button" onClick={() => setCategory('')} className="mt-3 text-sm font-semibold text-[#8c1a1a] underline underline-offset-4">{labels.clear}</button>}
         </div>
-      ) : (
-        <>
-          <Link href={`/${locale}/blog-impact/${featured.id}`} className="group grid overflow-hidden border-y border-[#ded8cd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a] lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="order-2 flex flex-col justify-center py-7 lg:order-1 lg:py-12 lg:pr-12">
-              <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold uppercase tracking-[0.16em] text-[#8c1a1a]">
-                <span>{labels.featured}</span>
-                {featured.category && <><span aria-hidden="true" className="text-[#a99c8c]">/</span><span>{featured.category}</span></>}
-              </p>
-              <h2 className="font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-4xl lg:text-5xl">
-                {featured.title}
-              </h2>
-              {featured.excerpt && <p className="mt-5 max-w-2xl text-lg leading-8 text-[#554c43]">{featured.excerpt}</p>}
-              <p className="mt-6 text-sm text-[#70675e]">{featured.author} <span aria-hidden="true">·</span> {displayDate(featured, locale)} <span aria-hidden="true">·</span> {featured.readingTime}</p>
-              <span className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#8c1a1a]">{labels.readMore}<span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span></span>
-            </div>
-            <div className="order-1 flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#eee9e1] lg:order-2 lg:aspect-auto lg:min-h-[25rem]">
-              {featured.coverImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={getBlogCoverImageSrc(featured.coverImage) ?? featured.coverImage} alt="" className="h-full max-h-[38rem] w-full object-contain" />
-              ) : <div className="h-full w-full bg-[#f0ece5]" />}
-            </div>
-          </Link>
+      ) : <>
+        <article className="grid items-center gap-6 border-y border-[#ded8cd] py-5 sm:gap-9 sm:py-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+          <div className="relative min-w-0 overflow-hidden bg-[#eee9e1]">
+            {featured.coverImage ? <>
+              {/* Keep the complete source visible; do not crop portraits or posters. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={getBlogCoverImageSrc(featured.coverImage) ?? featured.coverImage} alt="" fetchPriority="high" className="block h-auto max-h-[44rem] w-full object-contain" />
+              <ZoomButton label={`${labels.openImage}: ${featured.title}`} onClick={() => setSelectedImage({ src: getBlogCoverImageSrc(featured.coverImage) ?? featured.coverImage!, alt: featured.title })} />
+            </> : <div className="aspect-[4/3]" />}
+          </div>
+          <div className="flex min-w-0 flex-col justify-center py-1 lg:py-5">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#8c1a1a]">
+              {featured.category || labels.featured}
+            </p>
+            <Link href={`/${locale}/blog-impact/${featured.id}`} className="group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
+              <h2 className="font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-4xl lg:text-5xl">{featured.title}</h2>
+            </Link>
+            {featured.excerpt && <p className="mt-4 line-clamp-3 text-base leading-7 text-[#554c43] sm:text-lg">{featured.excerpt}</p>}
+            <p className="mt-5 text-sm text-[#70675e]">{featured.author} <span aria-hidden="true">·</span> {displayDate(featured, locale)} <span aria-hidden="true">·</span> {featured.readingTime}</p>
+            <Link href={`/${locale}/blog-impact/${featured.id}`} className="mt-5 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#8c1a1a] underline decoration-[#8c1a1a]/35 underline-offset-4 hover:decoration-[#8c1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
+              {labels.readMore}<span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </article>
 
-          {morePosts.length > 0 && (
-            <section aria-label={labels.archive} className="pt-10">
-              <div className="mb-5 flex items-center justify-between border-b border-[#ded8cd] pb-3">
-                <h3 className="font-display text-xl font-bold text-[#271f19]">{labels.archive}</h3>
-                <span className="text-sm tabular-nums text-[#70675e]">{filtered.length}</span>
-              </div>
-              <div className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-3">
-                {morePosts.map((post) => (
-                  <Link key={post.id} href={`/${locale}/blog-impact/${post.id}`} className="group flex min-w-0 flex-col border-b border-[#ded8cd] py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a]">
-                    <div className="mb-4 flex aspect-[16/10] items-center justify-center overflow-hidden bg-[#eee9e1]">
-                      {post.coverImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={getBlogCoverImageSrc(post.coverImage) ?? post.coverImage} alt="" loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none" />
-                      ) : <div className="h-full w-full bg-[#f0ece5]" />}
-                    </div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">{post.category || labels.archive}</p>
-                    <h4 className="font-display text-xl font-bold leading-snug text-[#251e19] transition-colors group-hover:text-[#8c1a1a]">{post.title}</h4>
-                    {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#62594f]">{post.excerpt}</p>}
-                    <p className="mt-4 text-xs text-[#70675e]">{post.author} <span aria-hidden="true">·</span> {displayDate(post, locale)} <span aria-hidden="true">·</span> {post.readingTime}</p>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      )}
+        {morePosts.length > 0 && <section aria-label={labels.archive} className="pt-9 sm:pt-12">
+          <div className="mb-4 flex items-center justify-between border-b border-[#ded8cd] pb-3">
+            <h3 className="font-display text-xl font-bold text-[#271f19]">{labels.archive}</h3>
+            <span className="text-sm tabular-nums text-[#70675e]">{filtered.length}</span>
+          </div>
+          <div className="grid gap-x-7 md:grid-cols-2 xl:grid-cols-3">
+            {morePosts.map((post) => {
+              const src = post.coverImage ? getBlogCoverImageSrc(post.coverImage) ?? post.coverImage : null;
+              return <article key={post.id} className="group min-w-0 border-b border-[#ded8cd] pb-5 pt-4">
+                {src && <div className="relative mb-4 overflow-hidden bg-[#eee9e1]">
+                  {/* Natural image proportions keep editorial art and text posters intact. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" loading="lazy" className="block h-auto max-h-[34rem] w-full object-contain" />
+                  <ZoomButton label={`${labels.openImage}: ${post.title}`} onClick={() => setSelectedImage({ src, alt: post.title })} />
+                </div>}
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">{post.category || labels.archive}</p>
+                <Link href={`/${locale}/blog-impact/${post.id}`} className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a]">
+                  <h4 className="font-display text-xl font-bold leading-snug text-[#251e19] transition-colors group-hover:text-[#8c1a1a]">{post.title}</h4>
+                </Link>
+                {post.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#62594f]">{post.excerpt}</p>}
+                <p className="mt-3 text-xs text-[#70675e]">{post.author} <span aria-hidden="true">·</span> {displayDate(post, locale)} <span aria-hidden="true">·</span> {post.readingTime}</p>
+              </article>;
+            })}
+          </div>
+        </section>}
+      </>}
+
+      {selectedImage && <div role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedImage(null); }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-6">
+        <div role="dialog" aria-modal="true" aria-label={selectedImage.alt} tabIndex={-1} className="relative flex max-h-full max-w-full items-center justify-center outline-none">
+          <button ref={closeRef} type="button" onClick={() => setSelectedImage(null)} aria-label={CLOSE_LABEL[locale]} className="absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white ring-1 ring-white/70 hover:bg-[#8c1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <svg aria-hidden="true" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 6 12 12M18 6 6 18" strokeWidth="2" /></svg>
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={selectedImage.src} alt={selectedImage.alt} className="max-h-[92vh] max-w-[96vw] object-contain" />
+        </div>
+      </div>}
     </div>
   );
 }

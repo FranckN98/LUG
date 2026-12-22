@@ -139,6 +139,7 @@ export default function HeroCarousel({
 
   return (
     <section
+      data-header-contrast="light"
       className="relative w-full min-h-[88vh] sm:min-h-screen overflow-hidden bg-[#0f0606] -mt-16 sm:-mt-20 md:-mt-[5.5rem]"
       aria-label="Hero carousel"
     >
