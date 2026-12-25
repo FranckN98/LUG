@@ -13,6 +13,7 @@ import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 import { getHomeStats } from '@/lib/siteStats';
 import { partners2025 } from '@/content/partners';
+import { christmasTheme } from '@/config/christmasTheme';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -60,7 +61,14 @@ export default async function LocaleHomePage({
   let formats: HomeFormatsCopy = homeFormatsContent[loc];
   const base = `/${loc}`;
   const joinWhatsAppUrl = getWhatsAppJoinUrl(loc);
-  const communityPhotos = await getPublicCommunityGallery();
+  const [communityPhotos, christmasConfig] = await Promise.all([
+    getPublicCommunityGallery(),
+    prisma.siteConfig.findUnique({
+      where: { id: 'singleton' },
+      select: { christmasThemeEnabled: true },
+    }).catch(() => null),
+  ]);
+  const christmasThemeEnabled = christmasConfig?.christmasThemeEnabled ?? christmasTheme.defaultEnabled;
 
   try {
     const [sectionCopy, cardRows] = await Promise.all([
@@ -221,6 +229,7 @@ export default async function LocaleHomePage({
         buttons={buttons}
         autoplayInterval={6000}
         countdown={countdownProp}
+        christmasThemeEnabled={christmasThemeEnabled}
       />
       <HomePageSections
         t={t}

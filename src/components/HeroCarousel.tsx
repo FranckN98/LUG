@@ -27,6 +27,7 @@ interface HeroCarouselProps {
     subtitle?: string | null;
     endedMessage?: string | null;
   } | null;
+  christmasThemeEnabled?: boolean;
 }
 
 function AnimatedHeroTitle({ title }: { title: string }) {
@@ -114,6 +115,7 @@ export default function HeroCarousel({
   buttons = [],
   images: imagesProp,
   countdown,
+  christmasThemeEnabled = christmasTheme.defaultEnabled,
 }: HeroCarouselProps) {
   const images = imagesProp && imagesProp.length > 0 ? imagesProp : DEFAULT_HERO_IMAGES;
 
@@ -226,7 +228,7 @@ export default function HeroCarousel({
         }}
       />
 
-      {christmasTheme.enabled && <ChristmasHeroEffects />}
+      {christmasThemeEnabled && <ChristmasHeroEffects />}
 
       {/* ── Floating decorative themed elements (premium landing, desktop only) ── */}
       <HeroFloatingElements />

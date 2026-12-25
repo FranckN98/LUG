@@ -54,6 +54,7 @@ export default async function LocaleLayout({
     headerSponsorLink?: string | null;
     headerSponsorOpenInNewTab?: boolean;
     headerSponsorColorVariant?: string | null;
+    christmasThemeEnabled?: boolean;
   } | null = null;
 
   try {
@@ -79,6 +80,7 @@ export default async function LocaleLayout({
   const fullBleedHero =
     pathname.startsWith(`/${validLocale}/events`) ||
     pathname.startsWith(`/${validLocale}/partners`) ||
+    pathname.startsWith(`/${validLocale}/blog-impact`) ||
     isWhoWeArePathname(pathname);
 
   return (

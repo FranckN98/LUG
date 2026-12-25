@@ -171,6 +171,7 @@ export function Header({
     headerSponsorLink?: string | null;
     headerSponsorOpenInNewTab?: boolean;
     headerSponsorColorVariant?: string | null;
+    christmasThemeEnabled?: boolean;
   } | null;
 }) {
   const [surface, setSurface] = useState<HeaderSurface>(LIGHT_HEADER_SURFACE);
@@ -178,7 +179,7 @@ export function Header({
   const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
-  const showChristmasAccents = christmasTheme.enabled && isHomePage;
+  const showChristmasAccents = (siteConfig?.christmasThemeEnabled ?? christmasTheme.defaultEnabled) && isHomePage;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const updateSurface = useCallback(() => {

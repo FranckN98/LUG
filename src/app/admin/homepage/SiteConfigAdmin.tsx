@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { adminNotify } from '@/app/admin/components/AdminToaster';
 
 type SiteConfig = {
+  christmasThemeEnabled: boolean;
   headerLogoUrl: string;
   headerJoinLabelFr: string;
   headerJoinLabelDe: string;
@@ -212,6 +213,7 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (v: string)
 
 function emptyConfig(): SiteConfig {
   return {
+    christmasThemeEnabled: true,
     headerLogoUrl: '',
     headerJoinLabelFr: 'Rejoindre',
     headerJoinLabelDe: 'Mitglied werden',
@@ -257,6 +259,7 @@ export default function SiteConfigAdmin() {
         if (!mounted) return;
         setForm((prev) => ({
           ...prev,
+          christmasThemeEnabled: data?.christmasThemeEnabled ?? prev.christmasThemeEnabled,
           headerLogoUrl: data?.headerLogoUrl ?? prev.headerLogoUrl,
           headerJoinLabelFr: data?.headerJoinLabelFr ?? prev.headerJoinLabelFr,
           headerJoinLabelDe: data?.headerJoinLabelDe ?? prev.headerJoinLabelDe,
@@ -345,6 +348,28 @@ export default function SiteConfigAdmin() {
         </div>
       )}
 
+      <section className={sectionCls} aria-labelledby="christmas-theme-heading">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 id="christmas-theme-heading" className="text-lg font-bold text-white">Expérience de Noël</h2>
+            <p className="mt-1 text-sm leading-6 text-white/55">
+              Active ou désactive la neige et les décorations saisonnières sur la page principale. Les autres pages restent inchangées.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={form.christmasThemeEnabled}
+            aria-label="Activer le mode de Noël sur la page d’accueil"
+            onClick={() => set('christmasThemeEnabled')(!form.christmasThemeEnabled)}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${form.christmasThemeEnabled ? 'bg-emerald-500' : 'bg-white/15'}`}
+          >
+            <span aria-hidden="true" className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${form.christmasThemeEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-white/35">Pense à enregistrer la configuration pour appliquer le changement.</p>
+      </section>
+
       <div className={sectionCls}>
         <h2 className="text-lg font-bold text-white mb-4">Barre Header</h2>
 
@@ -382,7 +407,7 @@ export default function SiteConfigAdmin() {
               onTarget={(v) => set('headerJoinLink')(v)}
             />
             <p className="text-[11px] text-white/35 -mt-1">
-              Astuce: pour envoyer directement au formulaire membre, choisissez l'option /membership#membership-form.
+              Astuce: pour envoyer directement au formulaire membre, choisissez l&apos;option /membership#membership-form.
             </p>
             <ColorPicker value={form.headerJoinColorVariant} onChange={(v) => set('headerJoinColorVariant')(v)} />
             <div className="rounded-lg border border-white/10 bg-black/20 p-3">

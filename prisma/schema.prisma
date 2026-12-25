@@ -251,6 +251,7 @@ model HomeButton {
 
 model SiteConfig {
   id                        String   @id @default("singleton")
+  christmasThemeEnabled     Boolean  @default(true) @map("christmas_theme_enabled")
   headerLogoUrl             String?  @map("header_logo_url")
   headerJoinLabelFr         String?  @map("header_join_label_fr")
   headerJoinLabelDe         String?  @map("header_join_label_de")

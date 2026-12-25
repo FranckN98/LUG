@@ -15,8 +15,13 @@ export async function PATCH(req: Request) {
   if (unauthorized) return unauthorized;
 
   const body = await req.json();
+  const christmasThemeEnabled = body.christmasThemeEnabled ?? true;
+  if (typeof christmasThemeEnabled !== 'boolean') {
+    return NextResponse.json({ error: 'christmasThemeEnabled doit être un booléen.' }, { status: 400 });
+  }
 
   const data = {
+    christmasThemeEnabled,
     headerLogoUrl: body.headerLogoUrl ?? null,
     headerJoinLabelFr: body.headerJoinLabelFr ?? null,
     headerJoinLabelDe: body.headerJoinLabelDe ?? null,

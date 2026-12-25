@@ -1,6 +1,6 @@
-/** Temporary seasonal layer. Set enabled to false to restore the untouched experience. */
+/** Defaults and animation tuning for the temporary seasonal layer. */
 export const christmasTheme = {
-  enabled: true,
+  defaultEnabled: true,
   snowfall: {
     desktopFlakes: 42,
     mobileFlakes: 24,
