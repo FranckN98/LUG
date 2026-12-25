@@ -108,16 +108,21 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section data-header-hero data-header-contrast="light" className="relative flex min-h-[min(68svh,48rem)] items-end overflow-hidden bg-[#211b17] sm:min-h-[min(72vh,52rem)]">
-        {/* Actual Level Up community photograph; the image stays intact as the backdrop. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero/hero1.JPG" alt="" aria-hidden="true" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[center_45%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#100908]/85 via-[#100908]/25 to-[#100908]/10" />
-        <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#100908]/50 via-transparent to-transparent" />
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pb-16 md:px-12">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-white/90 sm:text-sm">{t.eyebrow}</p>
-          <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-6xl md:text-7xl">{t.title}</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">{t.intro}</p>
+      <section data-header-hero data-header-contrast="light" className="relative min-h-[50vh] flex items-end overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
+        <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />
+        <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_85%_80%,rgba(140,26,26,0.5),transparent_45%)]" />
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: `linear-gradient(rgba(255,255,255,0.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.7) 1px,transparent 1px)`,
+            backgroundSize: '64px 64px',
+          }}
+        />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20 pt-24 sm:pt-28 w-full">
+          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] text-accent mb-4">{t.eyebrow}</p>
+          <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-white font-display leading-[1.02] max-w-3xl">{t.title}</h1>
+          <p className="mt-5 text-base sm:text-lg text-white/65 max-w-xl leading-relaxed">{t.intro}</p>
         </div>
       </section>
 
