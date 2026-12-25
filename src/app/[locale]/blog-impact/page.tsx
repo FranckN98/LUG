@@ -108,7 +108,7 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section data-header-hero data-header-contrast="light" className="relative min-h-screen min-h-[100svh] flex items-end overflow-hidden">
+      <section data-header-hero data-header-contrast="light" className="relative min-h-screen min-h-[100svh] flex items-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
         <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />
         <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_85%_80%,rgba(140,26,26,0.5),transparent_45%)]" />
@@ -119,7 +119,7 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
             backgroundSize: '64px 64px',
           }}
         />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20 pt-24 sm:pt-28 w-full">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-24 sm:py-28 w-full">
           <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] text-accent mb-4">{t.eyebrow}</p>
           <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-white font-display leading-[1.02] max-w-3xl">{t.title}</h1>
           <p className="mt-5 text-base sm:text-lg text-white/65 max-w-xl leading-relaxed">{t.intro}</p>
@@ -133,9 +133,9 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
           <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent/90 mb-8">{t.statsLabel}</p>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {dbStats.map((stat, index) => (
-              <div key={`${stat.label}-${index}`} className="text-center">
-                <p className="text-3xl sm:text-4xl font-display font-bold text-white">{stat.value}</p>
-                <p className="mt-2 text-sm text-white/85 tracking-wide">{stat.label}</p>
+              <div key={`${stat.label}-${index}`} className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-6 text-center shadow-sm">
+                <p className="font-display text-3xl font-bold text-white sm:text-4xl"><span className="mr-1 text-accent">+</span>{stat.value}</p>
+                <p className="mt-2 text-sm tracking-wide text-white/85">{stat.label}</p>
               </div>
             ))}
           </div>

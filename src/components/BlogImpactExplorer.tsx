@@ -112,7 +112,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
             </> : <div className="aspect-[4/3]" />}
           </div>
           <div className="flex min-w-0 flex-col justify-center py-1 lg:py-5">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#8c1a1a]">
+            <p className="mb-3 w-fit rounded-full border border-[#8c1a1a]/15 bg-[#8c1a1a]/[0.06] px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">
               {featured.category || labels.featured}
             </p>
             <Link href={`/${locale}/blog-impact/${featured.id}`} className="group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
@@ -131,22 +131,31 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
             <h3 className="font-display text-xl font-bold text-[#271f19]">{labels.archive}</h3>
             <span className="text-sm tabular-nums text-[#70675e]">{filtered.length}</span>
           </div>
-          <div className="grid gap-x-7 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-stretch gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             {morePosts.map((post) => {
               const src = post.coverImage ? getBlogCoverImageSrc(post.coverImage) ?? post.coverImage : null;
-              return <article key={post.id} className="group min-w-0 border-b border-[#ded8cd] pb-5 pt-4">
-                {src && <div className="relative mb-4 overflow-hidden bg-[#eee9e1]">
-                  {/* Natural image proportions keep editorial art and text posters intact. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" loading="lazy" className="block h-auto max-h-[34rem] w-full object-contain" />
-                  <ZoomButton label={`${labels.openImage}: ${post.title}`} onClick={() => setSelectedImage({ src, alt: post.title })} />
-                </div>}
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">{post.category || labels.archive}</p>
-                <Link href={`/${locale}/blog-impact/${post.id}`} className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a]">
-                  <h4 className="font-display text-xl font-bold leading-snug text-[#251e19] transition-colors group-hover:text-[#8c1a1a]">{post.title}</h4>
-                </Link>
-                {post.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#62594f]">{post.excerpt}</p>}
-                <p className="mt-3 text-xs text-[#70675e]">{post.author} <span aria-hidden="true">·</span> {displayDate(post, locale)} <span aria-hidden="true">·</span> {post.readingTime}</p>
+              return <article key={post.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e5ded3] bg-white shadow-[0_8px_24px_rgba(39,31,25,0.045)] transition duration-200 hover:-translate-y-1 hover:border-[#c9a49a] hover:shadow-[0_16px_36px_rgba(39,31,25,0.09)]">
+                <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#eee9e1]">
+                  {src ? <>
+                    {/* Contain keeps editorial art and text posters fully visible in a consistent card frame. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" loading="lazy" className="block h-full w-full object-contain" />
+                    <ZoomButton label={`${labels.openImage}: ${post.title}`} onClick={() => setSelectedImage({ src, alt: post.title })} />
+                  </> : <span aria-hidden="true" className="font-display text-2xl font-bold tracking-tight text-[#8c1a1a]/35">Blog & Impact</span>}
+                </div>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <p className="mb-3 w-fit rounded-full border border-[#8c1a1a]/15 bg-[#8c1a1a]/[0.06] px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-[#8c1a1a]">{post.category || labels.archive}</p>
+                  <Link href={`/${locale}/blog-impact/${post.id}`} className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a]">
+                    <h4 className="font-display text-xl font-bold leading-snug text-[#251e19] transition-colors group-hover:text-[#8c1a1a]">{post.title}</h4>
+                  </Link>
+                  {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#62594f]">{post.excerpt}</p>}
+                  <div className="mt-auto pt-5">
+                    <p className="text-xs leading-5 text-[#70675e]">{post.author} <span aria-hidden="true">·</span> {displayDate(post, locale)} <span aria-hidden="true">·</span> {post.readingTime}</p>
+                    <Link href={`/${locale}/blog-impact/${post.id}`} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#8c1a1a] underline decoration-[#8c1a1a]/30 underline-offset-4 hover:decoration-[#8c1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
+                      {labels.readMore}<span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </div>
               </article>;
             })}
           </div>
