@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import Countdown from '@/components/Countdown';
 import type { CountdownLocale } from '@/lib/countdown';
+import { christmasTheme } from '@/config/christmasTheme';
+import { ChristmasHeroEffects } from '@/components/ChristmasHeroEffects';
 
 interface HeroCarouselProps {
   title?: string;
@@ -223,6 +225,8 @@ export default function HeroCarousel({
           `,
         }}
       />
+
+      {christmasTheme.enabled && <ChristmasHeroEffects />}
 
       {/* ── Floating decorative themed elements (premium landing, desktop only) ── */}
       <HeroFloatingElements />

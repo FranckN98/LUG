@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { locales, localeNames, type Locale } from '@/i18n/config';
 import { isWhoWeArePathname, localeSwitcherHref, whoWeAreHref } from '@/lib/whoWeAreRoutes';
 import { localizeSiteHref } from '@/lib/localizeSiteHref';
+import { christmasTheme } from '@/config/christmasTheme';
 
 // Même pictogramme que la favicon (icône U / flèche, bandes orange–rouge–noir)
 import navLogoImage from '@/assets/lug-mark-nobg.png';
@@ -176,6 +177,8 @@ export function Header({
   const [isHeroSurface, setIsHeroSurface] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+  const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/`;
+  const showChristmasAccents = christmasTheme.enabled && isHomePage;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const updateSurface = useCallback(() => {
@@ -339,7 +342,7 @@ export function Header({
               href={contactHref}
               target={siteConfig?.headerJoinOpenInNewTab ? '_blank' : undefined}
               rel={siteConfig?.headerJoinOpenInNewTab ? 'noopener noreferrer' : undefined}
-              className={`ml-2 px-4 py-2.5 rounded-full text-sm font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ${joinBtnCls}`}
+              className={`ml-2 px-4 py-2.5 rounded-full text-sm font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ${showChristmasAccents ? 'christmas-snow-cap' : ''} ${joinBtnCls}`}
             >
               {joinLabel}
             </Link>
@@ -347,7 +350,7 @@ export function Header({
               href={sponsorHref}
               target={siteConfig?.headerSponsorOpenInNewTab ? '_blank' : undefined}
               rel={siteConfig?.headerSponsorOpenInNewTab ? 'noopener noreferrer' : undefined}
-              className={`px-4 py-2.5 rounded-full text-sm font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ${sponsorBtnCls}`}
+              className={`px-4 py-2.5 rounded-full text-sm font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ${showChristmasAccents ? 'christmas-snow-cap' : ''} ${sponsorBtnCls}`}
             >
               {sponsorLabel}
             </Link>
@@ -399,7 +402,7 @@ export function Header({
                   target={siteConfig?.headerJoinOpenInNewTab ? '_blank' : undefined}
                   rel={siteConfig?.headerJoinOpenInNewTab ? 'noopener noreferrer' : undefined}
                   onClick={() => setMenuOpen(false)}
-                  className={`block py-2 px-3 rounded-lg font-medium ${joinBtnCls}`}
+                  className={`block py-2 px-3 rounded-lg font-medium ${showChristmasAccents ? 'christmas-snow-cap' : ''} ${joinBtnCls}`}
                 >
                   {joinLabel}
                 </Link>
@@ -410,7 +413,7 @@ export function Header({
                   target={siteConfig?.headerSponsorOpenInNewTab ? '_blank' : undefined}
                   rel={siteConfig?.headerSponsorOpenInNewTab ? 'noopener noreferrer' : undefined}
                   onClick={() => setMenuOpen(false)}
-                  className={`block py-2 px-3 rounded-lg font-medium ${sponsorBtnCls}`}
+                  className={`block py-2 px-3 rounded-lg font-medium ${showChristmasAccents ? 'christmas-snow-cap' : ''} ${sponsorBtnCls}`}
                 >
                   {sponsorLabel}
                 </Link>
