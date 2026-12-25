@@ -1043,7 +1043,13 @@ body.paper-texture::after {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  contain: paint;
+}
+.christmas-page-snowfall {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .christmas-warm-glow {
   position: absolute;
@@ -1078,9 +1084,9 @@ body.paper-texture::after {
   overflow: hidden;
   pointer-events: none;
 }
-.christmas-snow-layer-0 { filter: blur(0.35px); }
-.christmas-snow-layer-1 { filter: blur(0.15px); }
-.christmas-snow-layer-2 { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.2)); }
+.christmas-snow-layer-0,
+.christmas-snow-layer-1,
+.christmas-snow-layer-2 { isolation: auto; }
 .christmas-snowflake {
   position: absolute;
   top: -8%;
@@ -1093,8 +1099,9 @@ body.paper-texture::after {
   background: radial-gradient(circle at 35% 30%, #fff 0%, #f6f7f5 48%, rgba(221, 231, 236, 0.78) 100%);
   box-shadow: 0 0 5px rgba(255, 255, 255, 0.26);
   transform: translate3d(0, -8vh, 0);
+  mix-blend-mode: difference;
 }
-.christmas-hero-effects[data-active="true"] .christmas-snowflake {
+.christmas-page-snowfall[data-active="true"] .christmas-snowflake {
   animation: christmas-snowfall var(--snow-duration) var(--snow-delay) linear infinite;
   will-change: transform;
 }
@@ -1159,9 +1166,7 @@ body.paper-texture::after {
 }
 
 @media (max-width: 767px) {
-  .christmas-snow-layer-0 .christmas-snowflake:nth-child(n + 9),
-  .christmas-snow-layer-1 .christmas-snowflake:nth-child(n + 9),
-  .christmas-snow-layer-2 .christmas-snowflake:nth-child(n + 9) { display: none; }
+  .christmas-snowflake-mobile-hidden { display: none; }
   .christmas-snow-layer-0 { opacity: 0.74; }
   .christmas-snow-layer-1 { opacity: 0.78; }
   .christmas-sprig-left { display: none; }
@@ -1170,10 +1175,10 @@ body.paper-texture::after {
   .christmas-warm-glow { top: 11%; right: -8%; width: 12rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .christmas-hero-effects[data-active="true"] .christmas-snowflake,
+  .christmas-page-snowfall[data-active="true"] .christmas-snowflake,
   .christmas-snow-cap::before,
   .christmas-snow-cap::after { animation: none; }
-  .christmas-hero-effects .christmas-snowflake { top: var(--snow-top); transform: none; }
+  .christmas-page-snowfall .christmas-snowflake { top: var(--snow-top); transform: none; }
   .christmas-snow-cap::before { transform: none; opacity: 1; }
   .christmas-snow-cap::after { opacity: 0.18; }
 }

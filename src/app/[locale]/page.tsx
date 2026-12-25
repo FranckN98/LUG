@@ -14,6 +14,7 @@ import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 import { getHomeStats } from '@/lib/siteStats';
 import { partners2025 } from '@/content/partners';
 import { christmasTheme } from '@/config/christmasTheme';
+import { ChristmasSnowfall } from '@/components/ChristmasSnowfall';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -218,6 +219,7 @@ export default async function LocaleHomePage({
 
   return (
     <>
+      {christmasThemeEnabled && <ChristmasSnowfall />}
       <HeroCarousel
         images={heroImages}
         tagline={HERO_EYEBROW[loc]}
