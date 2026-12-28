@@ -13,6 +13,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { href: '/admin/homepage', label: "Page d'accueil", permission: 'homepage:read' },
   { href: '/admin/media', label: 'Médiathèque', permission: 'media:read' },
   { href: '/admin/blog', label: 'Blog & Impact', permission: 'blog:read' },
+  { href: '/admin/editorial', label: 'Assistant éditorial', permission: 'blog:write' },
   { href: '/admin/newsletter', label: 'Newsletter', permission: 'newsletter_subscribers:read' },
   { href: '/admin/events', label: 'Événements', permission: 'events:read' },
   { href: '/admin/speaker-applications', label: 'Candidatures Speakers', permission: 'speaker_applications:read' },

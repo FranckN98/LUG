@@ -46,6 +46,15 @@ const allNavItems = [
     ),
   },
   {
+    href: '/admin/editorial',
+    label: 'Assistant éditorial',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3zm7 13l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/newsletter',
     label: 'Newsletter',
     icon: (
