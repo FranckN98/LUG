@@ -85,6 +85,12 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiContext, setAiContext] = useState('');
+  const [aiVisualNotes, setAiVisualNotes] = useState('');
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiVisualBrief, setAiVisualBrief] = useState('');
   const [view, setView] = useState<'edit' | 'preview'>('edit');
   const [draftRestored, setDraftRestored] = useState(false);
   const [localDraftRecovery, setLocalDraftRecovery] = useState<BlogPostFormValues | null>(null);
@@ -291,6 +297,47 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
     }
   };
 
+  const generateArticleDraft = async () => {
+    if (!aiTopic.trim() || aiGenerating) return;
+    const hasExistingContent = LOCALES.some((locale) =>
+      form.translations[locale].title.trim() || form.translations[locale].body.trim(),
+    );
+    if (hasExistingContent && !window.confirm('La génération remplacera les textes des trois langues. Continuer ?')) return;
+    setAiError('');
+    setAiVisualBrief('');
+    setAiGenerating(true);
+    try {
+      const response = await fetch('/api/admin/content-assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'blog',
+          topic: aiTopic,
+          context: aiContext,
+          category: form.category,
+          visualNotes: aiVisualNotes,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error || `HTTP ${response.status}`);
+      setForm((current) => ({
+        ...current,
+        category: current.category || result.category || '',
+        translations: {
+          fr: { ...EMPTY_TRANSLATION, ...result.translations.fr },
+          en: { ...EMPTY_TRANSLATION, ...result.translations.en },
+          de: { ...EMPTY_TRANSLATION, ...result.translations.de },
+        },
+      }));
+      setAiVisualBrief(result.visualBrief || '');
+      adminNotify.success(`Brouillon trilingue généré via ${result.provider}. Vérifiez les faits et les trois versions avant enregistrement.`);
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : 'La génération a échoué.');
+    } finally {
+      setAiGenerating(false);
+    }
+  };
+
   // ── Submit ──
   const handleSubmit = useCallback(async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -472,6 +519,34 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-5">
+
+        {/* ── AI editorial assistant: generates an editable, unpublished draft ── */}
+        <section className="space-y-3 rounded-2xl border border-accent/25 bg-accent/[0.05] p-4 sm:p-5" aria-labelledby="blog-ai-heading">
+          <div>
+            <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-accent/80">Assistant éditorial IA · brouillon uniquement</p>
+            <h2 id="blog-ai-heading" className="mt-1 text-base font-bold text-white">Préparer un article en français, anglais et allemand</h2>
+            <p className="mt-1 text-xs leading-5 text-white/50">Ajoutez vos faits ou liens de référence, sans données personnelles. L’assistant ne consulte pas l’actualité en direct : il n’inventera pas de sources, mais vous devez vérifier les informations avant publication.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-semibold text-white/60 sm:col-span-2">Sujet de l’article
+              <input value={aiTopic} onChange={(event) => setAiTopic(event.target.value)} maxLength={300} placeholder="Ex. : Les leçons de notre conférence 2026" className={`${inputCls} mt-1.5`} />
+            </label>
+            <label className="text-xs font-semibold text-white/60 sm:col-span-2">Faits, notes et liens à utiliser (facultatif)
+              <textarea value={aiContext} onChange={(event) => setAiContext(event.target.value)} maxLength={12000} rows={4} placeholder="Collez les informations validées, citations autorisées ou liens de référence…" className={`${inputCls} mt-1.5 resize-y`} />
+            </label>
+            <label className="text-xs font-semibold text-white/60 sm:col-span-2">Piste visuelle (facultatif)
+              <input value={aiVisualNotes} onChange={(event) => setAiVisualNotes(event.target.value)} maxLength={1000} placeholder="Ex. : photo de la scène et du public de la conférence" className={`${inputCls} mt-1.5`} />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={generateArticleDraft} disabled={aiGenerating || !aiTopic.trim()} className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-[#21160a] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+              {aiGenerating && <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/25 border-t-black" />}
+              {aiGenerating ? 'Génération du brouillon…' : 'Générer le brouillon trilingue'}
+            </button>
+            {aiError && <p role="alert" className="text-xs text-red-300">{aiError}</p>}
+          </div>
+          {aiVisualBrief && <p className="rounded-xl border border-white/10 bg-black/10 px-3 py-2 text-xs leading-5 text-white/65"><strong className="text-white/85">Visuel à préparer :</strong> {aiVisualBrief} Ajoutez ensuite l’image dans le sélecteur de couverture ci-dessous.</p>}
+        </section>
 
         {/* ── Shared: Author + Category ── */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

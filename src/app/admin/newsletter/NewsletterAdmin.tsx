@@ -375,6 +375,12 @@ export default function NewsletterAdmin() {
   const [isNew, setIsNew] = useState(false);
   const [campaignForm, setCampaignForm] = useState<CampaignFormShape>(EMPTY_CAMPAIGN_FORM);
   const [activeLocale, setActiveLocale] = useState<CampaignLocale>('fr');
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiContext, setAiContext] = useState('');
+  const [aiVisualNotes, setAiVisualNotes] = useState('');
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiVisualBrief, setAiVisualBrief] = useState('');
   const [translating, setTranslating] = useState<CampaignLocale | null>(null);
   const [translateError, setTranslateError] = useState('');
   const [translateProvider, setTranslateProvider] = useState<string | null>(null);
@@ -685,6 +691,11 @@ export default function NewsletterAdmin() {
   // ── Campaign actions ───────────────────────────────────────────────────────
   function openNewCampaign(mode: 'blank' | 'ebook' = 'blank', opts?: { asTemplate?: boolean }) {
     setEditingCampaign(null);
+    setAiTopic('');
+    setAiContext('');
+    setAiVisualNotes('');
+    setAiError('');
+    setAiVisualBrief('');
     const base = mode === 'ebook' ? READY_EBOOK_CAMPAIGN_FORM : EMPTY_CAMPAIGN_FORM;
     setCampaignForm(opts?.asTemplate ? { ...base, isTemplate: true, showTravelBlock: true } : base);
     setActiveLocale('fr');
@@ -699,6 +710,11 @@ export default function NewsletterAdmin() {
 
   function openEditCampaign(c: Campaign) {
     setEditingCampaign(c);
+    setAiTopic('');
+    setAiContext('');
+    setAiVisualNotes('');
+    setAiError('');
+    setAiVisualBrief('');
     // Seed translations from the campaign's translations array; fallback to
     // legacy scalar fields on the FR locale when no translations exist yet.
     const trMap: Record<CampaignLocale, CampaignTrFields> = {
@@ -1076,6 +1092,54 @@ export default function NewsletterAdmin() {
       setTranslateError(err instanceof Error ? err.message : 'Échec de la traduction');
     } finally {
       setTranslating(null);
+    }
+  };
+
+  const generateNewsletterDraft = async () => {
+    if (!aiTopic.trim() || aiGenerating) return;
+    if (editingCampaign?.status === 'sent') {
+      setAiError('Une campagne déjà envoyée ne peut pas être remplacée par une génération. Créez une nouvelle campagne.');
+      return;
+    }
+    const hasExistingContent = CAMPAIGN_LOCALES.some((locale) =>
+      campaignForm.translations[locale].subject.trim() || campaignForm.translations[locale].bodyContent.trim(),
+    );
+    if (hasExistingContent && !window.confirm('La génération remplacera les textes des trois langues. Continuer ?')) return;
+    setAiError('');
+    setAiVisualBrief('');
+    setAiGenerating(true);
+    try {
+      const attachmentNotes = campaignForm.attachments.map((attachment) => `${attachment.filename}: ${attachment.url}`).join('\n');
+      const context = [aiContext.trim(), attachmentNotes ? `Pièces jointes déjà ajoutées (liens à préserver) :\n${attachmentNotes}` : '']
+        .filter(Boolean)
+        .join('\n\n');
+      const response = await fetch('/api/admin/content-assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'newsletter',
+          topic: aiTopic,
+          context,
+          ctaUrl: campaignForm.ctaUrl,
+          visualNotes: aiVisualNotes,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error || `HTTP ${response.status}`);
+      setCampaignForm((current) => ({
+        ...current,
+        translations: {
+          fr: { ...EMPTY_TR, ...result.translations.fr },
+          en: { ...EMPTY_TR, ...result.translations.en },
+          de: { ...EMPTY_TR, ...result.translations.de },
+        },
+      }));
+      setAiVisualBrief(result.visualBrief || '');
+      showToast(`Brouillon de newsletter trilingue généré via ${result.provider}. Vérifiez-le avant envoi.`);
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : 'La génération a échoué.');
+    } finally {
+      setAiGenerating(false);
     }
   };
 
@@ -1748,6 +1812,32 @@ export default function NewsletterAdmin() {
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 {/* ── Left: Form ─────────────────────────────────────── */}
                 <div className="space-y-4 rounded-2xl border border-white/8 bg-white/3 p-5">
+                  {/* Assistant output remains a draft; sending still requires the existing manual flow. */}
+                  <section className="space-y-3 rounded-2xl border border-accent/25 bg-accent/[0.05] p-4" aria-labelledby="newsletter-ai-heading">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent/80">Assistant éditorial IA · brouillon uniquement</p>
+                      <h3 id="newsletter-ai-heading" className="mt-1 text-sm font-bold text-white">Préparer une newsletter trilingue</h3>
+                      <p className="mt-1 text-xs leading-5 text-white/50">Le modèle ne consulte pas l’actualité en direct. Fournissez les faits et liens validés, sans données personnelles ; aucune campagne ne sera envoyée par cette action.</p>
+                    </div>
+                    <label className="block text-xs font-semibold text-white/60">Sujet / objectif
+                      <input value={aiTopic} onChange={(event) => setAiTopic(event.target.value)} maxLength={300} placeholder="Ex. : Le PDF de la conférence est disponible" className="input-field mt-1.5" />
+                    </label>
+                    <label className="block text-xs font-semibold text-white/60">Informations, liens et détails confirmés
+                      <textarea value={aiContext} onChange={(event) => setAiContext(event.target.value)} maxLength={12000} rows={3} placeholder="Date de l’événement, lien PDF, nouvel article, informations à annoncer…" className="input-field mt-1.5 resize-y" />
+                    </label>
+                    <label className="block text-xs font-semibold text-white/60">Piste visuelle (facultatif)
+                      <input value={aiVisualNotes} onChange={(event) => setAiVisualNotes(event.target.value)} maxLength={1000} placeholder="Ex. : photo de la conférence, couverture du rapport PDF" className="input-field mt-1.5" />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button type="button" onClick={generateNewsletterDraft} disabled={aiGenerating || !aiTopic.trim() || editingCampaign?.status === 'sent'} className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-[#21160a] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+                        {aiGenerating && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-black/25 border-t-black" />}
+                        {aiGenerating ? 'Génération du brouillon…' : 'Générer le brouillon trilingue'}
+                      </button>
+                      {aiError && <p role="alert" className="text-xs text-red-300">{aiError}</p>}
+                    </div>
+                    {aiVisualBrief && <p className="rounded-xl border border-white/10 bg-black/10 px-3 py-2 text-xs leading-5 text-white/65"><strong className="text-white/85">Visuel à préparer :</strong> {aiVisualBrief} Ajoutez l’image manuellement dans l’éditeur.</p>}
+                  </section>
+
                   {/* ── Language tabs ── */}
                   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
