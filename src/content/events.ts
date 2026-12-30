@@ -56,6 +56,7 @@ export type EventData = {
   contact?: { email?: string; phone?: string; instagram?: string };
   gallery: string[];
   galleryIntro?: string;
+  exhibitorCount?: number;
   videos: { id: string; title: string }[];
   /** Lien public vers le PDF du livre (1re éd.) — fichier dans public/downloads/ */
   firstEditionBookUrl?: string;
@@ -125,6 +126,7 @@ const eventsContent: Record<
       time: string;
       price: string;
       audience: string;
+      exhibitors: string;
       galleryPrev: string;
       galleryNext: string;
       /** Placeholders: {current}, {total} (1-based page numbers) */
@@ -183,6 +185,7 @@ const eventsContent: Record<
       time: 'Uhrzeit',
       price: 'Teilnahme',
       audience: 'Zielgruppe',
+      exhibitors: 'Aussteller',
       galleryPrev: 'Zurück',
       galleryNext: 'Weiter',
       galleryPageInfo: 'Seite {current} von {total}',
@@ -214,6 +217,7 @@ const eventsContent: Record<
       priceBlurred: true,
       price: '40 €',
       audience: 'Studierende / Azubis · Berufstätige · Neuankömmlinge',
+      exhibitorCount: 40,
       heroBackgroundImage: '/events/2026/mega-hero-banner.png',
       venue: {
         name: 'Frankfurt am Main',
@@ -277,6 +281,7 @@ const eventsContent: Record<
       time: 'Time',
       price: 'Ticket',
       audience: 'Who it’s for',
+      exhibitors: 'Exhibitors',
       galleryPrev: 'Previous',
       galleryNext: 'Next',
       galleryPageInfo: 'Page {current} of {total}',
@@ -309,6 +314,7 @@ const eventsContent: Record<
       price: '40 €',
       audience: 'Students / apprentices · Workers · Newcomers',
       heroBackgroundImage: '/events/2026/mega-hero-banner.png',
+      exhibitorCount: 40,
       venue: {
         name: 'Frankfurt am Main',
         address: 'Am Flughafen 12 · 60549 Frankfurt am Main',
@@ -371,6 +377,7 @@ const eventsContent: Record<
       time: 'Horaires',
       price: 'Participation',
       audience: 'Public',
+      exhibitors: 'Exposants',
       galleryPrev: 'Précédent',
       galleryNext: 'Suivant',
       galleryPageInfo: 'Page {current} sur {total}',
@@ -403,6 +410,7 @@ const eventsContent: Record<
       price: '40 €',
       audience: 'Étudiants / Azubi · Travailleurs · Nouveaux arrivants',
       heroBackgroundImage: '/events/2026/mega-hero-banner.png',
+      exhibitorCount: 40,
       venue: {
         name: 'Francfort-sur-le-Main',
         address: 'Am Flughafen 12 · 60549 Francfort-sur-le-Main',

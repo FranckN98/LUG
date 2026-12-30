@@ -93,6 +93,11 @@ function EventHero({ data, t, showPricing = true }: { data: EventData; t: (typeo
               {data.timeRange}
             </span>
           )}
+          {data.exhibitorCount !== undefined && (
+            <span className="inline-flex items-center rounded-full bg-accent px-4 py-2 text-sm font-bold text-brand-dark">
+              {data.exhibitorCount} {t.sections.exhibitors}
+            </span>
+          )}
           {showPricing && data.price && data.showPrice !== false && !data.priceBlurred && (
             <span className="inline-flex items-center rounded-full bg-accent px-4 py-2 text-sm font-bold text-brand-dark">
               {t.sections.price}: {data.price}
