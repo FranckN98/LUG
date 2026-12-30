@@ -42,8 +42,6 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
 
   const contactLabel =
     locale === 'de' ? 'Kontakt' : locale === 'fr' ? 'Contact' : 'Contact';
-  const contactCtaLabel =
-    locale === 'de' ? 'Kontakt' : locale === 'fr' ? 'Contact' : 'Contact';
 
   const exploreTitle =
     locale === 'de' ? 'Entdecken' : locale === 'en' ? 'Explore' : 'Découvrir';
@@ -104,13 +102,6 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
                 <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/40">{followLabel}</p>
                 <SocialIcons compact labels={socialLabels} whatsappHref={joinWhatsAppUrl} className="justify-start" />
               </div>
-              <Link
-                href={contactPageHref}
-                data-reveal
-                className="mt-4 inline-flex w-fit items-center justify-center rounded-full border border-accent/45 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent hover:text-brand-dark"
-              >
-                {contactCtaLabel}
-              </Link>
             </div>
             <div className="sm:pl-6 sm:border-l sm:border-white/10" data-reveal>
               <FooterNewsletter locale={locale} />
@@ -181,30 +172,6 @@ export function Footer({ locale, joinWhatsAppUrl }: { locale: Locale; joinWhatsA
                 </li>
               ))}
             </NavColumn>
-          </div>
-
-          <div
-            id="contact"
-            className="mt-8 scroll-mt-24 flex flex-col gap-3 border-t border-white/10 pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          >
-            <div className="min-w-0" data-reveal>
-              <p className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-accent/90">{t.contactEyebrow}</p>
-              <h2 className="mt-1 text-base font-semibold tracking-tight text-white">{t.contactTitle}</h2>
-            </div>
-            <div className="flex flex-shrink-0 flex-wrap items-center gap-2" data-reveal>
-              <Link
-                href={`${base}/partners`}
-                className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/90 transition hover:border-white/25 hover:bg-white/[0.1]"
-              >
-                {t.contactPartners}
-              </Link>
-              <Link
-                href={contactPageHref}
-                className="inline-flex items-center rounded-full bg-accent/90 px-3 py-1.5 text-xs font-semibold text-brand-dark transition hover:bg-accent"
-              >
-                {t.contactBtn} →
-              </Link>
-            </div>
           </div>
 
           <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-center">

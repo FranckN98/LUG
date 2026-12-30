@@ -2,7 +2,8 @@ import type { Locale } from '@/i18n/config';
 import { BlogImpactExplorer, type BlogListingItem } from '@/components/BlogImpactExplorer';
 import { generateMetadataForPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
-import { getBlogStats } from '@/lib/siteStats';
+import { getHomeStats } from '@/lib/siteStats';
+import { AnimatedStat } from '@/components/AnimatedStat';
 import { formatReadingTime } from '@/lib/readingTime';
 import { pickBlogTranslation } from '@/lib/blogTranslation';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
@@ -78,7 +79,7 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
     // blogPost model not yet available — show coming soon
   }
 
-  const dbStats = await getBlogStats(loc);
+  const dbStats = await getHomeStats(loc);
   const listingPosts: BlogListingItem[] = posts.map((post) => {
     const translation = pickBlogTranslation(post, loc);
     const authoredExcerpt = translation.excerpt?.trim();
@@ -140,12 +141,20 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
         <div className="absolute inset-0 bg-gradient-to-r from-primary-dark via-primary to-primary-dark" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
           <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent/90 mb-8">{t.statsLabel}</p>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 lg:grid-cols-6 lg:gap-3">
             {dbStats.map((stat, index) => (
-              <div key={`${stat.label}-${index}`} className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-6 text-center shadow-sm">
-                <p className="font-display text-3xl font-bold text-white sm:text-4xl"><span className="mr-1 text-accent">+</span>{stat.value}</p>
-                <p className="mt-2 text-sm tracking-wide text-white/85">{stat.label}</p>
-              </div>
+              <AnimatedStat
+                key={`${stat.label}-${index}`}
+                value={stat.value}
+                prefix={/speaker|intervenant|teilnehm|participant/i.test(stat.label) ? '+' : ''}
+                suffix={stat.suffix}
+                label={stat.label}
+                complement={stat.complement}
+                icon={stat.icon}
+                locale={loc}
+                tone="dark"
+                className="h-full rounded-xl border-white/10 bg-white/[0.06] px-2.5 py-3 shadow-sm sm:px-3 sm:py-4"
+              />
             ))}
           </div>
         </div>

@@ -6,11 +6,13 @@ import { RevealOnScroll } from '@/components/RevealOnScroll';
 import type { Locale } from '@/i18n/config';
 
 /**
- * Where each card leads: the second one ("Business and Career Tour") to the
- * Business Tour section of the homepage, the others to Blog & Impact.
+ * Where each card leads: the annual conference opens the event archive,
+ * the Business Tour opens its homepage section, and other cards open impact.
  */
 function cardHref(slot: number, locale: Locale): string {
-  return slot === 1 ? `/${locale}#business-tour` : `/${locale}/blog-impact`;
+  if (slot === 1) return `/${locale}#business-tour`;
+  if (slot === 0) return `/${locale}/events`;
+  return `/${locale}/blog-impact`;
 }
 
 const PLACEHOLDER_LABEL: Record<Locale, string> = {

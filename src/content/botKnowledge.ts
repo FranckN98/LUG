@@ -17,10 +17,10 @@ export const BOT_KNOWLEDGE: Record<Locale, BotKnowledgeEntry[]> = {
   fr: [
     {
       id: 'tickets_difference',
-      keywords: ['difference billet', 'trois billets', 'career lounge', 'business investment', 'healthcare excellence', 'types de billet', 'quel billet choisir'],
+      keywords: ['difference billet', 'trois billets', 'career launch', 'business investment', 'healthcare excellence', 'types de billet', 'quel billet choisir'],
       question: 'Quelle est la différence entre les trois billets ?',
       answer:
-        "Les trois billets (Career Lounge, Business & Investment, Healthcare Excellence) donnent tous accès à toute la journée Level Up : keynotes, grands panels, networking et conférences communes. La seule différence concerne le Deep Dive, un atelier spécialisé de 2h30 selon votre billet : Career Lounge (branding, employabilité, recrutement, soft skills), Business & Investment (immobilier, bourse/ETF, e-commerce, gestion de patrimoine), Healthcare Excellence (opportunités et carrière dans la santé).",
+        "Les billets Career Launch, Business & Investment et Healthcare Excellence donnent accès à la journée Level Up. L’édition 2026 est terminée ; inscris-toi à la newsletter pour être informé·e de la prochaine édition.",
     },
     {
       id: 'ticket_choice',
@@ -117,10 +117,10 @@ export const BOT_KNOWLEDGE: Record<Locale, BotKnowledgeEntry[]> = {
   en: [
     {
       id: 'tickets_difference',
-      keywords: ['difference between tickets', 'three tickets', 'career lounge', 'business investment', 'healthcare excellence', 'ticket types', 'which ticket'],
+      keywords: ['difference between tickets', 'three tickets', 'career launch', 'business investment', 'healthcare excellence', 'ticket types', 'which ticket'],
       question: 'What is the difference between the three tickets?',
       answer:
-        "All three tickets (Career Lounge, Business & Investment, Healthcare Excellence) give access to the entire Level Up day: keynotes, main panels, networking and shared conferences. The only difference is the Deep Dive, a specialised 2.5-hour workshop based on your ticket: Career Lounge (branding, employability, recruitment, soft skills), Business & Investment (real estate, stock market/ETFs, e-commerce, wealth management), Healthcare Excellence (career opportunities in healthcare).",
+        "Career Launch, Business & Investment and Healthcare Excellence passes provide access to the Level Up day. The 2026 edition has ended; sign up to the newsletter to hear about the next edition.",
     },
     {
       id: 'ticket_choice',
@@ -217,10 +217,10 @@ export const BOT_KNOWLEDGE: Record<Locale, BotKnowledgeEntry[]> = {
   de: [
     {
       id: 'tickets_difference',
-      keywords: ['unterschied ticket', 'drei tickets', 'career lounge', 'business investment', 'healthcare excellence', 'welches ticket'],
+      keywords: ['unterschied ticket', 'drei tickets', 'career launch', 'business investment', 'healthcare excellence', 'welches ticket'],
       question: 'Was ist der Unterschied zwischen den drei Tickets?',
       answer:
-        "Alle drei Tickets (Career Lounge, Business & Investment, Healthcare Excellence) bieten Zugang zum gesamten Level-Up-Tag: Keynotes, große Panels, Networking und gemeinsame Vorträge. Der einzige Unterschied ist der Deep Dive, ein 2,5-stündiger Workshop je nach Ticket: Career Lounge (Branding, Beschäftigungsfähigkeit, Rekrutierung, Soft Skills), Business & Investment (Immobilien, Börse/ETFs, E-Commerce, Vermögensverwaltung), Healthcare Excellence (Karrieremöglichkeiten im Gesundheitswesen).",
+        "Die Pässe Career Launch, Business & Investment und Healthcare Excellence bieten Zugang zum Level-Up-Tag. Die Ausgabe 2026 ist beendet; melde dich für den Newsletter an, um von der nächsten Ausgabe zu erfahren.",
     },
     {
       id: 'ticket_choice',

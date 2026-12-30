@@ -14,7 +14,7 @@ export default async function AdminTeamPage() {
     for (const storedCopy of storedCopies) {
       if (storedCopy.locale === 'de' || storedCopy.locale === 'en' || storedCopy.locale === 'fr') {
         const { id: _id, locale: _locale, createdAt: _createdAt, updatedAt: _updatedAt, ...copy } = storedCopy;
-        initialPageCopy[storedCopy.locale] = copy;
+        initialPageCopy[storedCopy.locale] = { ...whoWeAreContent[storedCopy.locale], ...copy };
       }
     }
   } catch {

@@ -73,7 +73,7 @@ const href = (base: string, key: HomeProgram['hrefKey']) => {
   const map: Record<HomeProgram['hrefKey'], string> = {
     workshops: `${base}/programme/workshops`,
     mentoring: `${base}/programme/mentoring`,
-    conference: `${base}/annual-conference`,
+    conference: `${base}/events`,
     events: `${base}/events`,
     partners: `${base}/partners`,
   };
@@ -105,12 +105,10 @@ export const homeContent: Record<Locale, HomeCopy> = {
     ],
     visionEyebrow: 'Unsere Vision',
     visionTitle: 'Sichtbare Exzellenz. Anerkannte Talente. Eine Generation, die die nächste wachsen lässt.',
-    visionBody:
-      'Ein Ökosystem, in dem die afrikanische Community und Menschen afrikanischer Herkunft in Deutschland ihren Platz finden, ihre Talente sichtbar machen und neue Perspektiven für kommende Generationen eröffnen.',
+    visionBody: 'Talente der afrikanischen Diaspora sichtbar machen und neue Perspektiven eröffnen.',
     missionEyebrow: 'Unsere Mission',
     missionTitle: 'Menschen verbinden. Wissen weitergeben. Allen ermöglichen, voranzukommen.',
-    missionLead:
-      'Wir bringen diejenigen zusammen, die ihren Weg bereits gegangen sind, und diejenigen, die ihren eigenen gestalten. Mit Konferenzen, Veranstaltungen und persönlichem Austausch schaffen wir Möglichkeiten, zu lernen, zusammenzuarbeiten und Ambitionen in konkrete Projekte zu verwandeln.',
+    missionLead: 'Erfahrungen weitergeben und Menschen auf ihrem Weg miteinander verbinden.',
     missionBullets: [
       'Business Tour: Von Unternehmer:innen in ihrem Alltag lernen.',
       'Treffen und Webinare: Austausch über Karriere und Business.',
@@ -173,12 +171,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Mut', desc: 'Zu den eigenen Ambitionen stehen und den eigenen Weg gehen.' },
     ],
     stats: [
-      { value: 45, suffix: '', label: 'Eingeladene Speaker', icon: 'mic' },
-      { value: 380, suffix: '', label: 'Versammelte Teilnehmende', icon: 'users' },
-      { value: 30, suffix: '', label: 'Aussteller', icon: 'storefront' },
+      { value: 35, suffix: '', label: 'Speaker', icon: 'mic' },
+      { value: 350, suffix: '', label: 'Teilnehmende', icon: 'users' },
+      { value: 20, suffix: '', label: 'Partner', icon: 'storefront' },
       { value: 4, suffix: '', label: 'Produzierte Dokumentationen', icon: 'clapperboard' },
       { value: 2, suffix: '', label: 'Ausgaben', complement: '3 Wochen vorher ausverkauft', icon: 'calendar' },
-      { value: 7500, suffix: '', label: 'Follower insgesamt', icon: 'globe' },
+      { value: 8000, suffix: '', label: 'Follower', icon: 'globe' },
     ],
     ctaBandTitle: 'Deine Ambitionen verdienen die richtigen Begegnungen.',
     ctaBandSubtitle: 'Schließe dich Menschen an, die lernen, unternehmen und Erfahrungen weitergeben wollen.',
@@ -226,12 +224,10 @@ export const homeContent: Record<Locale, HomeCopy> = {
     ],
     visionEyebrow: 'Our vision',
     visionTitle: 'Visible excellence. Recognised talent. A generation helping the next one grow.',
-    visionBody:
-      'An ecosystem where the African community and people of African descent in Germany find their place, make their talents shine and open new perspectives for generations to come.',
+    visionBody: 'Make African diaspora talent visible and open up new perspectives.',
     missionEyebrow: 'Our mission',
     missionTitle: 'Connect people. Pass on knowledge. Empower everyone to move forward.',
-    missionLead:
-      'We bring together those who have already found their path and those building their own. Through our conferences, events and conversations, we create opportunities to learn, collaborate and turn ambitions into tangible projects.',
+    missionLead: 'Pass on experience and connect people as they shape their own paths.',
     missionBullets: [
       'Business Tour: learn from entrepreneurs in their daily work.',
       'Meet-ups and webinars: exchange ideas about career and business.',
@@ -294,12 +290,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Boldness', desc: 'Own your ambitions and dare to shape your path.' },
     ],
     stats: [
-      { value: 45, suffix: '', label: 'Guest speakers', icon: 'mic' },
-      { value: 380, suffix: '', label: 'Participants gathered', icon: 'users' },
-      { value: 30, suffix: '', label: 'Exhibitors', icon: 'storefront' },
+      { value: 35, suffix: '', label: 'Speakers', icon: 'mic' },
+      { value: 350, suffix: '', label: 'Participants', icon: 'users' },
+      { value: 20, suffix: '', label: 'Partners', icon: 'storefront' },
       { value: 4, suffix: '', label: 'Documentaries produced', icon: 'clapperboard' },
       { value: 2, suffix: '', label: 'Editions', complement: 'Sold out 3 weeks in advance', icon: 'calendar' },
-      { value: 7500, suffix: '', label: 'Total followers', icon: 'globe' },
+      { value: 8000, suffix: '', label: 'Followers', icon: 'globe' },
     ],
     ctaBandTitle: 'Your ambitions deserve the right encounters.',
     ctaBandSubtitle: 'Join people who want to learn, build and pass experience on.',
@@ -347,12 +343,10 @@ export const homeContent: Record<Locale, HomeCopy> = {
     ],
     visionEyebrow: 'Notre vision',
     visionTitle: 'Une excellence visible. Des talents reconnus. Une génération qui fait grandir la suivante.',
-    visionBody:
-      'Un écosystème où la communauté africaine et les personnes d’origine africaine en Allemagne trouvent leur place, font rayonner leurs talents et ouvrent de nouvelles perspectives aux générations suivantes.',
+    visionBody: 'Faire rayonner les talents de la diaspora africaine et ouvrir de nouvelles perspectives.',
     missionEyebrow: 'Notre mission',
     missionTitle: 'Connecter les personnes. Transmettre les connaissances. Donner à chacun les moyens d’avancer.',
-    missionLead:
-      'Nous réunissons celles et ceux qui ont tracé leur voie et celles et ceux qui construisent la leur. À travers nos conférences, nos événements et nos échanges, nous créons des occasions d’apprendre, de collaborer et de transformer les ambitions en projets concrets.',
+    missionLead: 'Transmettre l’expérience et connecter celles et ceux qui construisent leur voie.',
     missionBullets: [
       'Business Tour : apprendre au contact d’entrepreneurs dans leur quotidien.',
       'Rencontres et webinaires : échanger sur la carrière et le business.',
@@ -415,12 +409,12 @@ export const homeContent: Record<Locale, HomeCopy> = {
       { title: 'Audace', desc: 'Assumer ses ambitions et oser sa propre voie.' },
     ],
     stats: [
-      { value: 45, suffix: '', label: 'Intervenants invités', icon: 'mic' },
-      { value: 380, suffix: '', label: 'Participants réunis', icon: 'users' },
-      { value: 30, suffix: '', label: 'Exposants', icon: 'storefront' },
+      { value: 35, suffix: '', label: 'Intervenants', icon: 'mic' },
+      { value: 350, suffix: '', label: 'Participants', icon: 'users' },
+      { value: 20, suffix: '', label: 'Partenaires', icon: 'storefront' },
       { value: 4, suffix: '', label: 'Documentaires réalisés', icon: 'clapperboard' },
       { value: 2, suffix: '', label: 'Éditions', complement: 'Complet 3 semaines avant', icon: 'calendar' },
-      { value: 7500, suffix: '', label: 'Abonnés cumulés', icon: 'globe' },
+      { value: 8000, suffix: '', label: 'Abonnés', icon: 'globe' },
     ],
     ctaBandTitle: 'Tes ambitions méritent les bonnes rencontres.',
     ctaBandSubtitle: 'Rejoins celles et ceux qui veulent apprendre, entreprendre et transmettre.',

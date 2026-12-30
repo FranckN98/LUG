@@ -62,7 +62,7 @@ const FAQ_ITEMS: Record<Locale, FaqItem[]> = {
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-black/5 bg-white p-4">
-              <p className="mb-2 font-semibold text-neutral-900">💼 Career Lounge</p>
+              <p className="mb-2 font-semibold text-neutral-900">💼 Career Launch</p>
               <ul className="space-y-1 text-sm text-neutral-600">
                 <li>Branding professionnel</li>
                 <li>Employabilité</li>
@@ -189,7 +189,7 @@ const FAQ_ITEMS: Record<Locale, FaqItem[]> = {
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-black/5 bg-white p-4">
-              <p className="mb-2 font-semibold text-neutral-900">💼 Career Lounge</p>
+              <p className="mb-2 font-semibold text-neutral-900">💼 Career Launch</p>
               <ul className="space-y-1 text-sm text-neutral-600">
                 <li>Professional branding</li>
                 <li>Employability</li>
@@ -315,7 +315,7 @@ const FAQ_ITEMS: Record<Locale, FaqItem[]> = {
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-black/5 bg-white p-4">
-              <p className="mb-2 font-semibold text-neutral-900">💼 Career Lounge</p>
+              <p className="mb-2 font-semibold text-neutral-900">💼 Career Launch</p>
               <ul className="space-y-1 text-sm text-neutral-600">
                 <li>Professionelles Branding</li>
                 <li>Beschäftigungsfähigkeit</li>
@@ -352,11 +352,11 @@ const FAQ_ITEMS: Record<Locale, FaqItem[]> = {
       question: 'Welches Ticket soll ich wählen, wenn ich unsicher bin?',
       answer: (
         <div className="space-y-3">
-          <p>Stellen Sie sich einfach diese Frage:</p>
+          <p>Stell dir einfach diese Frage:</p>
           <p className="font-semibold text-neutral-900">
             Welcher Bereich wird heute den größten Einfluss auf meine Zukunft haben?
           </p>
-          <p>Wählen Sie dann den Track, der am besten zu Ihrem Ziel passt.</p>
+          <p>Wähle dann den Track, der am besten zu deinem Ziel passt.</p>
         </div>
       ),
     },
@@ -371,7 +371,7 @@ const FAQ_ITEMS: Record<Locale, FaqItem[]> = {
             Ticket gehört.
           </p>
           <p>
-            Wir empfehlen daher, von Anfang an den Track zu wählen, der am besten zu Ihrem
+            Wir empfehlen dir daher, von Anfang an den Track zu wählen, der am besten zu deinem
             Hauptziel passt.
           </p>
         </div>

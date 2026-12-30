@@ -4,6 +4,33 @@ import { prisma } from '@/lib/prisma';
 export type HomeStat = { value: number; suffix: string; label: string; complement?: string; icon?: string };
 export type BlogStat = { value: string; label: string };
 
+const DEFAULT_HOME_STATS: Record<Locale, HomeStat[]> = {
+  fr: [
+    { value: 35, suffix: '', label: 'Intervenants', icon: 'mic' },
+    { value: 350, suffix: '', label: 'Participants', icon: 'users' },
+    { value: 20, suffix: '', label: 'Partenaires', icon: 'storefront' },
+    { value: 4, suffix: '', label: 'Documentaires', icon: 'clapperboard' },
+    { value: 2, suffix: '', label: 'Éditions', icon: 'calendar' },
+    { value: 8000, suffix: '', label: 'Abonnés', icon: 'globe' },
+  ],
+  en: [
+    { value: 35, suffix: '', label: 'Speakers', icon: 'mic' },
+    { value: 350, suffix: '', label: 'Participants', icon: 'users' },
+    { value: 20, suffix: '', label: 'Partners', icon: 'storefront' },
+    { value: 4, suffix: '', label: 'Documentaries', icon: 'clapperboard' },
+    { value: 2, suffix: '', label: 'Editions', icon: 'calendar' },
+    { value: 8000, suffix: '', label: 'Followers', icon: 'globe' },
+  ],
+  de: [
+    { value: 35, suffix: '', label: 'Speaker', icon: 'mic' },
+    { value: 350, suffix: '', label: 'Teilnehmende', icon: 'users' },
+    { value: 20, suffix: '', label: 'Partner', icon: 'storefront' },
+    { value: 4, suffix: '', label: 'Dokumentationen', icon: 'clapperboard' },
+    { value: 2, suffix: '', label: 'Ausgaben', icon: 'calendar' },
+    { value: 8000, suffix: '', label: 'Follower', icon: 'globe' },
+  ],
+};
+
 type DefaultStat = {
   page: 'home' | 'blog';
   labelDe: string;
@@ -20,67 +47,30 @@ type DefaultStat = {
 };
 
 const DEFAULT_STATS: DefaultStat[] = [
-  // Home: approved proof points shown directly below the hero.
+  // Home: these rows seed the admin-managed public proof points when empty.
   {
-    page: 'home',
-    valueNumber: 45,
-    suffix: '',
-    valueText: null,
-    displayOrder: 0,
-    labelDe: 'Eingeladene Speaker',
-    labelEn: 'Guest speakers',
-    labelFr: 'Intervenants invités',
-    icon: 'mic',
+    page: 'home', valueNumber: 35, suffix: '', valueText: null, displayOrder: 0,
+    labelDe: 'Speaker', labelEn: 'Speakers', labelFr: 'Intervenants', icon: 'mic',
   },
   {
-    page: 'home',
-    valueNumber: 380,
-    suffix: '',
-    valueText: null,
-    displayOrder: 1,
-    labelDe: 'Versammelte Teilnehmende',
-    labelEn: 'Participants gathered',
-    labelFr: 'Participants réunis',
-    icon: 'users',
+    page: 'home', valueNumber: 350, suffix: '', valueText: null, displayOrder: 1,
+    labelDe: 'Teilnehmende', labelEn: 'Participants', labelFr: 'Participants', icon: 'users',
   },
   {
-    page: 'home',
-    valueNumber: 30,
-    suffix: '',
-    valueText: null,
-    displayOrder: 2,
-    labelDe: 'Aussteller',
-    labelEn: 'Exhibitors',
-    labelFr: 'Exposants',
-    icon: 'storefront',
+    page: 'home', valueNumber: 20, suffix: '', valueText: null, displayOrder: 2,
+    labelDe: 'Partner', labelEn: 'Partners', labelFr: 'Partenaires', icon: 'storefront',
   },
   {
-    page: 'home',
-    valueNumber: 4,
-    suffix: '',
-    valueText: null,
-    displayOrder: 3,
-    labelDe: 'Produzierte Dokumentationen', labelEn: 'Documentaries produced', labelFr: 'Documentaires réalisés',
-    icon: 'clapperboard',
+    page: 'home', valueNumber: 4, suffix: '', valueText: null, displayOrder: 3,
+    labelDe: 'Dokumentationen', labelEn: 'Documentaries', labelFr: 'Documentaires', icon: 'clapperboard',
   },
   {
-    page: 'home',
-    valueNumber: 2,
-    suffix: '',
-    valueText: null,
-    displayOrder: 4,
-    labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions',
-    complementDe: '3 Wochen vorher ausverkauft', complementEn: 'Sold out 3 weeks in advance', complementFr: 'Complet 3 semaines avant',
-    icon: 'calendar',
+    page: 'home', valueNumber: 2, suffix: '', valueText: null, displayOrder: 4,
+    labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions', icon: 'calendar',
   },
   {
-    page: 'home',
-    valueNumber: 7500,
-    suffix: '',
-    valueText: null,
-    displayOrder: 5,
-    labelDe: 'Follower insgesamt', labelEn: 'Total followers', labelFr: 'Abonnés cumulés',
-    icon: 'globe',
+    page: 'home', valueNumber: 8000, suffix: '', valueText: null, displayOrder: 5,
+    labelDe: 'Follower', labelEn: 'Followers', labelFr: 'Abonnés', icon: 'globe',
   },
   // Blog
   {
@@ -159,7 +149,7 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
     const valuedRows = rows.filter((row) => row.valueNumber !== null);
-    if (valuedRows.length === 0) return null;
+    if (valuedRows.length === 0) return DEFAULT_HOME_STATS[loc];
     return valuedRows.map((r) => {
       return {
         value: r.valueNumber!,
@@ -170,7 +160,7 @@ export async function getHomeStats(loc: Locale): Promise<HomeStat[] | null> {
       };
     });
   } catch {
-    return null;
+    return DEFAULT_HOME_STATS[loc];
   }
 }
 

@@ -6,6 +6,9 @@ import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { SponsorshipBrochureButton } from '@/components/SponsorshipBrochureButton';
 import { generateMetadataForPath } from '@/lib/seo';
 import { getFeaturedSponsorPdfUrl } from '@/lib/sponsorDocuments';
+import { getHomeStats } from '@/lib/siteStats';
+import { homeContent } from '@/content/home';
+import { AnimatedStat } from '@/components/AnimatedStat';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,6 +71,7 @@ export default async function SponsorDonatePage({ params }: { params: Promise<{ 
   const t = content[loc];
   const base = `/${loc}`;
   const brochureHref = await getFeaturedSponsorPdfUrl();
+  const stats = await getHomeStats(loc) ?? homeContent[loc].stats;
 
   return (
     <main className="bg-[#100908] text-white">
@@ -97,13 +101,20 @@ export default async function SponsorDonatePage({ params }: { params: Promise<{ 
           <h2 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-6xl">{t.journeyTitle}</h2>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/60 sm:text-lg">{t.journeyIntro}</p>
         </RevealOnScroll>
-        <div className="mt-14 grid gap-5 lg:grid-cols-3">
-          {t.journey.map((phase, index) => (
-            <RevealOnScroll key={phase.year} delayMs={index * 80}>
-              <article className="group overflow-hidden border border-white/10 bg-white/[.035]">
-                <div className="relative aspect-[1.25] overflow-hidden"><Image src={phase.image} alt={phase.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#100908] via-transparent to-transparent" /><span className="absolute bottom-4 left-5 font-display text-5xl font-semibold text-white">{phase.year}</span></div>
-                <div className="p-5 sm:p-6"><h3 className="text-xl font-semibold">{phase.title}</h3><div className="mt-5 divide-y divide-white/10">{phase.items.map((item) => <div key={item.label} className="grid grid-cols-[auto_1fr] gap-4 py-4 first:pt-0 last:pb-0"><strong className="font-display text-3xl text-accent">{item.value}</strong><div><p className="text-sm font-semibold">{item.label}</p><p className="mt-1 text-xs leading-relaxed text-white/55">{item.body}</p></div></div>)}</div></div>
-              </article>
+        <div className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {stats.slice(0, 6).map((stat, index) => (
+            <RevealOnScroll key={`${stat.label}-${index}`} delayMs={index * 55} className="h-full">
+              <AnimatedStat
+                value={stat.value}
+                prefix={/speaker|intervenant|teilnehm|participant/i.test(stat.label) ? '+' : ''}
+                suffix={stat.suffix}
+                label={stat.label}
+                complement={stat.complement}
+                icon={stat.icon}
+                locale={loc}
+                tone="dark"
+                className="h-full rounded-xl border-white/10 bg-white/[.06] px-2.5 py-3 shadow-sm sm:px-3 sm:py-4"
+              />
             </RevealOnScroll>
           ))}
         </div>
@@ -114,7 +125,6 @@ export default async function SponsorDonatePage({ params }: { params: Promise<{ 
           <RevealOnScroll><p className="text-xs font-bold uppercase tracking-[.3em] text-primary">{t.partnershipEyebrow}</p><h2 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-6xl">{t.partnershipTitle}</h2><p className="mt-5 max-w-2xl text-base leading-relaxed text-black/60 sm:text-lg">{t.partnershipIntro}</p></RevealOnScroll>
           <h3 className="mt-12 text-xs font-bold uppercase tracking-[.25em] text-primary">{t.gainsTitle}</h3>
           <div className="mt-8 grid gap-px overflow-hidden border border-black/10 bg-black/10 md:grid-cols-2 lg:grid-cols-4">{t.benefits.map(([number, eyebrow, title, body], index) => <RevealOnScroll key={number} delayMs={index * 50}><article className="min-h-[230px] bg-[#f3eee8] p-6 sm:p-7"><span className="font-display text-4xl text-accent">{number}</span><p className="mt-6 text-xs font-bold uppercase tracking-[.2em] text-primary">{eyebrow}</p><h3 className="mt-3 text-xl font-semibold leading-tight">{title}</h3><p className="mt-3 text-sm leading-relaxed text-black/60">{body}</p></article></RevealOnScroll>)}</div>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-black/15 pt-8"><div><strong className="font-display text-6xl font-semibold text-primary">6.7K+</strong><p className="mt-1 text-sm font-semibold">{t.followingLabel}</p></div><p className="max-w-md text-sm leading-relaxed text-black/60">{t.followingBody}</p></div>
         </div>
       </section>
 

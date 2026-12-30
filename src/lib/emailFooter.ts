@@ -11,6 +11,7 @@
  */
 
 import { SOCIAL_LINKS } from '@/data/social';
+import { SITE_CONTACT, siteContactTelHref } from '@/config/siteContact';
 
 /**
  * Canonical production URL used for ALL email content (logos, links, footer).
@@ -31,14 +32,14 @@ const SITE_URL =
 export const DEFAULT_WHATSAPP_URL = 'https://chat.whatsapp.com/Ip3P51uCMGu0TblrkVBSst';
 
 /** Direct WhatsApp/phone contact (kept in sync with /contact and /imprint pages). */
-const CONTACT_PHONE_DISPLAY = '+49 152 04256840';
-const CONTACT_PHONE_E164 = '+4915204256840'; // tel: scheme
-const CONTACT_PHONE_WA = '4915204256840'; // wa.me requires no '+'
+const CONTACT_PHONE_DISPLAY = SITE_CONTACT.phoneDisplay;
+const CONTACT_PHONE_E164 = siteContactTelHref(SITE_CONTACT.phoneDisplay).slice('tel:'.length);
+const CONTACT_PHONE_WA = CONTACT_PHONE_E164.replace('+', ''); // wa.me requires no '+'
 const CONTACT_WHATSAPP_URL = `https://wa.me/${CONTACT_PHONE_WA}`;
 const CONTACT_TEL_URL = `tel:${CONTACT_PHONE_E164}`;
 
 /** Public contact email (kept in sync with FORMS_TO_EMAIL / NEWSLETTER_FROM_EMAIL). */
-const CONTACT_EMAIL = 'info@levelupingermany.com';
+const CONTACT_EMAIL = SITE_CONTACT.email;
 const CONTACT_EMAIL_URL = `mailto:${CONTACT_EMAIL}`;
 
 /** Public absolute URL of the Level Up in Germany logo (served from /public). */

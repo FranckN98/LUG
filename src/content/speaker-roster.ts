@@ -34,12 +34,12 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       name: 'Eric Nges', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/ec4561e9-38a5-4506-adcc-6a7f42840c11.jpeg', role: { fr: 'Directeur exécutif', en: 'Executive Director', de: 'Executive Director' }, company: 'JP Morgan',
     },
     {
-      name: 'Franklin Djingue', aliases: ['Franklin Ndjingue'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/1ffd6964-335e-4bc2-b690-bc35c09c26f1.jpeg', role: { fr: 'Expert en cybersécurité', en: 'Cybersecurity Expert', de: 'Cybersicherheitsexperte' }, company: 'Bosch',
+      name: 'Franklin Ndjingue', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/1ffd6964-335e-4bc2-b690-bc35c09c26f1.jpeg', role: { fr: 'Expert en cybersécurité', en: 'Cybersecurity Expert', de: 'Cybersicherheitsexperte' }, company: 'Bosch',
       complement: { fr: 'Investisseur immobilier', en: 'Real-estate investor', de: 'Immobilieninvestor' },
     },
     {
       name: 'Ange Simo', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/6996e225-c386-4de4-b4b6-6b87c7cc3439.jpeg', role: { fr: 'Responsable de secteur', en: 'Area Manager', de: 'Gebietsleiter' }, company: 'Amazon',
-      complement: { fr: 'Vice-président de MAPIOLE', en: 'Vice President of MAPIOLE', de: 'Vizepräsident von MAPIOLE' },
+      complement: { fr: 'Vice-présidente chez MAPIOLE', en: 'Vice President at MAPIOLE', de: 'Vizepräsidentin bei MAPIOLE' },
     },
     {
       name: 'Prof. Dr Giles Nana', aliases: ['Prof. Dr. Giles-Arnaud Nzouankeu Nana'], image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/b7692524-dbbf-48fd-abcf-517f77fab766.jpeg',
@@ -61,7 +61,7 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       complement: { fr: 'Consultante en stratégie d’entreprise', en: 'Business strategy consultant', de: 'Unternehmensstrategieberaterin' },
     },
     {
-      name: 'Arnaud Djoumbou, MBA', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/6a755375-4809-4fea-9c4d-0e76c5716fc1.png', role: { fr: 'Fondateur et CEO', en: 'Founder & CEO', de: 'Gründer und CEO' }, company: 'Cave des Montagnes',
+      name: 'Arnaud Djoumbou, MBA', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/6a755375-4809-4fea-9c4d-0e76c5716fc1.png', role: { fr: 'Fondateur de Cave des Montagnes', en: 'Founder of Cave des Montagnes', de: 'Gründer von Cave des Montagnes' }, company: 'Cave des Montagnes',
       complement: { fr: 'Entrepreneur agroalimentaire', en: 'Agri-food entrepreneur', de: 'Agrar- und Lebensmittelunternehmer' },
     },
     {
@@ -74,7 +74,7 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       complement: { fr: 'Coach en développement de carrière', en: 'Career Development Coach', de: 'Coach für berufliche Entwicklung' },
     },
     {
-      name: 'Marina Kengne', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/516784ad-488b-4f1b-aef1-e2c439a540b2.jpeg', role: { fr: 'Enseignante en soins infirmiers', en: 'Nursing Educator', de: 'Dozentin für Pflegewissenschaften' },
+      name: 'Marina Kengne', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/516784ad-488b-4f1b-aef1-e2c439a540b2.jpeg', role: { fr: 'Pédagogue et experte en développement de carrière en soins infirmiers', en: 'Educator and career development expert in nursing', de: 'Pädagogin und Expertin für Karriereentwicklung in der Pflege' },
       complement: { fr: 'Développement de carrière', en: 'Career development', de: 'Berufliche Entwicklung' },
     },
     {
@@ -97,7 +97,7 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
       complement: { fr: 'Entrepreneure agroalimentaire', en: 'Agri-food entrepreneur', de: 'Agrar- und Lebensmittelunternehmerin' },
     },
     {
-      name: 'Franc Fotso', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/7c636522-6162-4e9a-8bdc-50349bf4b336.jpeg', role: { fr: 'Directeur d’établissement de soins', en: 'Care Facility Director', de: 'Leiter einer Pflegeeinrichtung' },
+      name: 'Franc Fotso', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/7c636522-6162-4e9a-8bdc-50349bf4b336.jpeg', role: { fr: "Directeur d'établissement en soins infirmiers", en: 'Director of a nursing care facility', de: 'Einrichtungsleiter in der Pflege' },
     },
     {
       name: 'Christian Mbiafeu', image: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/media/bde891ad-5158-4b90-9742-0e764853533d.jpeg', role: { fr: 'Senior Manager qualité', en: 'Senior Quality Manager', de: 'Senior Quality Manager' }, company: 'STERIS',
@@ -108,7 +108,7 @@ const speakerDefinitions: Record<'2026', ProfileDefinition[]> = {
 // Put established employers and senior corporate roles first for sponsor-facing discovery.
 const sponsorRelevanceOrder = [
   'Eric Nges',
-  'Franklin Djingue',
+  'Franklin Ndjingue',
   'Gael Djoukang Necdem, MBA',
   'Ange Simo',
   'Ted Nguelemo',

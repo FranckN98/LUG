@@ -13,8 +13,6 @@ import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import { pickLocalized, type CountdownLocale } from '@/lib/countdown';
 import { getHomeStats } from '@/lib/siteStats';
 import { partners2025 } from '@/content/partners';
-import { christmasTheme } from '@/config/christmasTheme';
-import { ChristmasSnowfall } from '@/components/ChristmasSnowfall';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -62,14 +60,7 @@ export default async function LocaleHomePage({
   let formats: HomeFormatsCopy = homeFormatsContent[loc];
   const base = `/${loc}`;
   const joinWhatsAppUrl = getWhatsAppJoinUrl(loc);
-  const [communityPhotos, christmasConfig] = await Promise.all([
-    getPublicCommunityGallery(),
-    prisma.siteConfig.findUnique({
-      where: { id: 'singleton' },
-      select: { christmasThemeEnabled: true },
-    }).catch(() => null),
-  ]);
-  const christmasThemeEnabled = christmasConfig?.christmasThemeEnabled ?? christmasTheme.defaultEnabled;
+  const communityPhotos = await getPublicCommunityGallery();
 
   try {
     const [sectionCopy, cardRows] = await Promise.all([
@@ -103,14 +94,6 @@ export default async function LocaleHomePage({
   // ── Hero images ─────────────────────────────────────────────────────────────
   let heroImages: string[] = [];
 
-  // ── DB-driven hero slides ───────────────────────────────────────────────────
-  let dbHeroTitle: string | null = null;
-
-  // ── DB-driven buttons ───────────────────────────────────────────────────────
-  let dbPrimaryButton: { label: string; href: string; colorVariant?: string } | null = null;
-  let dbButtons: { label: string; href: string; colorVariant?: string; openInNewTab?: boolean }[] = [];
-  let hasDbButtons = false;
-
   try {
     // Hero slides
     const heroSlides = await prisma.heroSlide.findMany({
@@ -120,10 +103,6 @@ export default async function LocaleHomePage({
 
     if (heroSlides.length > 0) {
       heroImages = heroSlides.map((s) => s.imageUrl);
-      // Use the main (first) slide's locale-specific title if set
-      const mainSlide = heroSlides[0];
-      const titleKey = `title${loc.charAt(0).toUpperCase()}${loc.slice(1)}` as 'titleFr' | 'titleDe' | 'titleEn';
-      dbHeroTitle = (mainSlide[titleKey] ?? null) || null;
     } else {
       // Fall back to media-based hero images (legacy behaviour)
       const rows = await prisma.media.findMany({
@@ -147,30 +126,6 @@ export default async function LocaleHomePage({
       }
     }
 
-    // Home buttons
-    const homeButtons = await prisma.homeButton.findMany({
-      where: { isActive: true },
-      orderBy: [{ isPrimary: 'desc' }, { displayOrder: 'asc' }],
-    });
-
-    if (homeButtons.length > 0) {
-      hasDbButtons = true;
-      const labelKey = `label${loc.charAt(0).toUpperCase()}${loc.slice(1)}` as 'labelFr' | 'labelDe' | 'labelEn';
-      const primary = homeButtons.find((b) => b.isPrimary);
-      const rest = homeButtons.filter((b) => !b.isPrimary);
-
-      if (primary) {
-        const href =
-          primary.linkType === 'internal' ? `${base}${primary.linkTarget}` : primary.linkTarget;
-        dbPrimaryButton = { label: primary[labelKey] || primary.labelEn, href, colorVariant: primary.colorVariant };
-      }
-      dbButtons = rest.map((b) => ({
-        label: b[labelKey] || b.labelEn,
-        href: b.linkType === 'internal' ? `${base}${b.linkTarget}` : b.linkTarget,
-        colorVariant: b.colorVariant,
-        openInNewTab: b.openInNewTab,
-      }));
-    }
   } catch {
     // DB not available — fall through to all defaults
   }
@@ -198,17 +153,18 @@ export default async function LocaleHomePage({
   }
 
   // ── Resolved props ──────────────────────────────────────────────────────────
-  const heroTitle = dbHeroTitle || t.heroTitle;
+  const heroTitle = 'LEVEL UP IN GERMANY';
   const heroIntro = t.heroIntro;
   const heroSubtitle = t.heroSubtitle;
-  const primaryButton = hasDbButtons && dbPrimaryButton
-    ? dbPrimaryButton
-    : { label: t.heroBtnJoin, href: `${base}/contact` };
-  const buttons = hasDbButtons
-    ? dbButtons
-    : [
-        { label: t.heroBtnAttend, href: `${base}/events` },
-      ];
+  const primaryButton = {
+    label: loc === 'fr' ? 'Être informé de la prochaine édition' : loc === 'de' ? 'Über die nächste Ausgabe informiert werden' : 'Hear about the next edition',
+    href: `${base}/buy-ticket`,
+  };
+  const buttons = [{
+    label: loc === 'fr' ? 'Rejoins notre chaîne WhatsApp' : loc === 'de' ? 'Tritt unserem WhatsApp-Kanal bei' : 'Join our WhatsApp channel',
+    href: joinWhatsAppUrl,
+    openInNewTab: true,
+  }];
 
   // ── Hero eyebrow (hardcoded, trilingual) ───────────────────────────────────
   const HERO_EYEBROW: Record<Locale, string> = {
@@ -219,7 +175,6 @@ export default async function LocaleHomePage({
 
   return (
     <>
-      {christmasThemeEnabled && <ChristmasSnowfall />}
       <HeroCarousel
         images={heroImages}
         tagline={HERO_EYEBROW[loc]}
@@ -231,7 +186,6 @@ export default async function LocaleHomePage({
         buttons={buttons}
         autoplayInterval={6000}
         countdown={countdownProp}
-        christmasThemeEnabled={christmasThemeEnabled}
       />
       <HomePageSections
         t={t}

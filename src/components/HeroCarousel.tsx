@@ -6,8 +6,6 @@ import Link from 'next/link';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
 import Countdown from '@/components/Countdown';
 import type { CountdownLocale } from '@/lib/countdown';
-import { christmasTheme } from '@/config/christmasTheme';
-import { ChristmasHeroEffects } from '@/components/ChristmasHeroEffects';
 
 interface HeroCarouselProps {
   title?: string;
@@ -27,58 +25,10 @@ interface HeroCarouselProps {
     subtitle?: string | null;
     endedMessage?: string | null;
   } | null;
-  christmasThemeEnabled?: boolean;
 }
 
 function AnimatedHeroTitle({ title }: { title: string }) {
-  return (
-    <span className="hero-typewriter" aria-label={title}>
-      {title}
-    </span>
-  );
-}
-
-/* ── Floating decorative themed elements (right side, desktop only) ──────────────
-   Inspired by premium SaaS landing heroes: glassmorphic cards, pills and badges
-   themed around Level Up in Germany (community, networking, career, Frankfurt).   */
-function HeroFloatingElements() {
-  return (
-    <div className="pointer-events-none absolute inset-0 z-[5] hidden lg:block" aria-hidden>
-      {/* Warm luminous halo behind the themes card */}
-      <div
-        className="absolute right-[12%] top-[34%] h-80 w-80 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(233,140,11,0.26) 0%, transparent 70%)' }}
-      />
-
-      {/* Themes / pillars card (dark glass) */}
-      <div
-        className="hero-float-el absolute right-[12%] top-[38%] w-64"
-        style={{ animationDelay: '0.3s' }}
-      >
-        <div className="hero-float-b">
-          <div className="rounded-2xl border border-white/10 bg-[#1a1212]/85 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-            {[
-              { icon: '🤝', label: 'Networking' },
-              { icon: '🚀', label: 'Carrière' },
-              { icon: '💡', label: 'Business' },
-            ].map((row) => (
-              <div
-                key={row.label}
-                className="mb-1.5 flex items-center gap-3 rounded-xl bg-white/[0.06] px-3 py-2 last:mb-0"
-              >
-                <span className="text-base">{row.icon}</span>
-                <span className="text-sm font-medium text-white/90">{row.label}</span>
-                <span className="ml-auto flex flex-col gap-[3px]">
-                  <span className="h-[2px] w-3.5 rounded bg-white/30" />
-                  <span className="h-[2px] w-3.5 rounded bg-white/30" />
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <span>{title}</span>;
 }
 
 // ── Button color variants (hero dark background context) ──────────────────────
@@ -115,7 +65,6 @@ export default function HeroCarousel({
   buttons = [],
   images: imagesProp,
   countdown,
-  christmasThemeEnabled = christmasTheme.defaultEnabled,
 }: HeroCarouselProps) {
   const images = imagesProp && imagesProp.length > 0 ? imagesProp : DEFAULT_HERO_IMAGES;
 
@@ -179,12 +128,13 @@ export default function HeroCarousel({
       })}
 
       {/* ── Premium overlay: 3-layer branded system ── */}
-      {/* Layer 1 — Strong left-side dark wash for text legibility, fading right */}
+      {/* Layer 1 — Dark top veil and left-side wash keep the title legible. */}
       <div
         className="absolute inset-0 z-[3] pointer-events-none"
         aria-hidden
         style={{
           background: `
+            linear-gradient(to bottom, rgba(15,6,6,0.68) 0%, rgba(15,6,6,0.2) 32%, transparent 58%),
             linear-gradient(to right,
               rgba(15,6,6,0.82) 0%,
               rgba(15,6,6,0.65) 25%,
@@ -228,11 +178,6 @@ export default function HeroCarousel({
         }}
       />
 
-      {christmasThemeEnabled && <ChristmasHeroEffects />}
-
-      {/* ── Floating decorative themed elements (premium landing, desktop only) ── */}
-      <HeroFloatingElements />
-
       {/* ── Text content — bottom-left, cinematic anchoring ── */}
       <div className="absolute inset-0 z-10 flex items-end pb-16 sm:pb-28 md:pb-36 px-5 sm:px-10 md:px-16 lg:px-20">
         <div className="w-full max-w-3xl">
@@ -246,7 +191,7 @@ export default function HeroCarousel({
             </div>
           )}
           {title && (
-            <h1 className="animate-hero-title mb-3 sm:mb-5 leading-[1.12]">
+            <h1 className="animate-hero-title hero-title-wordmark mb-3 text-4xl leading-[1.12] sm:mb-5 sm:text-5xl md:text-6xl lg:text-7xl">
               <AnimatedHeroTitle title={title} />
             </h1>
           )}

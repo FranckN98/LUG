@@ -136,9 +136,9 @@ const ROWS: Row[] = [
     'Business Consultant, Unternehmerin und Gründerin von Familov',
   ],
   [
-    'CEO et fondateur de cave des montagnes & entrepreneur agroalimentaire',
-    'CEO and founder of cave des montagnes & food industry entrepreneur',
-    'CEO und Gründer von cave des montagnes & Unternehmer in der Lebensmittelbranche',
+    'Fondateur de Cave des Montagnes',
+    'Founder of Cave des Montagnes',
+    'Gründer von Cave des Montagnes',
   ],
   ['Coach en carrière et expert en développement professionnel', 'Career coach and professional development expert', 'Karrierecoach und Experte für berufliche Entwicklung'],
   [
@@ -147,7 +147,7 @@ const ROWS: Row[] = [
     'Redner zu Leadership, Mindset und persönlicher Transformation',
   ],
   [
-    'Pedagogue et experte en développement de carrière en soins infirmiers',
+    'Pédagogue et experte en développement de carrière en soins infirmiers',
     'Educator and career development expert in nursing',
     'Pädagogin und Expertin für Karriereentwicklung in der Pflege',
   ],
@@ -158,7 +158,7 @@ const ROWS: Row[] = [
     'Projektleiter in der Automobilbranche, Hochschuldozent und Gründer der Germany Success Academy',
   ],
   ['Fondatrice de PICARDE & entrepreneure agroalimentaire', 'Founder of PICARDE & food industry entrepreneur', 'Gründerin von PICARDE & Unternehmerin in der Lebensmittelbranche'],
-  ['Directeur d\'etablissement en soins infirmiers', 'Director of a nursing care facility', 'Einrichtungsleiter in der Pflege'],
+  ['Directeur d\'établissement en soins infirmiers', 'Director of a nursing care facility', 'Einrichtungsleiter in der Pflege'],
   ['Manageur dans le domaine de la qualité', 'Quality management professional', 'Manager im Bereich Qualität'],
 
   // Mentions de disponibilité

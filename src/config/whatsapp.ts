@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n/config';
+import { SITE_CONTACT_PHONE_WA } from '@/config/siteContact';
 
-const DEFAULT_PHONE = '4915204256834';
+const DEFAULT_PHONE = SITE_CONTACT_PHONE_WA;
 
 const PREFILL: Record<Locale, string> = {
   de: 'Hallo Level Up in Germany, ich möchte der Community beitreten.',

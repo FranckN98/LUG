@@ -9,14 +9,15 @@ import { getEmailSocialLinks } from '@/lib/emailSocialLinks';
 import { SITE_CONTACT } from '@/config/siteContact';
 import { LinksCopyButton } from '@/components/LinksCopyButton';
 import { LinksContactActions } from '@/components/LinksContactActions';
+import { BUSINESS_TOUR_HOME_VIDEO_ID } from '@/content/business-tour';
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--links-font' });
 const lora = Lora({ subsets: ['latin'], style: ['italic'], weight: ['500'], variable: '--links-display-font' });
 
 const copy = {
-  fr: { home: 'Accueil Level Up in Germany', welcome: 'Bienvenue', tagline: 'Tout notre univers, en un seul endroit', seeAll: 'Tout voir', episode: 'Épisode', new: 'Nouveau', events: 'Événements', discover: 'Découvrir', partner: 'Partenaire', copy: 'Copier le code', copied: 'Copié', talk: 'Parlons directement', whatsapp: 'Contactez-nous ici', email: 'E-mail', copyPhone: 'Copier le numéro', copyEmail: 'Copier l’adresse', legal: 'Mentions légales', privacy: 'Confidentialité', empty: 'Aucun lien à afficher.' },
-  de: { home: 'Startseite Level Up in Germany', welcome: 'Willkommen', tagline: 'Unser ganzes Universum an einem Ort', seeAll: 'Alle ansehen', episode: 'Folge', new: 'Neu', events: 'Veranstaltungen', discover: 'Entdecken', partner: 'Partner', copy: 'Code kopieren', copied: 'Kopiert', talk: 'Schreib uns direkt', whatsapp: 'Kontaktieren Sie uns hier', email: 'E-Mail', copyPhone: 'Nummer kopieren', copyEmail: 'E-Mail kopieren', legal: 'Impressum', privacy: 'Datenschutz', empty: 'Keine Links verfügbar.' },
-  en: { home: 'Level Up in Germany home', welcome: 'Welcome', tagline: 'Our whole universe, in one place', seeAll: 'See all', episode: 'Episode', new: 'New', events: 'Events', discover: 'Discover', partner: 'Partner', copy: 'Copy code', copied: 'Copied', talk: 'Talk to us directly', whatsapp: 'Contact us here', email: 'Email', copyPhone: 'Copy number', copyEmail: 'Copy email', legal: 'Legal notice', privacy: 'Privacy', empty: 'No links available.' },
+  fr: { home: 'Accueil Level Up in Germany', welcome: 'Bienvenue', tagline: 'Tout notre univers, en un seul endroit', seeAll: 'Tout voir', episode: 'Épisode', new: 'Nouveau', events: 'Événements', discover: 'Découvrir', partner: 'Partenaire', copy: 'Copier le code', copied: 'Copié', talk: 'Parlons directement', whatsapp: 'Écris-nous ici', email: 'E-mail', copyPhone: 'Copier le numéro', copyEmail: 'Copier l’adresse', legal: 'Mentions légales', privacy: 'Confidentialité', empty: 'Aucun lien à afficher.', speakerApply: 'Devenir speaker', whatsappChannelTitle: 'Chaîne WhatsApp', whatsappChannelDescription: 'Rejoins notre chaîne WhatsApp : le lien d’inscription est ici.' },
+  de: { home: 'Startseite Level Up in Germany', welcome: 'Willkommen', tagline: 'Unser ganzes Universum an einem Ort', seeAll: 'Alle ansehen', episode: 'Folge', new: 'Neu', events: 'Veranstaltungen', discover: 'Entdecken', partner: 'Partner', copy: 'Code kopieren', copied: 'Kopiert', talk: 'Schreib uns direkt', whatsapp: 'Schreib uns hier', email: 'E-Mail', copyPhone: 'Nummer kopieren', copyEmail: 'E-Mail kopieren', legal: 'Impressum', privacy: 'Datenschutz', empty: 'Keine Links verfügbar.', speakerApply: 'Speaker werden', whatsappChannelTitle: 'WhatsApp-Kanal', whatsappChannelDescription: 'Tritt unserem WhatsApp-Kanal bei – hier findest du den Anmeldelink.' },
+  en: { home: 'Level Up in Germany home', welcome: 'Welcome', tagline: 'Our whole universe, in one place', seeAll: 'See all', episode: 'Episode', new: 'New', events: 'Events', discover: 'Discover', partner: 'Partner', copy: 'Copy code', copied: 'Copied', talk: 'Talk to us directly', whatsapp: 'Message us here', email: 'Email', copyPhone: 'Copy number', copyEmail: 'Copy email', legal: 'Legal notice', privacy: 'Privacy', empty: 'No links available.', speakerApply: 'Become a speaker', whatsappChannelTitle: 'WhatsApp channel', whatsappChannelDescription: 'Join our WhatsApp channel and subscribe here.' },
 } as const;
 
 type LinkRecord = {
@@ -86,7 +87,15 @@ function SectionHeading({ title, count, seeAll, href }: { title: string; count?:
 }
 
 function localizedLink(link: LinkRecord, locale: Locale) {
-  return { ...link, url: normalizeLinkUrl(link.url), ...localizeSocialLink(link, link.translations, locale) };
+  const localized = localizeSocialLink(link, link.translations, locale);
+  const channelTitle = normalized(localized.title);
+  const isWhatsAppChannel = channelTitle.includes('whatsapp') && /channel|chanel|kanal/.test(channelTitle);
+  return {
+    ...link,
+    url: normalizeLinkUrl(link.url),
+    ...localized,
+    ...(isWhatsAppChannel ? { title: copy[locale].whatsappChannelTitle, description: copy[locale].whatsappChannelDescription } : {}),
+  };
 }
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
@@ -123,7 +132,12 @@ export default async function LinksPage({ params }: { params: Promise<{ locale: 
   const businessEpisodes = content
     .filter((link) => categoryIs(link, 'business tour'))
     .sort((a, b) => (b.episodeNumber ?? -1) - (a.episodeNumber ?? -1) || a.sortOrder - b.sortOrder)
-    .map((link, index, items) => link.episodeNumber == null ? { ...link, episodeNumber: items.length - index } : link);
+    .map((link, index, items) => {
+      const episodeNumber = link.episodeNumber ?? items.length - index;
+      return episodeNumber === 1
+        ? { ...link, episodeNumber, url: `https://www.youtube.com/watch?v=${BUSINESS_TOUR_HOME_VIDEO_ID}` }
+        : { ...link, episodeNumber };
+    });
   const eventFeedback = content.find((link) => categoryIs(link, 'evenement') && normalized(`${link.title} ${link.description ?? ''}`).includes('feedback'));
   const partnerLink = content.find((link) => categoryIs(link, 'partenaire') || categoryIs(link, 'partner'))
     ?? content.find((link) => normalized(`${link.title} ${link.url}`).includes('lemfi'));
@@ -143,6 +157,7 @@ export default async function LinksPage({ params }: { params: Promise<{ locale: 
       <div className="lu-links-top"><Link className="lu-home" href={`/${loc}`} aria-label={t.home}><Icon kind="home" /></Link><nav className="lu-language" aria-label="Language"><Link href={`/fr/links`} aria-current={loc === 'fr' ? 'true' : undefined}>FR</Link><Link href={`/de/links`} aria-current={loc === 'de' ? 'true' : undefined}>DE</Link><Link href={`/en/links`} aria-current={loc === 'en' ? 'true' : undefined}>EN</Link></nav></div>
       <header className="lu-hero"><div className="lu-logo-wrap"><span className="lu-logo-halo" aria-hidden="true" /><Image className="lu-logo" src="/logo.png" alt="Level Up in Germany" width={101} height={101} priority /></div><div className="lu-handle">@levelupingermany</div><div className="lu-welcome">{t.welcome}</div><h1>Level Up in Germany</h1><p className="lu-tagline">{t.tagline} <span className="lu-spark" aria-hidden="true">✦</span></p><nav className="lu-socials" aria-label="Social media">{featured.map((link) => <a className="lu-social" key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.title} title={link.title}><SocialIcon platform={link.platform} /></a>)}</nav></header>
       {businessEpisodes.length > 0 && <section className="lu-section" aria-labelledby="business-tour"><SectionHeading title={businessEpisodes[0]?.category?.name ?? 'Level Up Business Tour'} count={businessEpisodes.length} seeAll={t.seeAll} href={featured.find((link) => normalized(link.title).includes('youtube'))?.url} /><div className="lu-episodes">{businessEpisodes.map((link) => <a className="lu-episode-card" key={link.id} href={link.url} target="_blank" rel="noopener noreferrer"><div className={`lu-cover ${link.isNew ? 'is-new' : ''}`}><Image src={link.coverImageUrl || '/hero/hero-1.png'} alt={`${link.title} ${link.episodeNumber ?? ''}`} width={140} height={112} sizes="(max-width: 440px) 33vw, 140px" /><span className="lu-episode-label">{t.episode}</span><strong className="lu-episode-number">{link.episodeNumber ?? ''}</strong><span className="lu-play"><Icon kind="play" /></span>{link.isNew && <span className="lu-new">{t.new}</span>}</div><span className="lu-guest">{link.title}</span></a>)}</div></section>}
+      <section className="lu-section"><a className="lu-discover-row" href={`/${loc}/become-a-speaker`}><span className="lu-discover-copy"><span className="lu-discover-title">{t.speakerApply}</span></span><Icon kind="chevron" /></a></section>
       {discoverLinks.length > 0 && <section className="lu-section" aria-labelledby="discover"><SectionHeading title={t.discover} count={discoverLinks.length} /><div className="lu-discover-list">{discoverLinks.map((link) => <a className="lu-discover-row" key={link.id} href={link.url} target="_blank" rel="noopener noreferrer"><span className="lu-discover-icon">{link.coverImageUrl ? <Image src={link.coverImageUrl} alt="" width={30} height={30} /> : <Icon kind="social" />}</span><span className="lu-discover-copy"><span className="lu-discover-title">{link.title}{link.isNew && <span className="lu-badge">{t.new}</span>}</span></span><Icon kind="chevron" /></a>)}</div></section>}
       {partnerLink && <section className="lu-section" aria-labelledby="partner"><SectionHeading title={t.partner} /><div className="lu-partner"><a className="lu-partner-link" href={partnerLink.url} target="_blank" rel="noopener noreferrer">{partnerLink.coverImageUrl ? <Image className="lu-partner-logo" src={partnerLink.coverImageUrl} alt={partnerLink.title} width={42} height={42} /> : <span className="lu-partner-placeholder" aria-hidden>{partnerLink.title.trim().charAt(0).toUpperCase() || '?'}</span>}<span className="lu-partner-copy"><strong>{partnerLink.title}</strong>{partnerLink.description && <span>{partnerLink.description}</span>}</span></a>{promoCode && <LinksCopyButton value={promoCode} copyLabel={t.copy} copiedLabel={t.copied} />}</div></section>}
       <section className="lu-section" aria-labelledby="talk"><SectionHeading title={t.talk} /><LinksContactActions phone={SITE_CONTACT.phoneDisplay} email={SITE_CONTACT.email} whatsappLabel={t.whatsapp} emailLabel={t.email} copyPhoneLabel={t.copyPhone} copyEmailLabel={t.copyEmail} /></section>

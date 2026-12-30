@@ -14,6 +14,7 @@ import { BusinessTourVideoPlayer } from '@/components/BusinessTourVideoPlayer';
 import { HomeFormatsSection } from '@/components/HomeFormatsSection';
 import { HomeTopicsSection } from '@/components/HomeTopicsSection';
 import { HomeSponsorsMarquee } from '@/components/HomeSponsorsMarquee';
+import { BUSINESS_TOUR_HOME_VIDEO_ID } from '@/content/business-tour';
 
 /* ── Decorative animated shapes (abstract, desktop only, non-intrusive) ──────────
    Rings, blobs, dots and rotating squares that gently float around a section.
@@ -124,7 +125,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
   const businessTourEpisodes = [
     {
       videoId: 'pBsKIKgfYSo',
-      title: 'Créer sa marque de vin : dans les coulisses avec Arnaud Djoumbou de la Cave des Montagnes #4',
+      title: 'Créer sa marque de vin : dans les coulisses avec Arnaud Djoumbou de Cave des Montagnes #4',
     },
     {
       videoId: 'ErXAl7SEKlM',
@@ -255,7 +256,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
 
             {/* Right: large inline video player (7 cols) */}
             <RevealOnScroll delayMs={60} className="lg:col-span-7 w-full">
-              <BusinessTourVideoPlayer videoId="VZ6tcyH1RDY" locale={locale} title={t.businessTourTitle} />
+              <BusinessTourVideoPlayer videoId={BUSINESS_TOUR_HOME_VIDEO_ID} locale={locale} title={t.businessTourTitle} />
 
               <div className="mt-7 sm:mt-9">
                 <h3 className="mb-4 text-center font-display text-xl font-semibold text-white sm:mb-5 sm:text-2xl">
@@ -345,7 +346,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                 <p className="mx-auto mt-4 max-w-2xl text-lg text-[#51483f]">{t.ctaBandSubtitle}</p>
                 <div className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
                   <Link
-                    href={`${base}/contact`}
+                    href={`${base}/membership`}
                     className="inline-flex min-w-[180px] items-center justify-center rounded-full bg-primary px-7 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary-light hover:scale-[1.02] active:scale-[0.98]"
                   >
                     {t.ctaJoin}
@@ -367,6 +368,12 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                     className="inline-flex min-w-[180px] items-center justify-center rounded-full border-2 border-accent bg-accent/10 px-6 py-3.5 font-semibold text-accent transition-all duration-300 hover:bg-accent hover:text-brand-dark"
                   >
                     {t.ctaDonate}
+                  </Link>
+                  <Link
+                    href={`${base}/become-a-speaker`}
+                    className="inline-flex min-w-[180px] items-center justify-center rounded-full border border-[#1a1a1a]/20 bg-white/60 px-6 py-3.5 font-semibold text-[#1a1a1a] transition-all duration-300 hover:bg-white hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    {locale === 'fr' ? 'Devenir intervenant' : locale === 'de' ? 'Speaker werden' : 'Become a speaker'}
                   </Link>
                 </div>
               </RevealOnScroll>

@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/config';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { SOCIAL_LINKS } from '@/data/social';
 import { getWhatsAppJoinUrl } from '@/config/whatsapp';
-import { SITE_CONTACT } from '@/config/siteContact';
+import { SITE_CONTACT, siteContactTelHref } from '@/config/siteContact';
 import { generateMetadataForPath } from '@/lib/seo';
 
 type ChannelTone = 'neutral' | 'linkedin' | 'instagram' | 'tiktok' | 'whatsapp';
@@ -70,7 +70,7 @@ const labels: Record<Locale, {
 }> = {
   de: {
     eyebrow: 'Schreiben Sie uns',
-    title: 'Kontakt',
+    title: 'Schreiben Sie uns',
     intro: 'Eine Frage, eine Idee, eine Partnerschaft? Wir freuen uns von Ihnen zu hören.',
     submitLabel: 'Nachricht senden',
     consentLabel: 'Ich stimme der Verarbeitung meiner Daten gemäß der',
@@ -78,13 +78,13 @@ const labels: Record<Locale, {
     sending: 'Wird gesendet…',
     success: 'Nachricht gesendet. Wir melden uns bald.',
     error: 'Senden fehlgeschlagen. Bitte erneut versuchen.',
-    infoTitle: 'Direkte Kontaktmöglichkeiten',
-    infoLead: 'Wählen Sie den Kanal, der für Sie am schnellsten und passendsten ist. Alle Links öffnen direkt den richtigen Kontaktweg.',
+    infoTitle: 'Kontaktmöglichkeiten',
+    infoLead: 'Wählen Sie den passenden Kontaktweg.',
     socialTitle: 'Community & Netzwerke',
     socialLead: 'Schnellster Weg in die Community: WhatsApp. Für Updates und Einblicke finden Sie uns auch auf LinkedIn, Instagram und TikTok.',
     channels: [
       { label: 'E-Mail', value: SITE_CONTACT.email, href: `mailto:${SITE_CONTACT.email}`, icon: 'email', tone: 'neutral' },
-      { label: 'Telefon', value: '+49 152 04256840', href: 'tel:+4915204256840', icon: 'phone', tone: 'neutral' },
+      { label: 'Telefon', value: SITE_CONTACT.phoneDisplay, href: siteContactTelHref(SITE_CONTACT.phoneDisplay), icon: 'phone', tone: 'neutral' },
       { label: 'WhatsApp', value: 'Community beitreten', icon: 'whatsapp', tone: 'whatsapp' },
       { label: 'LinkedIn', value: 'Level Up in Germany', href: SOCIAL_LINKS.linkedin, icon: 'linkedin', tone: 'linkedin' },
       { label: 'Instagram', value: '@level_up_in_germany', href: SOCIAL_LINKS.instagram, icon: 'instagram', tone: 'instagram' },
@@ -93,7 +93,7 @@ const labels: Record<Locale, {
   },
   en: {
     eyebrow: 'Get in touch',
-    title: 'Contact',
+    title: 'Write to us',
     intro: 'A question, an idea, a partnership? We would love to hear from you.',
     submitLabel: 'Send message',
     consentLabel: 'I agree to the processing of my data according to the',
@@ -101,13 +101,13 @@ const labels: Record<Locale, {
     sending: 'Sending…',
     success: 'Message sent. We will get back to you soon.',
     error: 'Submission failed. Please try again.',
-    infoTitle: 'Direct contact',
-    infoLead: 'Choose the channel that fits best. Every link takes you straight to the right contact point.',
+    infoTitle: 'Contact options',
+    infoLead: 'Choose the channel that works best for you.',
     socialTitle: 'Community & social channels',
     socialLead: 'The fastest way into the community is WhatsApp. For updates and stories, find us on LinkedIn, Instagram and TikTok too.',
     channels: [
       { label: 'Email', value: SITE_CONTACT.email, href: `mailto:${SITE_CONTACT.email}`, icon: 'email', tone: 'neutral' },
-      { label: 'Phone', value: '+49 152 04256840', href: 'tel:+4915204256840', icon: 'phone', tone: 'neutral' },
+      { label: 'Phone', value: SITE_CONTACT.phoneDisplay, href: siteContactTelHref(SITE_CONTACT.phoneDisplay), icon: 'phone', tone: 'neutral' },
       { label: 'WhatsApp', value: 'Join the community', icon: 'whatsapp', tone: 'whatsapp' },
       { label: 'LinkedIn', value: 'Level Up in Germany', href: SOCIAL_LINKS.linkedin, icon: 'linkedin', tone: 'linkedin' },
       { label: 'Instagram', value: '@level_up_in_germany', href: SOCIAL_LINKS.instagram, icon: 'instagram', tone: 'instagram' },
@@ -116,7 +116,7 @@ const labels: Record<Locale, {
   },
   fr: {
     eyebrow: 'Écrivez-nous',
-    title: 'Contact',
+    title: 'Écris-nous',
     intro: 'Une question, une idée, un partenariat ? Nous serions ravis d\'avoir de vos nouvelles.',
     submitLabel: 'Envoyer le message',
     consentLabel: 'J\'accepte le traitement de mes données selon la',
@@ -124,13 +124,13 @@ const labels: Record<Locale, {
     sending: 'Envoi en cours…',
     success: 'Message envoyé. Nous vous répondrons bientôt.',
     error: 'L\'envoi a échoué. Réessayez.',
-    infoTitle: 'Contact direct',
-    infoLead: 'Choisissez le canal le plus adapté. Chaque lien vous mène directement au bon point de contact.',
+    infoTitle: 'Nos coordonnées',
+    infoLead: 'Choisis le canal de contact qui te convient.',
     socialTitle: 'Communauté & réseaux',
     socialLead: 'Le moyen le plus rapide d’entrer dans la communauté est WhatsApp. Pour les actualités et coulisses, retrouvez-nous aussi sur LinkedIn, Instagram et TikTok.',
     channels: [
       { label: 'E-mail', value: SITE_CONTACT.email, href: `mailto:${SITE_CONTACT.email}`, icon: 'email', tone: 'neutral' },
-      { label: 'Téléphone', value: '+49 152 04256840', href: 'tel:+4915204256840', icon: 'phone', tone: 'neutral' },
+      { label: 'Téléphone', value: SITE_CONTACT.phoneDisplay, href: siteContactTelHref(SITE_CONTACT.phoneDisplay), icon: 'phone', tone: 'neutral' },
       { label: 'WhatsApp', value: 'Rejoindre la communauté', icon: 'whatsapp', tone: 'whatsapp' },
       { label: 'LinkedIn', value: 'Level Up in Germany', href: SOCIAL_LINKS.linkedin, icon: 'linkedin', tone: 'linkedin' },
       { label: 'Instagram', value: '@level_up_in_germany', href: SOCIAL_LINKS.instagram, icon: 'instagram', tone: 'instagram' },
@@ -181,22 +181,13 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             {/* Form */}
             <RevealOnScroll>
               <div className="rounded-[2rem] border border-brand-dark/8 bg-white p-6 shadow-[0_28px_80px_rgba(16,24,40,0.08)] sm:p-8">
-                <div className="mb-6 flex items-center gap-3 text-left">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/12 text-accent">
-                    <ChannelIcon icon="email" className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-accent/80">{t.infoTitle}</p>
-                    <p className="mt-1 text-sm text-gray-500">{t.infoLead}</p>
-                  </div>
-                </div>
                 <Form
                   locale={loc}
                   formType="contact"
                   fields={[
-                    { name: 'name', type: 'text', label: 'Name', required: true },
-                    { name: 'email', type: 'email', label: 'E-Mail', required: true },
-                    { name: 'message', type: 'textarea', label: loc === 'de' ? 'Nachricht' : 'Message', required: true },
+                    { name: 'name', type: 'text', label: loc === 'fr' ? 'Nom' : loc === 'de' ? 'Name' : 'Name', required: true },
+                    { name: 'email', type: 'email', label: loc === 'fr' ? 'E-mail' : loc === 'de' ? 'E-Mail' : 'Email', required: true },
+                    { name: 'message', type: 'textarea', label: loc === 'fr' ? 'Message' : loc === 'de' ? 'Nachricht' : 'Message', required: true },
                   ]}
                   submitLabel={t.submitLabel}
                   consentLabel={t.consentLabel}

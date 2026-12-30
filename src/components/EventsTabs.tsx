@@ -10,6 +10,7 @@ import { EventPdfDownloadCta } from '@/components/EventPdfDownloadCta';
 import { ProgrammeTimeline, isDetailedProgramme } from '@/components/ProgrammeTimeline';
 import { getEditionModeratorProfiles, getEditionSpeakerProfiles } from '@/content/speaker-roster';
 import { SpeakerShowcase } from '@/components/SpeakerShowcase';
+import { FooterNewsletter } from '@/components/FooterNewsletter';
 
 function IconCalendar() {
   return (
@@ -63,7 +64,7 @@ function SpeakerCard({ name, role, domain }: { name: string; role: string; domai
   );
 }
 
-function EventHero({ data, t }: { data: EventData; t: (typeof eventsCopy)[Locale] }) {
+function EventHero({ data, t, showPricing = true }: { data: EventData; t: (typeof eventsCopy)[Locale]; showPricing?: boolean }) {
   if (!data.tagline && !data.theme) return null;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-[#2a1212] via-primary to-[#4a1515] p-6 sm:p-8 text-white shadow-xl shadow-primary/20">
@@ -93,12 +94,12 @@ function EventHero({ data, t }: { data: EventData; t: (typeof eventsCopy)[Locale
               {data.timeRange}
             </span>
           )}
-          {data.price && data.showPrice !== false && !data.priceBlurred && (
+          {showPricing && data.price && data.showPrice !== false && !data.priceBlurred && (
             <span className="inline-flex items-center rounded-full bg-accent px-4 py-2 text-sm font-bold text-brand-dark">
               {t.sections.price}: {data.price}
             </span>
           )}
-          {data.priceBlurred && (
+          {showPricing && data.priceBlurred && data.showPrice !== false && (
             <span className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-brand-dark shadow-inner ring-1 ring-black/10">
               <span className="shrink-0">{t.sections.price}:</span>
               <span className="relative inline-flex min-w-[3.25rem] overflow-hidden rounded-md">
@@ -313,7 +314,7 @@ export function EditionContent({
       ? [
           { id: 'speakers', label: locale === 'fr' ? 'Speakers' : locale === 'de' ? 'Speaker' : 'Speakers' },
           showProgramme && { id: 'programme', label: t.sections.programme },
-          { id: 'tickets', label: t.ticketCta.label },
+          { id: 'tickets', label: locale === 'fr' ? 'Édition passée' : locale === 'de' ? 'Vergangene Ausgabe' : 'Past edition' },
           showMetaRow && { id: 'infos', label: `${t.sections.date} · ${t.sections.venue}` },
           data.gallery.length > 0 && { id: 'gallery', label: t.sections.gallery },
         ].filter((l): l is { id: string; label: string } => !!l)
@@ -321,7 +322,7 @@ export function EditionContent({
 
   return (
     <div className="space-y-12 animate-tab-fade-in">
-      <EventHero data={data} t={t} />
+      <EventHero data={data} t={t} showPricing={edition !== '2026'} />
 
       {jumpLinks.length > 1 && (
         <nav aria-label={t.title} className="-mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -427,17 +428,19 @@ export function EditionContent({
 
       {edition === '2026' ? (
         <section id={`${edition}-tickets`} className="scroll-mt-28">
-          <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-600">{t.ticketCta.subtitle}</p>
-            <Link
-              href={`/${locale}/buy-ticket`}
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 transition hover:text-accent hover:underline"
-            >
-              {t.ticketCta.button}
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
+          <div className="rounded-2xl border border-primary/10 bg-white p-5 shadow-sm sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+              {locale === 'fr' ? 'Édition passée' : locale === 'de' ? 'Vergangene Ausgabe' : 'Past edition'}
+            </p>
+            <h3 className="mt-2 text-xl font-semibold text-brand-dark">
+              {locale === 'fr' ? 'La prochaine édition se prépare.' : locale === 'de' ? 'Die nächste Ausgabe ist in Vorbereitung.' : 'The next edition is in the works.'}
+            </h3>
+            <p className="mt-2 text-sm text-gray-600">
+              {locale === 'fr' ? 'Laisse ton e-mail pour être informé·e de la prochaine édition.' : locale === 'de' ? 'Hinterlasse deine E-Mail-Adresse, damit wir dich über die nächste Ausgabe informieren können.' : 'Leave your email address and we’ll let you know about the next edition.'}
+            </p>
+            <div className="mt-5 max-w-lg rounded-xl bg-[#17100e] p-4 sm:p-5">
+              <FooterNewsletter locale={locale} />
+            </div>
           </div>
         </section>
       ) : (
