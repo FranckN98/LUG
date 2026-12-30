@@ -41,7 +41,7 @@ export function HomeSponsorsMarquee({ sponsors, locale }: { sponsors: Sponsor[];
             >
               {visibleSponsors.map((sponsor) => {
                 const logo = (
-                  <span className="flex h-16 w-36 items-center justify-center rounded-xl border border-black/[0.06] bg-white px-4 sm:h-[4.5rem] sm:w-44">
+                  <span className="flex h-16 w-36 items-center justify-center px-4 sm:h-[4.5rem] sm:w-44">
                     <Image
                       src={sponsor.logoUrl}
                       alt={copyIndex === 0 ? sponsor.name : ''}
