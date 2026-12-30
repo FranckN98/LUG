@@ -43,9 +43,16 @@ type Props = {
   initialLikes: number;
   initialShares: number;
   locale: Locale;
+  compact?: boolean;
+  shareUrl?: string;
 };
 
-export function BlogPostActions({ postId, postTitle, initialLikes, initialShares, locale }: Props) {
+function getShareUrl(shareUrl?: string) {
+  if (typeof window === 'undefined') return '';
+  return shareUrl ? new URL(shareUrl, window.location.origin).toString() : window.location.href;
+}
+
+export function BlogPostActions({ postId, postTitle, initialLikes, initialShares, locale, compact = false, shareUrl }: Props) {
   const t = COPY[locale];
   const [likes, setLikes] = useState(initialLikes);
   const [shares, setShares] = useState(initialShares);
@@ -89,7 +96,7 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
   }
 
   async function handleShare() {
-    const url = typeof window !== 'undefined' ? window.location.href : '';
+    const url = getShareUrl(shareUrl);
     if (typeof navigator !== 'undefined' && (navigator as Navigator & { share?: (data: ShareData) => Promise<void> }).share) {
       try {
         await (navigator as Navigator & { share: (data: ShareData) => Promise<void> }).share({
@@ -107,7 +114,7 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
 
   async function copyLink() {
     if (typeof window === 'undefined') return;
-    const url = window.location.href;
+    const url = getShareUrl(shareUrl);
     try {
       await navigator.clipboard.writeText(url);
       setCopyHint(true);
@@ -120,7 +127,7 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
 
   function shareTo(channel: 'twitter' | 'facebook' | 'linkedin' | 'whatsapp' | 'email') {
     if (typeof window === 'undefined') return;
-    const url = encodeURIComponent(window.location.href);
+    const url = encodeURIComponent(getShareUrl(shareUrl));
     const text = encodeURIComponent(postTitle);
     const map: Record<typeof channel, string> = {
       twitter: `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
@@ -135,7 +142,7 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
   }
 
   return (
-    <div className="my-10 flex flex-wrap items-center gap-3 border-y border-gray-100 py-5">
+    <div className={compact ? 'flex flex-wrap items-center gap-2.5 border-t border-[#eee5d9] pt-4' : 'my-10 flex flex-wrap items-center gap-3 border-y border-gray-100 py-5'}>
       <button
         type="button"
         onClick={toggleLike}
@@ -168,7 +175,7 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
         </button>
 
         {showShareMenu && (
-          <div className="absolute left-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+          <div className={`${compact ? 'absolute bottom-full left-0 z-30 mb-2' : 'absolute left-0 top-full z-20 mt-2'} w-56 overflow-hidden rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl ring-1 ring-black/5`}>
             <button onClick={copyLink} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50">
               <span aria-hidden>🔗</span> {copyHint ? t.copied : t.copy}
             </button>

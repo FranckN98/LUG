@@ -32,7 +32,7 @@ const content: Record<Locale, {
     comingSoonBody: 'Unsere ersten Artikel und Impact-Berichte sind in Vorbereitung. Folgen Sie uns, um als Erste informiert zu werden.',
     statsLabel: 'Unsere Wirkung bisher',
     all: 'Alle Themen',
-    featured: 'Im Fokus', readMore: 'Weiterlesen', noResults: 'Keine passenden Artikel gefunden.', clear: 'Filter zurücksetzen', archive: 'Aus dem Magazin', openImage: 'Bild in voller Größe öffnen',
+    featured: 'Im Fokus', readMore: 'Weiterlesen', noResults: 'Keine passenden Artikel gefunden.', clear: 'Filter zurücksetzen', archive: 'Community-Feed', openImage: 'Bild in voller Größe öffnen',
   },
   en: {
     eyebrow: 'Stories & Impact',
@@ -42,7 +42,7 @@ const content: Record<Locale, {
     comingSoonBody: 'Our first articles and impact reports are being prepared. Follow us to be the first to know.',
     statsLabel: 'Our impact so far',
     all: 'All topics',
-    featured: 'Featured', readMore: 'Read the story', noResults: 'No matching articles found.', clear: 'Clear filters', archive: 'From the archive', openImage: 'View full-size image',
+    featured: 'Featured', readMore: 'Read the story', noResults: 'No matching articles found.', clear: 'Clear filters', archive: 'Community feed', openImage: 'View full-size image',
   },
   fr: {
     eyebrow: 'Récits & Impact',
@@ -52,7 +52,7 @@ const content: Record<Locale, {
     comingSoonBody: 'Nos premiers articles et rapports d\'impact sont en préparation. Suivez-nous pour être les premiers informés.',
     statsLabel: 'Notre impact jusqu\'ici',
     all: 'Tous les thèmes',
-    featured: 'À la une', readMore: 'Lire l’article', noResults: 'Aucun article ne correspond à la recherche.', clear: 'Effacer les filtres', archive: 'À découvrir aussi', openImage: 'Ouvrir l’image en grand',
+    featured: 'À la une', readMore: 'Lire l’article', noResults: 'Aucun article ne correspond à la recherche.', clear: 'Effacer les filtres', archive: 'Le fil de la communauté', openImage: 'Ouvrir l’image en grand',
   },
 };
 
@@ -103,14 +103,20 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
       publishedAt: post.publishedAt?.toISOString() ?? null,
       createdAt: post.createdAt.toISOString(),
       readingTime: formatReadingTime(translation.body, loc),
+      likes: post.likes,
+      shares: post.shares,
     };
+  }).sort((a, b) => {
+    const dateA = new Date(a.publishedAt ?? a.createdAt).getTime();
+    const dateB = new Date(b.publishedAt ?? b.createdAt).getTime();
+    return dateB - dateA;
   });
 
   return (
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section data-header-hero data-header-contrast="light" className="relative min-h-[100svh] sm:min-h-[50vh] flex items-center sm:items-end overflow-hidden">
+      <section data-header-hero data-header-contrast="light" className="relative min-h-[48svh] sm:min-h-[38vh] flex items-center sm:items-end overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
         <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />
         <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_85%_80%,rgba(140,26,26,0.5),transparent_45%)]" />
@@ -121,7 +127,7 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
             backgroundSize: '64px 64px',
           }}
         />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20 pt-24 sm:pt-28 w-full">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-10 sm:pb-14 pt-24 sm:pt-28 w-full">
           <RevealOnScroll>
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] text-accent mb-4">
               {t.eyebrow}
@@ -136,11 +142,31 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
         </div>
       </section>
 
+      {/* ── ARTICLES ── */}
+      <section className="bg-[#faf8f4] py-8 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+
+          {posts.length === 0 ? (
+            /* Coming soon si aucun article publié */
+            <div className="border-y border-[#ded8cd] py-20 text-center">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8c1a1a]">{t.comingSoon}</p>
+              <p className="mx-auto max-w-xl px-4 text-lg leading-8 text-[#554c43]">{t.comingSoonBody}</p>
+            </div>
+          ) : (
+            <BlogImpactExplorer
+              locale={loc}
+              posts={listingPosts}
+              labels={{ all: t.all, featured: t.featured, readMore: t.readMore, noResults: t.noResults, clear: t.clear, archive: t.archive, openImage: t.openImage }}
+            />
+          )}
+        </div>
+      </section>
+
       {/* ── STATS ── */}
-      {dbStats && dbStats.length > 0 && <section className="relative py-12 sm:py-14 overflow-hidden">
+      {dbStats && dbStats.length > 0 && <section className="relative overflow-hidden py-12 sm:py-14">
         <div className="absolute inset-0 bg-gradient-to-r from-primary-dark via-primary to-primary-dark" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent/90 mb-8">{t.statsLabel}</p>
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="mb-8 text-center text-xs font-semibold uppercase tracking-[0.3em] text-accent/90">{t.statsLabel}</p>
           <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 lg:grid-cols-6 lg:gap-3">
             {dbStats.map((stat, index) => (
               <AnimatedStat
@@ -159,26 +185,6 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
           </div>
         </div>
       </section>}
-
-      {/* ── ARTICLES ── */}
-      <section className="bg-[#faf8f4] py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-
-          {posts.length === 0 ? (
-            /* Coming soon si aucun article publié */
-            <div className="border-y border-[#ded8cd] py-20 text-center">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8c1a1a]">{t.comingSoon}</p>
-              <p className="mx-auto max-w-xl px-4 text-lg leading-8 text-[#554c43]">{t.comingSoonBody}</p>
-            </div>
-          ) : (
-            <BlogImpactExplorer
-              locale={loc}
-              posts={listingPosts}
-              labels={{ all: t.all, featured: t.featured, readMore: t.readMore, noResults: t.noResults, clear: t.clear, archive: t.archive, openImage: t.openImage }}
-            />
-          )}
-        </div>
-      </section>
 
     </div>
   );
