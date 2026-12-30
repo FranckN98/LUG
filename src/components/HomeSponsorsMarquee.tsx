@@ -41,14 +41,14 @@ export function HomeSponsorsMarquee({ sponsors, locale }: { sponsors: Sponsor[];
             >
               {visibleSponsors.map((sponsor) => {
                 const logo = (
-                  <span className="flex h-16 w-36 items-center justify-center px-4 sm:h-[4.5rem] sm:w-44">
+                  <span className="flex h-20 w-40 items-center justify-center px-2 sm:h-24 sm:w-52">
                     <Image
                       src={sponsor.logoUrl}
                       alt={copyIndex === 0 ? sponsor.name : ''}
-                      width={176}
-                      height={72}
+                      width={208}
+                      height={96}
                       unoptimized
-                      className="max-h-12 w-auto max-w-full object-contain"
+                      className="max-h-16 w-auto max-w-full object-contain sm:max-h-20"
                       style={{ transform: `scale(${sponsor.logoZoom ?? 1})` }}
                     />
                   </span>
