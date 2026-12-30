@@ -104,21 +104,21 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
         </div>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-9">
-          <aside className="h-fit rounded-2xl border border-[#e8e1d7] bg-white p-4 shadow-[0_8px_24px_rgba(39,31,25,0.05)] lg:sticky lg:top-28 lg:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
+          <aside className="sticky top-[4.5rem] z-20 -mx-4 h-fit border-y border-[#e8e1d7] bg-[#faf8f4]/95 px-4 py-2.5 backdrop-blur-md sm:static sm:mx-0 sm:rounded-2xl sm:border sm:bg-white sm:p-4 sm:shadow-[0_8px_24px_rgba(39,31,25,0.05)] lg:sticky lg:top-28 lg:p-5">
+            <div className="mb-1.5 flex items-center justify-between gap-3 sm:mb-4">
+              <div className="flex items-center gap-2 sm:block">
                 <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#8c1a1a]">{labels.featured}</p>
-                <h2 className="mt-1 font-display text-xl font-bold text-[#271f19]">{labels.archive}</h2>
+                <h2 className="hidden font-display text-xl font-bold text-[#271f19] sm:mt-1 sm:block">{labels.archive}</h2>
               </div>
               <span className="rounded-full bg-[#f7efe5] px-2.5 py-1 text-xs font-bold tabular-nums text-[#8c1a1a]">{filtered.length}</span>
             </div>
             {categories.length > 0 && (
-              <nav aria-label={labels.archive} className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+              <nav aria-label={labels.archive} className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:overflow-visible">
                 <button
                   type="button"
                   onClick={() => setCategory('')}
                   aria-pressed={!category}
-                  className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${!category ? 'bg-[#8c1a1a] text-white shadow-sm' : 'text-[#4c433b] hover:bg-[#f7f3ed]'}`}
+                  className={`flex shrink-0 items-center justify-between gap-3 rounded-full px-3 py-1.5 text-left text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] sm:rounded-xl sm:py-2.5 sm:text-sm ${!category ? 'bg-[#8c1a1a] text-white shadow-sm' : 'bg-white text-[#4c433b] hover:bg-[#f7f3ed] sm:bg-transparent'}`}
                 >
                   <span>{labels.all}</span>
                   <span className={`text-xs tabular-nums ${!category ? 'text-white/75' : 'text-[#8b8177]'}`}>{posts.length}</span>
@@ -132,7 +132,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                       type="button"
                       onClick={() => setCategory(item)}
                       aria-pressed={active}
-                      className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${active ? 'bg-[#8c1a1a] text-white shadow-sm' : 'text-[#4c433b] hover:bg-[#f7f3ed]'}`}
+                      className={`flex shrink-0 items-center justify-between gap-3 rounded-full px-3 py-1.5 text-left text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] sm:rounded-xl sm:py-2.5 sm:text-sm ${active ? 'bg-[#8c1a1a] text-white shadow-sm' : 'bg-white text-[#4c433b] hover:bg-[#f7f3ed] sm:bg-transparent'}`}
                     >
                       <span className="max-w-[12rem] truncate">{item}</span>
                       <span className={`text-xs tabular-nums ${active ? 'text-white/75' : 'text-[#8b8177]'}`}>{count}</span>
@@ -152,7 +152,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
               <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold tabular-nums text-[#70675e] ring-1 ring-[#e5ded3]">{filtered.length}</span>
             </div>
 
-            <div className="grid items-stretch gap-5 md:grid-cols-2 xl:gap-6">
+            <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
             {filtered.map((post, index) => {
               const src = post.coverImage ? getBlogCoverImageSrc(post.coverImage) ?? post.coverImage : null;
               const initials = post.author.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
@@ -162,30 +162,30 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                   key={post.id}
                   className={`overflow-hidden rounded-[1.65rem] border bg-white shadow-[0_12px_34px_rgba(39,31,25,0.07)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_48px_rgba(39,31,25,0.12)] ${index === 0 ? 'border-[#d7b673]/70 ring-1 ring-[#d7b673]/20' : 'border-[#e8e1d7]'}`}
                 >
-                  <header className="flex items-center gap-3 px-5 pb-3 pt-5 sm:px-7 sm:pt-6">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8c1a1a] to-[#d27a28] text-sm font-bold text-white shadow-sm" aria-hidden="true">
+                  <header className="flex min-w-0 items-center gap-2 px-3 pb-2 pt-3 sm:gap-3 sm:px-5 sm:pb-3 sm:pt-5 xl:px-6">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8c1a1a] to-[#d27a28] text-[0.65rem] font-bold text-white shadow-sm sm:h-10 sm:w-10 sm:text-xs" aria-hidden="true">
                       {initials || 'LU'}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#271f19]">{post.author}</p>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#81766b]">
+                      <p className="truncate text-xs font-bold text-[#271f19] sm:text-sm">{post.author}</p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[0.62rem] text-[#81766b] sm:gap-x-2 sm:text-xs">
                         <time dateTime={postDate}>{displayDate(post, locale)}</time>
                         <span aria-hidden="true">·</span>
                         <span>{post.readingTime}</span>
                       </div>
                     </div>
-                    <span className="max-w-[45%] truncate rounded-full bg-[#f7efe5] px-3 py-1.5 text-[0.65rem] font-bold uppercase tracking-[0.1em] text-[#8c1a1a] ring-1 ring-[#8c1a1a]/10">
+                    <span className="max-w-[42%] shrink-0 truncate rounded-full bg-[#f7efe5] px-2 py-1 text-[0.55rem] font-bold uppercase tracking-[0.06em] text-[#8c1a1a] ring-1 ring-[#8c1a1a]/10 sm:px-3 sm:py-1.5 sm:text-[0.65rem] sm:tracking-[0.1em]">
                       {post.category || labels.archive}
                     </span>
                   </header>
 
-                  <div className="px-5 pb-4 sm:px-7 sm:pb-5">
+                  <div className="px-3 pb-3 sm:px-5 sm:pb-4 xl:px-6">
                     <Link href={`/${locale}/blog-impact/${post.id}`} className="group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
-                      <h3 className="line-clamp-2 font-display text-xl font-bold leading-tight tracking-[-0.025em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-2xl">
+                      <h3 className="line-clamp-2 font-display text-base font-bold leading-tight tracking-[-0.025em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-xl xl:text-2xl">
                         {post.title}
                       </h3>
                     </Link>
-                    {post.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#62594f]">{post.excerpt}</p>}
+                    {post.excerpt && <p className="mt-1.5 hidden line-clamp-2 text-sm leading-5 text-[#62594f] sm:block">{post.excerpt}</p>}
                   </div>
 
                   {src ? (

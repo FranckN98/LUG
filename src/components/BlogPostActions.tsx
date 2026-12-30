@@ -148,16 +148,17 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
         onClick={toggleLike}
         disabled={busyLike}
         aria-pressed={liked}
+        aria-label={`${liked ? t.liked : t.like} (${likes})`}
         className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${
           liked
             ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200 hover:bg-rose-100'
             : 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50 hover:ring-gray-300'
-        }`}
+        } ${compact ? 'gap-1.5 px-2.5 py-2 text-xs sm:gap-2 sm:px-4 sm:py-2 sm:text-sm' : ''}`}
       >
-        <svg className="h-4 w-4" viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.8}>
+        <svg className={compact ? 'h-4 w-4 sm:h-4 sm:w-4' : 'h-4 w-4'} viewBox="0 0 24 24" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.8}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" />
         </svg>
-        {liked ? t.liked : t.like}
+        <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>{liked ? t.liked : t.like}</span>
         <span className="text-xs font-bold tabular-nums opacity-80">{likes}</span>
       </button>
 
@@ -165,12 +166,13 @@ export function BlogPostActions({ postId, postTitle, initialLikes, initialShares
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50 hover:ring-gray-300"
+          aria-label={`${t.share} (${shares})`}
+          className={`inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50 hover:ring-gray-300 ${compact ? 'gap-1.5 px-2.5 py-2 text-xs sm:gap-2 sm:px-4 sm:py-2 sm:text-sm' : ''}`}
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12s-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
-          {t.share}
+          <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>{t.share}</span>
           <span className="text-xs font-bold tabular-nums opacity-80">{shares}</span>
         </button>
 
