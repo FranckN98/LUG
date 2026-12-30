@@ -10,7 +10,6 @@ import { EventPdfDownloadCta } from '@/components/EventPdfDownloadCta';
 import { ProgrammeTimeline, isDetailedProgramme } from '@/components/ProgrammeTimeline';
 import { getEditionModeratorProfiles, getEditionSpeakerProfiles } from '@/content/speaker-roster';
 import { SpeakerShowcase } from '@/components/SpeakerShowcase';
-import { FooterNewsletter } from '@/components/FooterNewsletter';
 
 function IconCalendar() {
   return (
@@ -314,7 +313,6 @@ export function EditionContent({
       ? [
           { id: 'speakers', label: locale === 'fr' ? 'Speakers' : locale === 'de' ? 'Speaker' : 'Speakers' },
           showProgramme && { id: 'programme', label: t.sections.programme },
-          { id: 'tickets', label: locale === 'fr' ? 'Édition passée' : locale === 'de' ? 'Vergangene Ausgabe' : 'Past edition' },
           showMetaRow && { id: 'infos', label: `${t.sections.date} · ${t.sections.venue}` },
           data.gallery.length > 0 && { id: 'gallery', label: t.sections.gallery },
         ].filter((l): l is { id: string; label: string } => !!l)
@@ -426,24 +424,7 @@ export function EditionContent({
         </section>
       )}
 
-      {edition === '2026' ? (
-        <section id={`${edition}-tickets`} className="scroll-mt-28">
-          <div className="rounded-2xl border border-primary/10 bg-white p-5 shadow-sm sm:p-7">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              {locale === 'fr' ? 'Édition passée' : locale === 'de' ? 'Vergangene Ausgabe' : 'Past edition'}
-            </p>
-            <h3 className="mt-2 text-xl font-semibold text-brand-dark">
-              {locale === 'fr' ? 'La prochaine édition se prépare.' : locale === 'de' ? 'Die nächste Ausgabe ist in Vorbereitung.' : 'The next edition is in the works.'}
-            </h3>
-            <p className="mt-2 text-sm text-gray-600">
-              {locale === 'fr' ? 'Laisse ton e-mail pour être informé·e de la prochaine édition.' : locale === 'de' ? 'Hinterlasse deine E-Mail-Adresse, damit wir dich über die nächste Ausgabe informieren können.' : 'Leave your email address and we’ll let you know about the next edition.'}
-            </p>
-            <div className="mt-5 max-w-lg rounded-xl bg-[#17100e] p-4 sm:p-5">
-              <FooterNewsletter locale={locale} />
-            </div>
-          </div>
-        </section>
-      ) : (
+      {edition !== '2026' && (
         data.speakers.length > 0 && (
           <section id={`${edition}-speakers`} className="scroll-mt-28">
             <h3 className="text-lg font-semibold text-primary mb-4">{t.sections.speakers}</h3>
