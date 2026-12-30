@@ -93,30 +93,6 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
 
   return (
     <div>
-      {categories.length > 1 && (
-        <nav aria-label={labels.archive} className="mb-7 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCategory('')}
-            aria-pressed={!category}
-            className={`rounded-full border px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${!category ? 'border-[#8c1a1a] bg-[#8c1a1a] text-white' : 'border-[#c9c1b5] text-[#4c433b] hover:border-[#8c1a1a]'}`}
-          >
-            {labels.all}
-          </button>
-          {categories.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setCategory(item)}
-              aria-pressed={category === item}
-              className={`rounded-full border px-3 py-1.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${category === item ? 'border-[#8c1a1a] bg-[#8c1a1a] text-white' : 'border-[#c9c1b5] text-[#4c433b] hover:border-[#8c1a1a]'}`}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
-      )}
-
       {filtered.length === 0 ? (
         <div className="border-y border-[#ded8cd] py-16 text-center">
           <p className="font-display text-2xl font-bold text-[#271f19]">{labels.noResults}</p>
@@ -127,18 +103,56 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
           )}
         </div>
       ) : (
-        <section aria-label={labels.archive} className="mx-auto max-w-3xl">
-          <div className="mb-6 flex items-end justify-between border-b border-[#ded8cd] pb-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8c1a1a]">{labels.featured}</p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[#271f19]">{labels.archive}</h2>
+        <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-9">
+          <aside className="h-fit rounded-2xl border border-[#e8e1d7] bg-white p-4 shadow-[0_8px_24px_rgba(39,31,25,0.05)] lg:sticky lg:top-28 lg:p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#8c1a1a]">{labels.featured}</p>
+                <h2 className="mt-1 font-display text-xl font-bold text-[#271f19]">{labels.archive}</h2>
+              </div>
+              <span className="rounded-full bg-[#f7efe5] px-2.5 py-1 text-xs font-bold tabular-nums text-[#8c1a1a]">{filtered.length}</span>
             </div>
-            <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold tabular-nums text-[#70675e] ring-1 ring-[#e5ded3]">
-              {filtered.length}
-            </span>
-          </div>
+            {categories.length > 0 && (
+              <nav aria-label={labels.archive} className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+                <button
+                  type="button"
+                  onClick={() => setCategory('')}
+                  aria-pressed={!category}
+                  className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${!category ? 'bg-[#8c1a1a] text-white shadow-sm' : 'text-[#4c433b] hover:bg-[#f7f3ed]'}`}
+                >
+                  <span>{labels.all}</span>
+                  <span className={`text-xs tabular-nums ${!category ? 'text-white/75' : 'text-[#8b8177]'}`}>{posts.length}</span>
+                </button>
+                {categories.map((item) => {
+                  const count = posts.filter((post) => post.category?.trim() === item).length;
+                  const active = category === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCategory(item)}
+                      aria-pressed={active}
+                      className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a] ${active ? 'bg-[#8c1a1a] text-white shadow-sm' : 'text-[#4c433b] hover:bg-[#f7f3ed]'}`}
+                    >
+                      <span className="max-w-[12rem] truncate">{item}</span>
+                      <span className={`text-xs tabular-nums ${active ? 'text-white/75' : 'text-[#8b8177]'}`}>{count}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+          </aside>
 
-          <div className="space-y-6 sm:space-y-8">
+          <section aria-label={labels.archive} className="min-w-0">
+            <div className="mb-4 flex items-end justify-between border-b border-[#ded8cd] pb-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8c1a1a]">{labels.featured}</p>
+                <h2 className="mt-1 font-display text-2xl font-bold text-[#271f19]">{labels.archive}</h2>
+              </div>
+              <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold tabular-nums text-[#70675e] ring-1 ring-[#e5ded3]">{filtered.length}</span>
+            </div>
+
+            <div className="grid items-stretch gap-5 md:grid-cols-2 xl:gap-6">
             {filtered.map((post, index) => {
               const src = post.coverImage ? getBlogCoverImageSrc(post.coverImage) ?? post.coverImage : null;
               const initials = post.author.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
@@ -166,28 +180,25 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                   </header>
 
                   <div className="px-5 pb-4 sm:px-7 sm:pb-5">
-                    {index === 0 && (
-                      <p className="mb-2 inline-flex items-center gap-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#a06b13]">
-                        <span aria-hidden="true">✦</span>{labels.featured}
-                      </p>
-                    )}
                     <Link href={`/${locale}/blog-impact/${post.id}`} className="group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
-                      <h3 className={`font-display font-bold leading-tight tracking-[-0.025em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] ${index === 0 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
+                      <h3 className="line-clamp-2 font-display text-xl font-bold leading-tight tracking-[-0.025em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-2xl">
                         {post.title}
                       </h3>
                     </Link>
-                    {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#62594f] sm:text-base sm:leading-7">{post.excerpt}</p>}
+                    {post.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#62594f]">{post.excerpt}</p>}
                   </div>
 
                   {src ? (
-                    <div className="relative flex min-h-40 items-center justify-center overflow-hidden bg-[#eee9e1]">
-                      {/* Preserve the source aspect ratio and full artwork, including portrait posters. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt={post.title} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} className="block h-auto max-h-[72svh] w-full object-contain" />
+                    <div className="relative aspect-[4/3] overflow-hidden bg-[#eee9e1]">
+                      <Link href={`/${locale}/blog-impact/${post.id}`} aria-label={`${labels.readMore}: ${post.title}`} className="flex h-full w-full items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8c1a1a]">
+                        {/* Preserve full artwork in a consistent image frame. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt={post.title} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} className="block h-full w-full object-contain" />
+                      </Link>
                       <ZoomButton label={`${labels.openImage}: ${post.title}`} onClick={() => setSelectedImage({ src, alt: post.title })} />
                     </div>
                   ) : (
-                    <div className="flex aspect-[16/7] items-center justify-center bg-gradient-to-br from-[#2a1212] via-[#8c1a1a] to-[#d27a28] px-6 text-center font-display text-2xl font-bold text-white sm:text-3xl">
+                    <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[#2a1212] via-[#8c1a1a] to-[#d27a28] px-6 text-center font-display text-2xl font-bold text-white">
                       {post.category || 'Blog & Impact'}
                     </div>
                   )}
@@ -209,8 +220,9 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                 </article>
               );
             })}
-          </div>
-        </section>
+            </div>
+          </section>
+        </div>
       )}
 
       {selectedImage && (

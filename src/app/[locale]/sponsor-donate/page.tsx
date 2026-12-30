@@ -75,7 +75,7 @@ export default async function SponsorDonatePage({ params }: { params: Promise<{ 
 
   return (
     <main className="bg-[#100908] text-white">
-      <section className="relative isolate min-h-[min(800px,92vh)] overflow-hidden">
+      <section data-header-hero data-header-contrast="light" className="relative isolate min-h-[min(800px,92vh)] overflow-hidden">
         <Image src="/sponsorship/hero-community.jpg" alt="Level Up in Germany community gathered at a professional event" fill priority sizes="100vw" className="object-cover object-center" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,5,5,.94)_0%,rgba(8,5,5,.72)_42%,rgba(8,5,5,.18)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#100908] to-transparent" />

@@ -168,10 +168,10 @@ export default async function PartnersPage({ params }: { params: Promise<{ local
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
-      <section data-header-hero data-header-contrast="light" className="relative min-h-[50vh] flex items-end overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#110808] via-[#1f0d0d] to-brand-dark" />
-        <div className="absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_20%_30%,rgba(233,140,11,0.22),transparent_50%)]" />
-        <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_85%_80%,rgba(140,26,26,0.5),transparent_45%)]" />
+      <section data-header-hero data-header-contrast="light" className="relative min-h-[58vh] flex items-end overflow-hidden">
+        <Image src="/sponsorship/hero-community.jpg" alt="Level Up in Germany community gathered at a professional event" fill priority sizes="100vw" className="object-cover object-center" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,5,5,.9)_0%,rgba(8,5,5,.62)_48%,rgba(8,5,5,.2)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#100908] to-transparent" />
         <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: `linear-gradient(rgba(255,255,255,0.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.7) 1px,transparent 1px)`, backgroundSize: '64px 64px' }} />
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20 pt-24 sm:pt-28 w-full">
           <RevealOnScroll>
