@@ -20,8 +20,6 @@ export type WhoWeArePageCopy = {
   visionMiddle: string;
   visionEmphasisTwo: string;
   visionEnding: string;
-  missionHeading: string;
-  missionBody: string;
   ctaEyebrow: string;
   ctaHeading: string;
   ctaContactLabel: string;
@@ -49,8 +47,6 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     visionMiddle: ', und denen, die gerade ankommen. Damit Erfahrung weitergeht, Fehler kleiner werden und ',
     visionEmphasisTwo: 'Chancen erreichbar',
     visionEnding: ' bleiben.',
-    missionHeading: 'Unsere Mission',
-    missionBody: 'Wir bringen diejenigen zusammen, die ihren Weg bereits gegangen sind, und diejenigen, die ihren eigenen gestalten. Mit Konferenzen, Veranstaltungen und persönlichem Austausch schaffen wir Möglichkeiten, zu lernen, zusammenzuarbeiten und Ambitionen in konkrete Projekte zu verwandeln.',
     ctaEyebrow: 'Kontakt',
     ctaHeading: 'Treten Sie mit uns in Kontakt',
     ctaContactLabel: 'Kontakt',
@@ -76,8 +72,6 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     visionMiddle: ' and people who are just arriving. So that experience gets passed on, mistakes get smaller, and ',
     visionEmphasisTwo: 'opportunities stay within reach',
     visionEnding: '.',
-    missionHeading: 'Our mission',
-    missionBody: 'We bring together those who have already found their path and those building their own. Through our conferences, events and conversations, we create opportunities to learn, collaborate and turn ambitions into tangible projects.',
     ctaEyebrow: 'Get in touch',
     ctaHeading: 'Reach out to us',
     ctaContactLabel: 'Contact',
@@ -103,8 +97,6 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     visionMiddle: ' et ceux qui arrivent. Pour que l\'expérience se partage, que les erreurs coûtent moins cher et que les ',
     visionEmphasisTwo: 'opportunités restent accessibles',
     visionEnding: '.',
-    missionHeading: 'Notre mission',
-    missionBody: 'Nous réunissons celles et ceux qui ont tracé leur voie et celles et ceux qui construisent la leur. À travers nos conférences, nos événements et nos échanges, nous créons des occasions d’apprendre, de collaborer et de transformer les ambitions en projets concrets.',
     ctaEyebrow: 'Contact',
     ctaHeading: 'Entrez en contact avec nous',
     ctaContactLabel: 'Contact',

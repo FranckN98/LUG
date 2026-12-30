@@ -231,20 +231,6 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
       </section>
 
       {/* ── CTA ── */}
-      <section className="relative overflow-hidden bg-[#f7f3ed] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-2">
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-primary sm:text-3xl">{t.visionHeading}</h2>
-            <p className="mt-4 leading-relaxed text-gray-700">{loc === 'fr' ? 'Un écosystème où la communauté africaine et les personnes d’origine africaine en Allemagne trouvent leur place, font rayonner leurs talents et ouvrent de nouvelles perspectives aux générations suivantes.' : loc === 'de' ? 'Ein Ökosystem, in dem die afrikanische Community und Menschen afrikanischer Herkunft in Deutschland ihren Platz finden, ihre Talente sichtbar machen und neue Perspektiven für kommende Generationen eröffnen.' : 'An ecosystem where the African community and people of African descent in Germany find their place, make their talents shine and open new perspectives for generations to come.'}</p>
-          </div>
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-primary sm:text-3xl">{t.missionHeading}</h2>
-            <p className="mt-4 leading-relaxed text-gray-700">{t.missionBody}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
       <section className="relative py-16 sm:py-20 bg-gradient-to-br from-white via-orange-50/40 to-white overflow-hidden">
         <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent/20 blur-3xl" />
         <div className="pointer-events-none absolute -left-16 bottom-0 h-44 w-44 rounded-full bg-primary/10 blur-3xl" />
