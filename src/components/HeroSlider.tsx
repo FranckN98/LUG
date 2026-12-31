@@ -168,7 +168,7 @@ export function HeroSlider({
             </h1>
           )}
           {subtitle && (
-            <p className="animate-hero-subtitle text-lg sm:text-xl text-white/95 mb-8 drop-shadow-md max-w-xl leading-relaxed">
+            <p className="site-subtitle animate-hero-subtitle text-lg sm:text-xl text-white/95 mb-8 drop-shadow-md max-w-xl leading-relaxed">
               {subtitle}
             </p>
           )}

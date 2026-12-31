@@ -201,7 +201,7 @@ export default function HeroCarousel({
             </p>
           )}
           {subtitle && (
-            <p className={`animate-hero-subtitle text-sm sm:text-lg md:text-xl text-white/85 mb-5 sm:mb-8 max-w-xl leading-relaxed ${intro ? 'italic' : ''}`}
+            <p className={`site-subtitle animate-hero-subtitle text-sm sm:text-lg md:text-xl text-white/85 mb-5 sm:mb-8 max-w-xl leading-relaxed ${intro ? 'italic' : ''}`}
                style={{ textShadow: '0 1px 12px rgba(0,0,0,0.35)' }}>
               {subtitle}
             </p>

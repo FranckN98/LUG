@@ -31,7 +31,7 @@ export function SectionHeading({
         {title}
       </h2>
       {subtitle && (
-        <p className={`mt-5 text-base sm:text-lg leading-relaxed max-w-2xl ${align === 'center' ? 'mx-auto' : ''} ${subColor}`}>
+        <p className={`site-subtitle mt-5 text-base sm:text-lg leading-relaxed max-w-2xl ${align === 'center' ? 'mx-auto' : ''} ${subColor}`}>
           {subtitle}
         </p>
       )}
