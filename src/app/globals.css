@@ -354,7 +354,7 @@ body.paper-texture::after {
 
 .hero-title-wordmark {
   font-family: 'Hypero', sans-serif;
-  font-weight: normal;
+  font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: none;
   color: #ffffff;
