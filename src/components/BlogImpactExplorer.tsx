@@ -103,8 +103,8 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
           )}
         </div>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-9">
-          <aside className="sticky top-[4.5rem] z-20 -mx-4 h-fit border-y border-[#e8e1d7] bg-[#faf8f4]/95 px-4 py-2.5 backdrop-blur-md sm:static sm:mx-0 sm:rounded-2xl sm:border sm:bg-white sm:p-4 sm:shadow-[0_8px_24px_rgba(39,31,25,0.05)] lg:sticky lg:top-28 lg:p-5">
+        <div className="grid w-full min-w-0 max-w-full items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-9">
+          <aside className="sticky top-[4.5rem] z-20 h-fit w-full min-w-0 max-w-full rounded-xl border border-[#e8e1d7] bg-[#faf8f4]/95 px-3 py-2.5 shadow-sm backdrop-blur-md sm:static sm:rounded-2xl sm:bg-white sm:p-4 sm:shadow-[0_8px_24px_rgba(39,31,25,0.05)] lg:sticky lg:top-28 lg:p-5">
             <div className="mb-1.5 flex items-center justify-between gap-3 sm:mb-4">
               <div className="flex items-center gap-2 sm:block">
                 <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#8c1a1a]">{labels.featured}</p>
@@ -113,7 +113,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
               <span className="rounded-full bg-[#f7efe5] px-2.5 py-1 text-xs font-bold tabular-nums text-[#8c1a1a]">{filtered.length}</span>
             </div>
             {categories.length > 0 && (
-              <nav aria-label={labels.archive} className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:overflow-visible">
+              <nav aria-label={labels.archive} className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:overflow-visible">
                 <button
                   type="button"
                   onClick={() => setCategory('')}
@@ -143,7 +143,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
             )}
           </aside>
 
-          <section aria-label={labels.archive} className="min-w-0">
+          <section aria-label={labels.archive} className="w-full min-w-0 max-w-full">
             <div className="mb-4 flex items-end justify-between border-b border-[#ded8cd] pb-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#8c1a1a]">{labels.featured}</p>
@@ -152,7 +152,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
               <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold tabular-nums text-[#70675e] ring-1 ring-[#e5ded3]">{filtered.length}</span>
             </div>
 
-            <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
+            <div className="grid w-full min-w-0 max-w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
             {filtered.map((post, index) => {
               const src = post.coverImage ? getBlogCoverImageSrc(post.coverImage) ?? post.coverImage : null;
               const initials = post.author.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
@@ -160,9 +160,9 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
               return (
                 <article
                   key={post.id}
-                  className={`overflow-hidden rounded-[1.65rem] border bg-white shadow-[0_12px_34px_rgba(39,31,25,0.07)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_48px_rgba(39,31,25,0.12)] ${index === 0 ? 'border-[#d7b673]/70 ring-1 ring-[#d7b673]/20' : 'border-[#e8e1d7]'}`}
+                  className={`w-full min-w-0 max-w-full overflow-hidden rounded-[1.65rem] border bg-white shadow-[0_12px_34px_rgba(39,31,25,0.07)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_48px_rgba(39,31,25,0.12)] ${index === 0 ? 'border-[#d7b673]/70 ring-1 ring-[#d7b673]/20' : 'border-[#e8e1d7]'}`}
                 >
-                  <header className="flex min-w-0 items-center gap-2 px-3 pb-2 pt-3 sm:gap-3 sm:px-5 sm:pb-3 sm:pt-5 xl:px-6">
+                  <header className="flex w-full min-w-0 items-center gap-2 px-3 pb-2 pt-3 sm:gap-3 sm:px-5 sm:pb-3 sm:pt-5 xl:px-6">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8c1a1a] to-[#d27a28] text-[0.65rem] font-bold text-white shadow-sm sm:h-10 sm:w-10 sm:text-xs" aria-hidden="true">
                       {initials || 'LU'}
                     </div>
@@ -174,26 +174,26 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                         <span>{post.readingTime}</span>
                       </div>
                     </div>
-                    <span className="max-w-[42%] shrink-0 truncate rounded-full bg-[#f7efe5] px-2 py-1 text-[0.55rem] font-bold uppercase tracking-[0.06em] text-[#8c1a1a] ring-1 ring-[#8c1a1a]/10 sm:px-3 sm:py-1.5 sm:text-[0.65rem] sm:tracking-[0.1em]">
+                    <span className="max-w-[38%] shrink rounded-full bg-[#f7efe5] px-2 py-1 text-[0.55rem] font-bold uppercase tracking-[0.06em] text-[#8c1a1a] ring-1 ring-[#8c1a1a]/10 [overflow-wrap:anywhere] sm:max-w-[42%] sm:truncate sm:px-3 sm:py-1.5 sm:text-[0.65rem] sm:tracking-[0.1em]">
                       {post.category || labels.archive}
                     </span>
                   </header>
 
-                  <div className="px-3 pb-3 sm:px-5 sm:pb-4 xl:px-6">
+                  <div className="w-full min-w-0 px-3 pb-3 sm:px-5 sm:pb-4 xl:px-6">
                     <Link href={`/${locale}/blog-impact/${post.id}`} className="group rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8c1a1a]">
-                      <h3 className="line-clamp-2 font-display text-base font-bold leading-tight tracking-[-0.025em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-xl xl:text-2xl">
+                      <h3 className="line-clamp-2 [overflow-wrap:anywhere] font-display text-base font-bold leading-tight tracking-[-0.025em] text-[#211b17] transition-colors group-hover:text-[#8c1a1a] sm:text-xl xl:text-2xl">
                         {post.title}
                       </h3>
                     </Link>
-                    {post.excerpt && <p className="mt-1.5 hidden line-clamp-2 text-sm leading-5 text-[#62594f] sm:block">{post.excerpt}</p>}
+                    {post.excerpt && <p className="mt-1.5 hidden min-w-0 [overflow-wrap:anywhere] line-clamp-2 text-sm leading-5 text-[#62594f] sm:block">{post.excerpt}</p>}
                   </div>
 
                   {src ? (
-                    <div className="relative aspect-[4/3] overflow-hidden bg-[#eee9e1]">
+                    <div className="relative aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden bg-[#eee9e1]">
                       <Link href={`/${locale}/blog-impact/${post.id}`} aria-label={`${labels.readMore}: ${post.title}`} className="flex h-full w-full items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8c1a1a]">
                         {/* Preserve full artwork in a consistent image frame. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={src} alt={post.title} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} className="block h-full w-full object-contain" />
+                        <img src={src} alt={post.title} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} className="block h-full w-full max-w-full object-contain" />
                       </Link>
                       <ZoomButton label={`${labels.openImage}: ${post.title}`} onClick={() => setSelectedImage({ src, alt: post.title })} />
                     </div>
@@ -203,7 +203,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                     </div>
                   )}
 
-                  <div className="px-5 pb-5 sm:px-7 sm:pb-6">
+                  <div className="w-full min-w-0 px-3 pb-4 sm:px-5 sm:pb-5 xl:px-6">
                     <BlogPostActions
                       postId={post.id}
                       postTitle={post.title}
