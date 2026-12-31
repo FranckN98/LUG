@@ -157,8 +157,8 @@ export default async function LocaleHomePage({
   const heroIntro = t.heroIntro;
   const heroSubtitle = t.heroSubtitle;
   const primaryButton = {
-    label: loc === 'fr' ? 'Être informé de la prochaine édition' : loc === 'de' ? 'Über die nächste Ausgabe informiert werden' : 'Hear about the next edition',
-    href: `${base}/buy-ticket`,
+    label: loc === 'fr' ? 'Découvrir la dernière édition' : loc === 'de' ? 'Die letzte Ausgabe entdecken' : 'Hear about the last edition',
+    href: `${base}/events`,
   };
   const buttons = [{
     label: loc === 'fr' ? 'Rejoins notre chaîne WhatsApp' : loc === 'de' ? 'Tritt unserem WhatsApp-Kanal bei' : 'Join our WhatsApp channel',
