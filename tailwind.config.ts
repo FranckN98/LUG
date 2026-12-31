@@ -26,7 +26,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Poppins', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-dm)', 'system-ui', 'sans-serif'],
         display: ['Hypero', 'sans-serif'],
       },
       keyframes: {
