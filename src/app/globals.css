@@ -29,6 +29,14 @@
 }
 
 @font-face {
+  font-family: 'Hypero';
+  src: url('/fonts/Hypero-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Beatcarb';
   src: url('/fonts/Beatcarb.otf') format('opentype');
   font-weight: normal;
@@ -345,8 +353,8 @@ body.paper-texture::after {
 }
 
 .hero-title-wordmark {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 700;
+  font-family: 'Hypero', sans-serif;
+  font-weight: normal;
   letter-spacing: 0.02em;
   text-transform: none;
   color: #ffffff;

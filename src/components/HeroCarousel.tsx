@@ -191,7 +191,7 @@ export default function HeroCarousel({
             </div>
           )}
           {title && (
-            <h1 className="animate-hero-title hero-title-wordmark mb-3 text-4xl leading-[1.12] sm:mb-5 sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="animate-hero-title hero-title-wordmark mb-3 text-3xl leading-[1.12] sm:mb-5 sm:text-4xl md:text-5xl lg:text-6xl">
               <AnimatedHeroTitle title={title} />
             </h1>
           )}
