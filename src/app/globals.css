@@ -20,6 +20,22 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Beatcarb';
+  src: url('/fonts/Beatcarb.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --foreground: #1a1a1a;
   /* Fond type papier / plâtre chaud (aligné avec le thème premium) */
@@ -329,8 +345,8 @@ body.paper-texture::after {
 }
 
 .hero-title-wordmark {
-  font-family: 'Nathalyn', Georgia, serif;
-  font-weight: normal;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: none;
   color: #ffffff;
@@ -338,6 +354,18 @@ body.paper-texture::after {
     0 4px 24px rgba(0, 0, 0, 0.55),
     0 2px 8px rgba(0, 0, 0, 0.35);
   text-wrap: balance;
+}
+
+.hero-font-script {
+  font-family: 'Beatcarb', cursive;
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.hero-font-bold {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
 }
 
 .hero-title-reveal {

@@ -184,7 +184,7 @@ export default function HeroCarousel({
           {tagline && (
             <div className="animate-hero-tagline flex items-center gap-3 mb-3 sm:mb-5">
               <span className="h-px w-8 sm:w-10 bg-accent" />
-              <p className="text-[0.65rem] sm:text-xs font-bold uppercase tracking-[0.25em] sm:tracking-[0.3em] text-accent"
+              <p className="hero-font-script text-sm sm:text-base text-accent"
                  style={{ textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>
                 {tagline}
               </p>
@@ -196,7 +196,7 @@ export default function HeroCarousel({
             </h1>
           )}
           {intro && (
-            <p className="animate-hero-subtitle mb-2 max-w-2xl text-base font-bold leading-relaxed text-white sm:text-lg md:text-xl">
+            <p className="hero-font-bold animate-hero-subtitle mb-2 max-w-2xl text-base leading-relaxed text-white sm:text-lg md:text-xl">
               {intro}
             </p>
           )}
