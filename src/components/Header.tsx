@@ -269,7 +269,7 @@ export function Header({
       : { backgroundColor: surface.color };
 
   const base = `/${locale}`;
-  const joinTarget = '/buy-ticket';
+  const joinTarget = '/events/levelup2026';
   const sponsorTarget = siteConfig?.headerSponsorLink?.trim() || '/sponsor-donate';
   const contactHref = localizeSiteHref(joinTarget, locale);
   const sponsorHref = localizeSiteHref(sponsorTarget, locale);
