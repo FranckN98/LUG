@@ -274,7 +274,7 @@ export function Header({
   const contactHref = localizeSiteHref(joinTarget, locale);
   const sponsorHref = localizeSiteHref(sponsorTarget, locale);
 
-  const joinLabel = locale === 'de' ? 'Nächste Edition' : locale === 'fr' ? 'Prochaine édition' : 'Next edition';
+  const joinLabel = locale === 'de' ? 'Letzte Ausgabe' : locale === 'fr' ? 'Dernière édition' : 'Last edition';
 
   const sponsorLabel = 'Sponsor';
   const joinBtnCls = headerBtnColorCls(siteConfig?.headerJoinColorVariant, darkSurface);
