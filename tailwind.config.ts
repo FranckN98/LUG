@@ -27,7 +27,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-dm)', 'system-ui', 'sans-serif'],
-        display: ['Hypero', 'sans-serif'],
+        display: ['var(--font-cormorant)', 'Georgia', 'serif'],
       },
       keyframes: {
         'hero-fade-up': {

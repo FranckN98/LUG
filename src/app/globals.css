@@ -58,17 +58,6 @@
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
-@layer base {
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: 'Hypero', sans-serif;
-  }
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -377,13 +366,6 @@ body.paper-texture::after {
 .hero-font-bold {
   font-family: var(--font-dm), system-ui, sans-serif;
   font-weight: 700;
-}
-
-.site-subtitle {
-  font-family: 'Beatcarb', cursive;
-  font-weight: normal;
-  text-transform: none;
-  letter-spacing: 0.02em;
 }
 
 .hero-title-reveal {

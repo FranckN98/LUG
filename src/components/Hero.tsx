@@ -34,7 +34,7 @@ export function Hero({
           {title}
         </h1>
         {subtitle && (
-          <p className="site-subtitle text-lg sm:text-xl text-gray-600 mb-6">{subtitle}</p>
+          <p className="text-lg sm:text-xl text-gray-600 mb-6">{subtitle}</p>
         )}
         {ctaText && ctaHref && (
           <Link
