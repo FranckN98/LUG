@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { BlogPostActions } from '@/components/BlogPostActions';
 import { getBlogCoverImageSrc } from '@/lib/blogCoverImage';
 import type { Locale } from '@/i18n/config';
@@ -155,7 +156,6 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
             <div className="grid w-full min-w-0 max-w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 xl:gap-6">
             {filtered.map((post, index) => {
               const src = post.coverImage ? getBlogCoverImageSrc(post.coverImage) ?? post.coverImage : null;
-              const initials = post.author.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase();
               const postDate = post.publishedAt ?? post.createdAt;
               return (
                 <article
@@ -163,9 +163,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                   className={`w-full min-w-0 max-w-full overflow-hidden rounded-[1.65rem] border bg-white shadow-[0_12px_34px_rgba(39,31,25,0.07)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_48px_rgba(39,31,25,0.12)] ${index === 0 ? 'border-[#d7b673]/70 ring-1 ring-[#d7b673]/20' : 'border-[#e8e1d7]'}`}
                 >
                   <header className="flex w-full min-w-0 items-center gap-2 px-3 pb-2 pt-3 sm:gap-3 sm:px-5 sm:pb-3 sm:pt-5 xl:px-6">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8c1a1a] to-[#d27a28] text-[0.65rem] font-bold text-white shadow-sm sm:h-10 sm:w-10 sm:text-xs" aria-hidden="true">
-                      {initials || 'LU'}
-                    </div>
+                    <Image src="/icon.png" alt="Level Up in Germany" width={40} height={40} className="h-8 w-8 shrink-0 rounded-full bg-white object-cover shadow-sm sm:h-10 sm:w-10" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-[#271f19] sm:text-sm">{post.author}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[0.62rem] text-[#81766b] sm:gap-x-2 sm:text-xs">

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import type { Locale } from '@/i18n/config';
 import { getBlogCoverImageSrc } from '@/lib/blogCoverImage';
@@ -102,6 +103,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
             </h1>
             {translation.excerpt && <p className="mt-6 max-w-3xl text-lg leading-8 text-[#554c43] sm:text-xl">{translation.excerpt}</p>}
             <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#62594f]">
+              <Image src="/icon.png" alt="Level Up in Germany" width={32} height={32} className="h-8 w-8 rounded-full bg-white object-cover shadow-sm" />
               <span className="font-semibold text-[#342a22]">{post.author}</span>
               <span aria-hidden="true">·</span>
               <time dateTime={publishedDate.toISOString()}>{formatArticleDate(publishedDate, loc)}</time>
