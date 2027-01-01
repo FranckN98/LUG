@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { locales, localeNames, type Locale } from '@/i18n/config';
@@ -226,26 +226,35 @@ export function Header({
     });
   }, [menuOpen]);
 
-  useLayoutEffect(() => {
-    setSurface(LIGHT_HEADER_SURFACE);
-    updateSurface();
-  }, [pathname, updateSurface]);
-
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     let frame = 0;
+    let retryFrame = 0;
     const schedule = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(updateSurface);
     };
     schedule();
+
+    // App Router pages can stream or hydrate after the pathname changes.
+    // Recheck after layout settles and whenever new page content is inserted.
+    retryFrame = requestAnimationFrame(() => requestAnimationFrame(schedule));
+    const contentObserver = new MutationObserver(schedule);
+    contentObserver.observe(document.body, { childList: true, subtree: true });
+    const resizeObserver = new ResizeObserver(schedule);
+    const pageContent = document.querySelector('main') ?? document.body;
+    resizeObserver.observe(pageContent);
+
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(retryFrame);
+      contentObserver.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
