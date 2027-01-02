@@ -25,7 +25,7 @@ WITH ordered AS (
           THEN 0
           ELSE 1
         END,
-        "createdAt" ASC,
+        "created_at" ASC,
         "id" ASC
     ) - 1)::INTEGER AS new_order
   FROM "site_stats"
