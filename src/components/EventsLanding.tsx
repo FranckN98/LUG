@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config';
 import { eventsCopy } from '@/content/events';
 import type { EventEdition } from '@/content/events';
 import { EventsTabs } from '@/components/EventsTabs';
+import { EventsDecorativeYear, EventsEditionProvider } from '@/components/EventsEditionState';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { getPublicEventGallery } from '@/lib/eventGallery';
 import { getLandingEvents, mapEventToEventData } from '@/lib/events-db';
@@ -33,6 +34,7 @@ export async function EventsLanding({ locale, focusEdition, initialEdition }: Pr
         : t.intro;
 
   return (
+    <EventsEditionProvider initialEdition={focusEdition ?? initialEdition ?? '2026'}>
     <div className="overflow-hidden">
 
       {/* ── HERO ── */}
@@ -48,12 +50,9 @@ export async function EventsLanding({ locale, focusEdition, initialEdition }: Pr
           }}
         />
         {/* Decorative year */}
-        <span
+        <EventsDecorativeYear
           className="pointer-events-none select-none absolute right-4 bottom-0 text-[8rem] sm:text-[13rem] font-black leading-none text-white/[0.04] tracking-tighter"
-          aria-hidden
-        >
-          {focusEdition ?? '2026'}
-        </span>
+        />
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20 pt-24 sm:pt-28 w-full">
           <RevealOnScroll>
@@ -78,7 +77,6 @@ export async function EventsLanding({ locale, focusEdition, initialEdition }: Pr
             gallery2025FromDisk={gallery2025FromDisk}
             gallery2026FromDisk={gallery2026FromDisk}
             focusEdition={focusEdition}
-            initialEdition={initialEdition}
             event2025Data={event2025 ? mapEventToEventData(event2025, locale) : undefined}
             event2026Data={event2026 ? mapEventToEventData(event2026, locale) : undefined}
           />
@@ -88,5 +86,6 @@ export async function EventsLanding({ locale, focusEdition, initialEdition }: Pr
       </section>
 
     </div>
+    </EventsEditionProvider>
   );
 }

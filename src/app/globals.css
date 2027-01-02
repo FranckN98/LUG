@@ -297,6 +297,36 @@ body.paper-texture::after {
   cursor: not-allowed;
 }
 
+.events-hero-year-stack {
+  display: inline-grid;
+  vertical-align: bottom;
+}
+
+.events-hero-year-stack > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.events-hero-year__outgoing {
+  animation: events-hero-year-out 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.events-hero-year__transition-in {
+  animation: events-hero-year-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes events-hero-year-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes events-hero-year-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .event-edition-timeline__year {
   color: inherit;
   font-size: clamp(1.45rem, 3vw, 2.375rem);
@@ -487,6 +517,15 @@ body.paper-texture::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .events-hero-year__outgoing,
+  .events-hero-year__transition-in {
+    animation: none !important;
+  }
+
+  .events-hero-year__outgoing {
+    display: none !important;
+  }
+
   #lu-edition-timeline * {
     animation: none !important;
     transition: none !important;

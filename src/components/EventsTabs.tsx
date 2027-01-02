@@ -12,6 +12,7 @@ import { ProgrammeTimeline, isDetailedProgramme } from '@/components/ProgrammeTi
 import { getEditionModeratorProfiles, getEditionSpeakerProfiles } from '@/content/speaker-roster';
 import { SpeakerShowcase } from '@/components/SpeakerShowcase';
 import { EventEditionTimeline } from '@/components/EventEditionTimeline';
+import { useEventsEditionSelection } from '@/components/EventsEditionState';
 
 function IconCalendar() {
   return (
@@ -550,7 +551,6 @@ type Props = {
   gallery2025FromDisk?: string[];
   gallery2026FromDisk?: string[];
   focusEdition?: EventEdition;
-  initialEdition?: EventEdition;
   event2025Data?: EventData;
   event2026Data?: EventData;
 };
@@ -560,9 +560,9 @@ function mergeGallery(disk: string[] | undefined, fallback: string[]): string[] 
   return fallback;
 }
 
-export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, focusEdition, initialEdition = '2026', event2025Data, event2026Data }: Props) {
-  const [tabActive, setTabActive] = useState<EventEdition>(initialEdition);
-  const active = focusEdition ?? tabActive;
+export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, focusEdition, event2025Data, event2026Data }: Props) {
+  const { selectedEdition, selectEdition: setSelectedEdition } = useEventsEditionSelection();
+  const active = focusEdition ?? selectedEdition;
   const [apiGallery2025, setApiGallery2025] = useState<string[] | null>(null);
   const [apiGallery2026, setApiGallery2026] = useState<string[] | null>(null);
 
@@ -618,7 +618,7 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
     !data2026.tagline;
 
   function selectEdition(edition: EventEdition) {
-    setTabActive(edition);
+    setSelectedEdition(edition);
     const url = new URL(window.location.href);
     url.searchParams.set('edition', edition);
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
