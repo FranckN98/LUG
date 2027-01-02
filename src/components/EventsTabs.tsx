@@ -320,18 +320,16 @@ export function EditionContent({
       )}
 
       {edition === '2025' && data.firstEditionBookUrl && (
-        <div className="relative -mt-2 rounded-[2rem] bg-gradient-to-br from-accent/15 via-white to-primary/[0.06] p-1.5 shadow-lg shadow-primary/10 ring-1 ring-accent/25 sm:p-2">
-          <EventPdfDownloadCta
-            anchorId={`${edition}-ebook`}
-            pdfPath={data.firstEditionBookUrl}
-            eyebrow={t.bookSpotlightEyebrow}
-            imageSrc="/events/2025/levelup-book-2025.png"
-            imageAlt={t.downloadBookTitle}
-            title={t.downloadBookTitle}
-            subtitle={t.downloadBookSubtitle}
-            actionLabel={t.downloadBookAction}
-          />
-        </div>
+        <EventPdfDownloadCta
+          anchorId={`${edition}-ebook`}
+          pdfPath={data.firstEditionBookUrl}
+          eyebrow={t.bookSpotlightEyebrow}
+          imageSrc="/events/2025/levelup-book-2025.png"
+          imageAlt={t.downloadBookTitle}
+          title={t.downloadBookTitle}
+          subtitle={t.downloadBookSubtitle}
+          actionLabel={t.downloadBookAction}
+        />
       )}
 
       {data.highlights && data.highlights.length > 0 && (
