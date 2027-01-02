@@ -154,12 +154,12 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
             </h2>
           </RevealOnScroll>
           <section className="flex shrink-0 items-center py-3 sm:py-4 lg:py-5">
-            <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 px-4 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:px-6 lg:grid-cols-6 lg:gap-3">
-              {stats.slice(0, 6).map((stat, index) => (
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-x-3 gap-y-2 px-4 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:px-6 lg:grid-cols-4 lg:gap-3 xl:grid-cols-7">
+              {stats.slice(0, 7).map((stat, index) => (
                 <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">
                   <AnimatedStat
                     value={stat.value}
-                    prefix={/speaker|intervenant|teilnehm|participant|exhibitor|aussteller|exposant/i.test(stat.label) ? '+' : ''}
+                    prefix={/speaker|intervenant|teilnehm|participant/i.test(stat.label) ? '+' : ''}
                     suffix={stat.suffix}
                     label={stat.label}
                     complement={stat.complement}

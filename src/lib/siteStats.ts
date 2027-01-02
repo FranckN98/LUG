@@ -12,6 +12,7 @@ const DEFAULT_HOME_STATS: Record<Locale, HomeStat[]> = {
     { value: 4, suffix: '', label: 'Documentaires', icon: 'clapperboard' },
     { value: 2, suffix: '', label: 'Éditions', icon: 'calendar' },
     { value: 8000, suffix: '', label: 'Abonnés', icon: 'globe' },
+    { value: 40, suffix: '', label: 'Exposants', icon: 'storefront' },
   ],
   en: [
     { value: 35, suffix: '', label: 'Speakers', icon: 'mic' },
@@ -20,6 +21,7 @@ const DEFAULT_HOME_STATS: Record<Locale, HomeStat[]> = {
     { value: 4, suffix: '', label: 'Documentaries', icon: 'clapperboard' },
     { value: 2, suffix: '', label: 'Editions', icon: 'calendar' },
     { value: 8000, suffix: '', label: 'Followers', icon: 'globe' },
+    { value: 40, suffix: '', label: 'Exhibitors', icon: 'storefront' },
   ],
   de: [
     { value: 35, suffix: '', label: 'Speaker', icon: 'mic' },
@@ -28,6 +30,7 @@ const DEFAULT_HOME_STATS: Record<Locale, HomeStat[]> = {
     { value: 4, suffix: '', label: 'Dokumentationen', icon: 'clapperboard' },
     { value: 2, suffix: '', label: 'Ausgaben', icon: 'calendar' },
     { value: 8000, suffix: '', label: 'Follower', icon: 'globe' },
+    { value: 40, suffix: '', label: 'Aussteller', icon: 'storefront' },
   ],
 };
 
@@ -71,6 +74,10 @@ const DEFAULT_STATS: DefaultStat[] = [
   {
     page: 'home', valueNumber: 8000, suffix: '', valueText: null, displayOrder: 5,
     labelDe: 'Follower', labelEn: 'Followers', labelFr: 'Abonnés', icon: 'globe',
+  },
+  {
+    page: 'home', valueNumber: 40, suffix: '', valueText: null, displayOrder: 6,
+    labelDe: 'Aussteller', labelEn: 'Exhibitors', labelFr: 'Exposants', icon: 'storefront',
   },
   // Blog
   {

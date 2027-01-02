@@ -685,7 +685,7 @@ export default function HomepageAdmin() {
   const TABS: { key: TabKey; label: string; icon: string; badge: string | number | null }[] = [
     { key: 'hero-images',  label: 'Images Hero',         icon: '🖼️', badge: imageCount },
     { key: 'hero-buttons', label: 'Boutons Hero',        icon: '🔘', badge: 3 },
-    { key: 'kpis',         label: 'KPIs',                icon: '▦', badge: 6 },
+    { key: 'kpis',         label: 'KPIs',                icon: '▦', badge: 7 },
     { key: 'formats',      label: 'Formats & images',    icon: '🎬', badge: 3 },
     { key: 'header',       label: 'Header & Membership', icon: '⚙️', badge: 2 },
   ];
