@@ -44,7 +44,7 @@ export function EventPdfDownloadCta({ anchorId, pdfPath, eyebrow, imageSrc, imag
     >
       <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-accent/30 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-1/4 h-32 w-32 rounded-full bg-accent/15 blur-2xl" />
-      <div className="relative rounded-[1.35rem] bg-gradient-to-br from-white/[0.08] to-transparent px-5 py-6 sm:px-8 sm:py-8">
+      <div className="relative px-5 py-6 sm:px-8 sm:py-8">
         <a
           href={toDownloadUrl(pdfPath)}
           target="_blank"
