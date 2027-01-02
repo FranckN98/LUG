@@ -636,7 +636,7 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
           id="panel-2026"
           aria-labelledby="tab-2026"
           hidden={active !== '2026'}
-          className={active !== '2026' ? 'hidden' : ''}
+          className={active !== '2026' ? 'hidden' : 'event-edition-panel event-edition-panel--active'}
         >
           <EditionContent
             data={data2026}
@@ -652,7 +652,7 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
           id="panel-2025"
           aria-labelledby="tab-2025"
           hidden={active !== '2025'}
-          className={active !== '2025' ? 'hidden' : ''}
+          className={active !== '2025' ? 'hidden' : 'event-edition-panel event-edition-panel--active'}
         >
           <EditionContent data={data2025} t={t} locale={locale} isEmpty={false} galleryMasonry={false} edition="2025" />
         </div>
