@@ -29,9 +29,10 @@ type Props = {
   pdfPath: string;
   title: string;
   subtitle: string;
+  actionLabel: string;
 };
 
-export function EventPdfDownloadCta({ anchorId, pdfPath, title, subtitle }: Props) {
+export function EventPdfDownloadCta({ anchorId, pdfPath, title, subtitle, actionLabel }: Props) {
   return (
     <section
       id={anchorId}
@@ -42,7 +43,7 @@ export function EventPdfDownloadCta({ anchorId, pdfPath, title, subtitle }: Prop
       <div className="relative rounded-[1.35rem] bg-gradient-to-br from-white/[0.08] to-transparent px-5 py-6 sm:px-8 sm:py-8">
         <a
           href={toDownloadUrl(pdfPath)}
-          download
+          target="_blank"
           rel="noopener noreferrer"
           className="group relative flex w-full flex-col gap-5 text-left sm:flex-row sm:items-center sm:justify-between"
         >
@@ -60,7 +61,7 @@ export function EventPdfDownloadCta({ anchorId, pdfPath, title, subtitle }: Prop
             <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
             </svg>
-            PDF
+            {actionLabel}
           </span>
         </a>
       </div>

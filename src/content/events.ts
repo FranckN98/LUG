@@ -99,6 +99,7 @@ const eventsContent: Record<
     speakersSeeLess: string;
     downloadBookTitle: string;
     downloadBookSubtitle: string;
+    downloadBookAction: string;
     /** Modal PDF / newsletter (gated download) */
     pdfModalTitle: string;
     pdfModalIntro: string;
@@ -153,7 +154,8 @@ const eventsContent: Record<
     speakersSeeMore: 'Mehr anzeigen',
     speakersSeeLess: 'Weniger anzeigen',
     downloadBookTitle: 'Buch der 1. Ausgabe herunterladen',
-    downloadBookSubtitle: 'Rückblick, Highlights & Impulse · PDF',
+    downloadBookSubtitle: 'Das digitale Buch mit Rückblick, Höhepunkten und Impulsen der ersten Ausgabe.',
+    downloadBookAction: 'Buch jetzt herunterladen',
     pdfModalTitle: 'PDF per E-Mail erhalten',
     pdfModalIntro:
       'Geben Sie Ihre E-Mail ein. Sie erhalten den Download-Link und können das PDF sofort öffnen.',
@@ -204,7 +206,7 @@ const eventsContent: Record<
       gallery: [...gallery2025],
       videos: [],
       showPrice: false,
-      firstEditionBookUrl: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/eBook/Level%20Up%20in%20Germany%202025%20EBook.pdf',
+      firstEditionBookUrl: 'https://www.levelupingermany.com/ebook.pdf',
     },
     edition2026: {
       programme: [],
@@ -249,7 +251,8 @@ const eventsContent: Record<
     speakersSeeMore: 'Show more',
     speakersSeeLess: 'Show less',
     downloadBookTitle: 'Download the 1st edition book',
-    downloadBookSubtitle: 'Recap, highlights & takeaways · PDF',
+    downloadBookSubtitle: 'Explore the digital book with the first edition’s recap, highlights and key takeaways.',
+    downloadBookAction: 'Download the book',
     pdfModalTitle: 'Get the PDF by email',
     pdfModalIntro:
       'Enter your email address. We will send you the download link and open the PDF in a new tab.',
@@ -300,7 +303,7 @@ const eventsContent: Record<
       gallery: [...gallery2025],
       videos: [],
       showPrice: false,
-      firstEditionBookUrl: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/eBook/Level%20Up%20in%20Germany%202025%20EBook.pdf',
+      firstEditionBookUrl: 'https://www.levelupingermany.com/ebook.pdf',
     },
     edition2026: {
       programme: [],
@@ -345,7 +348,8 @@ const eventsContent: Record<
     speakersSeeMore: 'Voir plus',
     speakersSeeLess: 'Voir moins',
     downloadBookTitle: 'Télécharger le livre de la 1re édition',
-    downloadBookSubtitle: 'Retour sur l’événement, temps forts & pistes · PDF',
+    downloadBookSubtitle: 'Retrouvez le bilan, les temps forts et les idées marquantes de cette première édition.',
+    downloadBookAction: 'Télécharger le livre',
     pdfModalTitle: 'Recevoir le PDF par e-mail',
     pdfModalIntro:
       'Indiquez votre adresse e-mail. Nous vous enverrons le lien de téléchargement et ouvrirons le PDF dans un nouvel onglet.',
@@ -396,7 +400,7 @@ const eventsContent: Record<
       gallery: [...gallery2025],
       videos: [],
       showPrice: false,
-      firstEditionBookUrl: 'https://ilehbjm6jtrg2e7b.public.blob.vercel-storage.com/eBook/Level%20Up%20in%20Germany%202025%20EBook.pdf',
+      firstEditionBookUrl: 'https://www.levelupingermany.com/ebook.pdf',
     },
     edition2026: {
       programme: [],

@@ -36,33 +36,6 @@ function IconClock({ className = 'h-5 w-5 shrink-0' }: { className?: string }) {
   );
 }
 
-const SPEAKERS_PREVIEW_COUNT = 6;
-
-function SpeakerCard({ name, role, domain }: { name: string; role: string; domain: string }) {
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-
-  return (
-    <div className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20">
-      <div className="flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-accent/15 text-primary font-bold text-lg ring-1 ring-black/5">
-          {initials}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="font-semibold text-brand-dark">{name}</h4>
-          <p className="text-sm text-primary font-medium">{role}</p>
-          {domain ? <p className="mt-0.5 text-xs text-gray-500">{domain}</p> : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function EventHero({ data, t, showPricing = true }: { data: EventData; t: (typeof eventsCopy)[Locale]; showPricing?: boolean }) {
   if (!data.tagline && !data.theme) return null;
   return (
@@ -286,8 +259,6 @@ export function EditionContent({
   galleryMasonry?: boolean;
   edition: string;
 }) {
-  const [speakersExpanded, setSpeakersExpanded] = useState(false);
-
   if (isEmpty) {
     return (
       <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 py-16 text-center">
@@ -311,17 +282,23 @@ export function EditionContent({
     (data.date && data.date !== '—' && data.date !== '-') ||
     (data.venue?.name && data.venue.name !== '—' && data.venue.name !== '-');
   const showProgramme = data.showProgramme !== false && (hasBlocks || hasFlat);
-  const speakerProfiles = getEditionSpeakerProfiles(edition, locale, data.speakers);
+  const speakerProfiles = edition === '2026'
+    ? getEditionSpeakerProfiles(edition, locale, data.speakers)
+    : data.speakers.map((speaker) => ({
+        name: speaker.name,
+        role: speaker.role,
+        complement: speaker.domain || undefined,
+        photoPositionX: 50,
+        photoPositionY: 50,
+      }));
   const moderatorProfiles = getEditionModeratorProfiles(edition, locale, data.speakers);
-  const jumpLinks =
-    edition === '2026'
-      ? [
-          { id: 'speakers', label: locale === 'fr' ? 'Speakers' : locale === 'de' ? 'Speaker' : 'Speakers' },
-          showProgramme && { id: 'programme', label: t.sections.programme },
-          showMetaRow && { id: 'infos', label: `${t.sections.date} · ${t.sections.venue}` },
-          data.gallery.length > 0 && { id: 'gallery', label: t.sections.gallery },
-        ].filter((l): l is { id: string; label: string } => !!l)
-      : [];
+  const jumpLinks = [
+    data.speakers.length > 0 && { id: 'speakers', label: locale === 'fr' ? 'Intervenants' : locale === 'de' ? 'Speaker' : 'Speakers' },
+    showProgramme && { id: 'programme', label: t.sections.programme },
+    showMetaRow && { id: 'infos', label: `${t.sections.date} · ${t.sections.venue}` },
+    data.gallery.length > 0 && { id: 'gallery', label: t.sections.gallery },
+    data.firstEditionBookUrl && { id: edition === '2025' ? '2025-ebook' : 'ebook', label: locale === 'fr' ? 'Livre' : locale === 'de' ? 'Buch' : 'Book' },
+  ].filter((l): l is { id: string; label: string } => !!l);
 
   return (
     <div className="space-y-12 animate-tab-fade-in">
@@ -358,7 +335,7 @@ export function EditionContent({
         </section>
       )}
 
-      {edition === '2026' && (
+      {speakerProfiles.length > 0 && (
         <SpeakerShowcase
           id={`${edition}-speakers`}
           locale={locale}
@@ -427,39 +404,6 @@ export function EditionContent({
             </div>
           )}
         </section>
-      )}
-
-      {edition !== '2026' && (
-        data.speakers.length > 0 && (
-          <section id={`${edition}-speakers`} className="scroll-mt-28">
-            <h3 className="text-lg font-semibold text-primary mb-4">{t.sections.speakers}</h3>
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-              {(speakersExpanded ? data.speakers : data.speakers.slice(0, SPEAKERS_PREVIEW_COUNT)).map((s, i) => (
-                <SpeakerCard key={`${s.name}-${i}`} name={s.name} role={s.role} domain={s.domain} />
-              ))}
-            </div>
-            {data.speakers.length > SPEAKERS_PREVIEW_COUNT && (
-              <div className="mt-6 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setSpeakersExpanded((v) => !v)}
-                  className="inline-flex items-center gap-2 rounded-full border-2 border-primary/25 bg-white px-6 py-3 text-sm font-semibold text-primary shadow-sm transition hover:border-accent hover:bg-accent/5 hover:shadow-md"
-                >
-                  {speakersExpanded ? t.speakersSeeLess : t.speakersSeeMore}
-                  <svg
-                    className={`h-4 w-4 transition-transform ${speakersExpanded ? 'rotate-180' : ''}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-              </div>
-            )}
-          </section>
-        )
       )}
 
       {showMetaRow && (
@@ -588,6 +532,7 @@ export function EditionContent({
           pdfPath={data.firstEditionBookUrl}
           title={t.downloadBookTitle}
           subtitle={t.downloadBookSubtitle}
+          actionLabel={t.downloadBookAction}
         />
       )}
     </div>
@@ -642,7 +587,11 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
     const fromProps = mergeGallery(gallery2025FromDisk, base.gallery);
     const gallery =
       event2025Data ? base.gallery : apiGallery2025 && apiGallery2025.length > 0 ? apiGallery2025 : fromProps;
-    return { ...base, gallery };
+    return {
+      ...base,
+      gallery,
+      firstEditionBookUrl: 'https://www.levelupingermany.com/ebook.pdf',
+    };
   }, [locale, gallery2025FromDisk, apiGallery2025, event2025Data]);
   const data2026 = useMemo(() => {
     const staticEdition = eventsCopy[locale].edition2026;
