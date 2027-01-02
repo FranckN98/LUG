@@ -92,17 +92,17 @@ function EventHero({ data, t, showPricing = true, showBookDownload = false }: { 
         {(data.exhibitorCount !== undefined || data.participantCount !== undefined || data.speakerCount !== undefined) && (
           <div className={`flex flex-wrap ${showBookDownload ? 'mt-2 gap-1.5' : 'mt-3 gap-2'}`}>
             {data.exhibitorCount !== undefined && (
-              <span className={`inline-flex items-center rounded-full bg-emerald-400 ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-emerald-950`}>
+              <span className={`inline-flex items-center rounded-full bg-green-800 ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-white ring-1 ring-white/20`}>
                 {data.exhibitorCount} {t.sections.exhibitors}
               </span>
             )}
             {data.participantCount !== undefined && (
-              <span className={`inline-flex items-center rounded-full bg-emerald-400 ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-emerald-950`}>
+              <span className={`inline-flex items-center rounded-full bg-green-800 ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-white ring-1 ring-white/20`}>
                 {data.participantCount} {t.sections.participants}
               </span>
             )}
             {data.speakerCount !== undefined && (
-              <span className={`inline-flex items-center rounded-full bg-emerald-400 ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-emerald-950`}>
+              <span className={`inline-flex items-center rounded-full bg-green-800 ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-white ring-1 ring-white/20`}>
                 {data.speakerCount} {t.sections.speakersKpi}
               </span>
             )}
