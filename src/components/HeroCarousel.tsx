@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { Fragment, useEffect, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { DEFAULT_HERO_IMAGES } from '@/lib/heroDefaults';
@@ -28,7 +28,30 @@ interface HeroCarouselProps {
 }
 
 function AnimatedHeroTitle({ title }: { title: string }) {
-  return <span>{title}</span>;
+  let letterIndex = 0;
+
+  return (
+    <>
+      <span className="sr-only">{title}</span>
+      <span aria-hidden="true">
+        {title.split(' ').map((word, wordIndex, words) => (
+          <Fragment key={`${word}-${wordIndex}`}>
+            <span className="inline-block whitespace-nowrap">
+              {Array.from(word).map((letter) => {
+                const index = letterIndex++;
+                return (
+                  <span key={`${letter}-${index}`} className="hero-title-letter inline-block" style={{ animationDelay: `${index * 150}ms` }}>
+                    {letter}
+                  </span>
+                );
+              })}
+            </span>
+            {wordIndex < words.length - 1 ? ' ' : null}
+          </Fragment>
+        ))}
+      </span>
+    </>
+  );
 }
 
 // ── Button color variants (hero dark background context) ──────────────────────
@@ -184,14 +207,14 @@ export default function HeroCarousel({
           {tagline && (
             <div className="animate-hero-tagline flex items-center gap-3 mb-3 sm:mb-5">
               <span className="h-px w-8 sm:w-10 bg-accent" />
-              <p className="hero-font-script text-sm sm:text-base text-accent"
+              <p className="hero-font-script text-base sm:text-lg text-accent"
                  style={{ textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>
                 {tagline}
               </p>
             </div>
           )}
           {title && (
-            <h1 className="animate-hero-title hero-title-wordmark mb-3 text-3xl leading-[1.12] sm:mb-5 sm:text-4xl md:text-5xl lg:text-6xl">
+            <h1 aria-label={title} className="animate-hero-title hero-title-wordmark mb-3 text-3xl leading-[1.12] sm:mb-5 sm:text-4xl md:text-5xl lg:text-6xl">
               <AnimatedHeroTitle title={title} />
             </h1>
           )}
