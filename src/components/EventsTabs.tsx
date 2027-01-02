@@ -325,6 +325,8 @@ export function EditionContent({
             anchorId={`${edition}-ebook`}
             pdfPath={data.firstEditionBookUrl}
             eyebrow={t.bookSpotlightEyebrow}
+            imageSrc="/events/2025/levelup-book-2025.png"
+            imageAlt={t.downloadBookTitle}
             title={t.downloadBookTitle}
             subtitle={t.downloadBookSubtitle}
             actionLabel={t.downloadBookAction}

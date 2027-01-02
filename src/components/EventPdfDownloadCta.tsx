@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 function IconBookSmartDownload({ className = 'h-8 w-8' }: { className?: string }) {
   return (
@@ -28,12 +29,14 @@ type Props = {
   anchorId: string;
   pdfPath: string;
   eyebrow?: string;
+  imageSrc?: string;
+  imageAlt?: string;
   title: string;
   subtitle: string;
   actionLabel: string;
 };
 
-export function EventPdfDownloadCta({ anchorId, pdfPath, eyebrow, title, subtitle, actionLabel }: Props) {
+export function EventPdfDownloadCta({ anchorId, pdfPath, eyebrow, imageSrc, imageAlt = '', title, subtitle, actionLabel }: Props) {
   return (
     <section
       id={anchorId}
@@ -46,9 +49,24 @@ export function EventPdfDownloadCta({ anchorId, pdfPath, eyebrow, title, subtitl
           href={toDownloadUrl(pdfPath)}
           target="_blank"
           rel="noopener noreferrer"
-          className="group relative flex w-full flex-col gap-5 text-left sm:flex-row sm:items-center sm:justify-between"
+          className={`group relative grid w-full overflow-hidden text-left ${imageSrc ? 'md:grid-cols-[minmax(16rem,0.9fr)_1.1fr]' : 'gap-5 sm:flex sm:flex-row sm:items-center sm:justify-between'}`}
         >
-          <div className="flex items-start gap-4 sm:items-center">
+          {imageSrc && (
+            <div className="relative aspect-[16/10] min-h-[12rem] overflow-hidden bg-[#062d21] md:aspect-auto md:min-h-[17rem]">
+              <Image
+                src={imageSrc}
+                alt={imageAlt}
+                width={2360}
+                height={1509}
+                sizes="(max-width: 768px) 100vw, 42vw"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+                priority
+              />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-20 bg-gradient-to-r from-transparent to-[#0b3025]/40 md:block" />
+            </div>
+          )}
+          <div className={`flex min-w-0 flex-col justify-center gap-5 p-5 sm:p-7 ${imageSrc ? 'lg:flex-row lg:items-center lg:justify-between lg:gap-6' : 'sm:flex-row sm:items-center sm:justify-between'}`}>
+            <div className="flex min-w-0 items-start gap-4 sm:items-center">
             <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-white/20 to-white/5 shadow-inner ring-2 ring-white/20 transition duration-300 group-hover:scale-105 group-hover:ring-accent/60">
               <span className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-accent/0 via-transparent to-accent/25 opacity-0 transition group-hover:opacity-100" />
               <IconBookSmartDownload className="relative h-9 w-9 text-white drop-shadow-md" />
@@ -59,12 +77,13 @@ export function EventPdfDownloadCta({ anchorId, pdfPath, eyebrow, title, subtitl
               <p className="mt-1 text-sm text-white/75">{subtitle}</p>
             </div>
           </div>
-          <span className="inline-flex items-center justify-center gap-2 self-stretch rounded-2xl bg-accent px-6 py-3.5 text-sm font-bold text-brand-dark shadow-lg shadow-black/20 transition duration-300 group-hover:bg-accent-light group-hover:shadow-xl sm:self-center">
+          <span className="inline-flex items-center justify-center gap-2 self-stretch rounded-2xl bg-accent px-6 py-3.5 text-sm font-bold text-brand-dark shadow-lg shadow-black/20 transition duration-300 group-hover:bg-accent-light group-hover:shadow-xl sm:self-center lg:shrink-0">
             <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
             </svg>
             {actionLabel}
           </span>
+          </div>
         </a>
       </div>
     </section>
