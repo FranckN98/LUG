@@ -697,7 +697,7 @@ export default function BlogPostForm({ mode, postId, initial }: Props) {
               maxLength={140}
             />
             <div className="mt-1.5 flex justify-between text-[0.65rem] text-white/30">
-              <span>Idéal : 40–70 caractères pour le SEO</span>
+              <span>Idéal : 40-70 caractères pour le SEO</span>
               <span className={currentTr.title.length > 70 ? 'text-amber-400/80' : ''}>{currentTr.title.length}/140</span>
             </div>
           </div>

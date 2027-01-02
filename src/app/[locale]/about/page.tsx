@@ -15,21 +15,21 @@ const content: Record<
     intro: 'Level Up in Germany unterstützt Menschen dabei, in Deutschland beruflich und persönlich anzukommen.',
     mission: 'Unsere Mission',
     missionText:
-      'Wir schaffen Räume für Vernetzung, Lernen und gegenseitige Unterstützung – durch Workshops, Mentoring und unsere jährliche Konferenz.',
+      'Wir schaffen Räume für Vernetzung, Lernen und gegenseitige Unterstützung - durch Workshops, Mentoring und unsere jährliche Konferenz.',
   },
   en: {
     title: 'About Us',
     intro: 'Level Up in Germany helps people settle professionally and personally in Germany.',
     mission: 'Our Mission',
     missionText:
-      'We create spaces for networking, learning and mutual support – through workshops, mentoring and our annual conference.',
+      'We create spaces for networking, learning and mutual support - through workshops, mentoring and our annual conference.',
   },
   fr: {
     title: 'À propos',
     intro: 'Level Up in Germany aide les personnes à s\'installer professionnellement et personnellement en Allemagne.',
     mission: 'Notre mission',
     missionText:
-      'Nous créons des espaces de réseau, d\'apprentissage et d\'entraide – ateliers, mentorat et notre conférence annuelle.',
+      'Nous créons des espaces de réseau, d\'apprentissage et d\'entraide - ateliers, mentorat et notre conférence annuelle.',
   },
 };
 

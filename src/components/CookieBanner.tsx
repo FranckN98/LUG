@@ -64,7 +64,7 @@ export function CookieBanner({ locale }: Props) {
       <Link
         href={base}
         className="mb-3 inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md"
-        aria-label="Level Up in Germany – Start"
+        aria-label="Level Up in Germany - Start"
       >
         <img
           src={logoImage.src}

@@ -7,6 +7,7 @@ import { AnimatedStat } from '@/components/AnimatedStat';
 import { formatReadingTime } from '@/lib/readingTime';
 import { pickBlogTranslation } from '@/lib/blogTranslation';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
+import { removeEnDash } from '@/lib/removeEnDash';
 
 // Always render fresh from the DB so admin edits / new translations appear
 // immediately without redeploy.
@@ -83,7 +84,7 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
   const listingPosts: BlogListingItem[] = posts.map((post) => {
     const translation = pickBlogTranslation(post, loc);
     const authoredExcerpt = translation.excerpt?.trim();
-    const plainBody = translation.body
+    const plainBody = removeEnDash(translation.body)
       .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
       .replace(/[#>*_`~-]+/g, ' ')
@@ -94,11 +95,11 @@ export default async function BlogImpactPage({ params }: { params: Promise<{ loc
       : plainBody;
     return {
       id: post.id,
-      title: translation.title,
+      title: removeEnDash(translation.title),
       excerpt: authoredExcerpt || automaticExcerpt,
-      body: translation.body,
-      author: post.author,
-      category: post.category,
+      body: removeEnDash(translation.body),
+      author: removeEnDash(post.author),
+      category: removeEnDash(post.category),
       coverImage: post.coverImage,
       publishedAt: post.publishedAt?.toISOString() ?? null,
       createdAt: post.createdAt.toISOString(),

@@ -116,7 +116,7 @@ export default function HeroCarousel({
           <div key={src} className={cls} aria-hidden={!isActive}>
             <Image
               src={src}
-              alt={`Level Up in Germany – event ${i + 1}`}
+              alt={`Level Up in Germany - event ${i + 1}`}
               fill
               className="object-cover object-center select-none pointer-events-none"
               priority={i === 0}

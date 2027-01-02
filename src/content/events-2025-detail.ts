@@ -54,7 +54,7 @@ const partners2025 = [
 export const detail2025Fr = {
   theme: 'Des racines ailleurs, des ailes ici',
   tagline: 'Mega Conférence · 1re édition · Frankfurt',
-  timeRange: '09h00 – 18h00',
+  timeRange: '09h00 - 18h00',
   audience: 'Étudiants / Azubi · Travailleurs · Nouveaux arrivants',
   highlights: [
     {

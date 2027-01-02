@@ -7,7 +7,7 @@ import { locales, localeNames, type Locale } from '@/i18n/config';
 import { isWhoWeArePathname, localeSwitcherHref, whoWeAreHref } from '@/lib/whoWeAreRoutes';
 import { localizeSiteHref } from '@/lib/localizeSiteHref';
 
-// Même pictogramme que la favicon (icône U / flèche, bandes orange–rouge–noir)
+// Même pictogramme que la favicon (icône U / flèche, bandes orange-rouge-noir)
 import navLogoImage from '@/assets/lug-mark-nobg.png';
 
 type HeaderSurface = { color: string; dark: boolean };
@@ -300,7 +300,7 @@ export function Header({
           <Link
             href={base}
             className="shrink-0 flex items-center min-h-[56px] h-16 sm:h-20 md:h-[5.5rem] py-1"
-            aria-label="Level Up in Germany – Start"
+            aria-label="Level Up in Germany - Start"
           >
             <Logo logoUrl={siteConfig?.headerLogoUrl} darkSurface={darkSurface} />
           </Link>

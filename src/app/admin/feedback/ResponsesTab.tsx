@@ -122,7 +122,7 @@ export function ResponsesTab() {
           <p className="mt-0.5 text-xs text-white/50">{filtered ? 'Réponses (filtre actif)' : 'Réponses'}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-          <p className="text-2xl font-bold text-accent">{stats?.average != null ? stats.average.toFixed(2) : '–'}</p>
+          <p className="text-2xl font-bold text-accent">{stats?.average != null ? stats.average.toFixed(2) : '-'}</p>
           <p className="mt-0.5 text-xs text-white/50">Note moyenne sur 5</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4" aria-label="Répartition des notes">

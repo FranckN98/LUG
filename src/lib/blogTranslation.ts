@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config';
+import { removeEnDash } from '@/lib/removeEnDash';
 
 export type BlogTranslationRow = {
   locale: string;
@@ -46,19 +47,19 @@ export function pickBlogTranslation(
     const t = list.find((x) => x.locale === l);
     if (isFilled(t)) {
       return {
-        title: t.title,
-        body: t.body,
-        excerpt: t.excerpt,
-        metaTitle: t.metaTitle,
-        metaDescription: t.metaDescription,
+        title: removeEnDash(t.title)!,
+        body: removeEnDash(t.body)!,
+        excerpt: removeEnDash(t.excerpt),
+        metaTitle: removeEnDash(t.metaTitle),
+        metaDescription: removeEnDash(t.metaDescription),
         resolvedLocale: l,
       };
     }
   }
   // Legacy fallback (pre-i18n posts).
   return {
-    title: post.title,
-    body: post.body,
+    title: removeEnDash(post.title)!,
+    body: removeEnDash(post.body)!,
     excerpt: null,
     metaTitle: null,
     metaDescription: null,

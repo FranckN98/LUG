@@ -154,7 +154,7 @@ export function HeroSlider({
         </button>
       </div>
 
-      {/* Overlay content: titre, sous-titre, boutons – animations d’entrée au chargement */}
+      {/* Overlay content: titre, sous-titre, boutons - animations d’entrée au chargement */}
       <div className="relative z-20 flex flex-1 flex-col justify-between w-full min-h-0 px-6 sm:px-12 md:px-16 pt-10 sm:pt-14 pb-8">
         <div className="max-w-2xl flex-shrink-0">
           {tagline && (

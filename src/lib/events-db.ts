@@ -277,7 +277,7 @@ function normalizeSlugFragment(value: string) {
 
 function splitTimeLabel(timeLabel: string) {
   const parts = timeLabel
-    .split(/\s*(?:-|–|—)\s*/)
+    .split(/\s*(?:-|\u2013|\u2014)\s*/)
     .map((part) => part.trim())
     .filter(Boolean);
 

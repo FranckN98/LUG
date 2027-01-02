@@ -33,7 +33,7 @@ export function AuthBackdrop() {
 
 /** The Level Up in Germany logo, cropped to the mark (logo.png has wide margins). */
 export function AdminLogo({ width = 260 }: { width?: number }) {
-  // In logo.png (500×500) the mark spans roughly x 53–447, y 206–322.
+  // In logo.png (500×500) the mark spans roughly x 53-447, y 206-322.
   const markWidth = 394;
   const markHeight = 116;
   const scale = width / markWidth;

@@ -11,6 +11,7 @@ import { BlogReadingProgress } from '@/components/BlogReadingProgress';
 import { formatReadingTime } from '@/lib/readingTime';
 import { buildPageMetadata } from '@/lib/seo';
 import { pickBlogTranslation } from '@/lib/blogTranslation';
+import { removeEnDash } from '@/lib/removeEnDash';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -51,10 +52,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const translation = pickBlogTranslation(post, loc);
   const cover = getBlogCoverImageSrc(post.coverImage);
   return buildPageMetadata(loc, `/blog-impact/${id}`, {
-    title: translation.metaTitle ?? translation.title,
-    description: translation.metaDescription ?? translation.excerpt ?? buildExcerpt(translation.body),
+    title: removeEnDash(translation.metaTitle ?? translation.title),
+    description: removeEnDash(translation.metaDescription ?? translation.excerpt ?? buildExcerpt(translation.body)),
     image: cover ?? undefined,
-    imageAlt: translation.title,
+    imageAlt: removeEnDash(translation.title),
   });
 }
 
@@ -94,17 +95,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
           </Link>
           <div className="mx-auto mt-10 max-w-4xl">
             <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-bold uppercase tracking-[0.16em] text-[#8c1a1a]">
-              {post.category && <span>{post.category}</span>}
+              {post.category && <span>{removeEnDash(post.category)}</span>}
               {post.category && <span aria-hidden="true" className="text-[#b0a698]">/</span>}
               <span>{formatReadingTime(translation.body, loc)}</span>
             </div>
             <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-[#211b17] sm:text-5xl lg:text-6xl">
-              {translation.title}
+              {removeEnDash(translation.title)}
             </h1>
-            {translation.excerpt && <p className="mt-6 max-w-3xl text-lg leading-8 text-[#554c43] sm:text-xl">{translation.excerpt}</p>}
+            {translation.excerpt && <p className="mt-6 max-w-3xl text-lg leading-8 text-[#554c43] sm:text-xl">{removeEnDash(translation.excerpt)}</p>}
             <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#62594f]">
               <Image src="/icon.png" alt="Level Up in Germany" width={32} height={32} className="h-8 w-8 rounded-full bg-white object-cover shadow-sm" />
-              <span className="font-semibold text-[#342a22]">{post.author}</span>
+              <span className="font-semibold text-[#342a22]">{removeEnDash(post.author)}</span>
               <span aria-hidden="true">·</span>
               <time dateTime={publishedDate.toISOString()}>{formatArticleDate(publishedDate, loc)}</time>
               {hasMeaningfulUpdate && <>
@@ -117,7 +118,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
         {coverImageSrc && <figure className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-12">
           <div className="flex aspect-video items-center justify-center overflow-hidden bg-[#eee9e1]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={coverImageSrc} alt={translation.title} fetchPriority="high" className="h-full max-h-[76vh] w-full object-contain" />
+            <img src={coverImageSrc} alt={removeEnDash(translation.title)} fetchPriority="high" className="h-full max-h-[76vh] w-full object-contain" />
           </div>
         </figure>}
       </header>
@@ -144,7 +145,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
           <div className="max-w-[46rem]">
             <BlogArticleBody blocks={blocks} />
           </div>
-          <BlogPostActions postId={post.id} postTitle={translation.title} initialLikes={post.likes} initialShares={post.shares} locale={loc} />
+          <BlogPostActions postId={post.id} postTitle={removeEnDash(translation.title)} initialLikes={post.likes} initialShares={post.shares} locale={loc} />
         </article>
       </main>
 
@@ -155,8 +156,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
             {relatedPosts.map((related) => {
               const relatedTranslation = pickBlogTranslation(related, loc);
               return <Link key={related.id} href={`/${loc}/blog-impact/${related.id}`} className="group border-t-2 border-[#8c1a1a] py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8c1a1a]">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">{related.category}</p>
-                <h3 className="font-display text-xl font-bold leading-snug text-[#251e19] group-hover:text-[#8c1a1a]">{relatedTranslation.title}</h3>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[#8c1a1a]">{removeEnDash(related.category)}</p>
+                <h3 className="font-display text-xl font-bold leading-snug text-[#251e19] group-hover:text-[#8c1a1a]">{removeEnDash(relatedTranslation.title)}</h3>
                 <span className="mt-3 inline-block text-sm font-semibold text-[#8c1a1a]">{labels.readMore} →</span>
               </Link>;
             })}

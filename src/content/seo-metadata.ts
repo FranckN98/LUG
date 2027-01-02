@@ -344,6 +344,6 @@ export function getSeoForPath(pathSuffix: string, locale: Locale): SeoEntry {
   if (block) return block[locale];
   return {
     title: 'Level Up in Germany',
-    description: 'Level Up in Germany – community, events and programmes.',
+    description: 'Level Up in Germany - community, events and programmes.',
   };
 }

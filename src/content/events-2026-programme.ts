@@ -19,12 +19,12 @@ const pause = (time: string, title: L, desc: L): RawItem => ({ time, title, desc
 
 const opening: RawItem[] = [
   pause(
-    '08:00–08:45',
+    '08:00-08:45',
     l('Accueil des invités', 'Guest Check-In', 'Gäste-Check-in'),
     l('Enregistrement · Café de bienvenue · Networking', 'Registration · Welcome coffee · Networking', 'Registrierung · Willkommenskaffee · Networking'),
   ),
   {
-    time: '08:45–09:00',
+    time: '08:45-09:00',
     title: l('Ouverture officielle', 'Official Opening', 'Offizielle Eröffnung'),
     desc: l(
       'Bienvenue · À propos de Level Up · Le programme de la journée',
@@ -33,7 +33,7 @@ const opening: RawItem[] = [
     ),
   },
   {
-    time: '09:00–09:45',
+    time: '09:00-09:45',
     title: l(
       'Le vrai Level Up : devenir la personne que les opportunités viennent chercher',
       'The real Level Up: becoming the person opportunities come looking for',
@@ -43,7 +43,7 @@ const opening: RawItem[] = [
     lang: 'DE',
   },
   {
-    time: '09:45–11:00',
+    time: '09:45-11:00',
     title: l(
       'Changer le récit : construire un parcours qui dépasse les chemins habituels en Allemagne',
       'Changing the narrative: building a path that goes beyond the usual routes in Germany',
@@ -54,17 +54,17 @@ const opening: RawItem[] = [
     lang: 'DE',
   },
   {
-    time: '11:00–12:00',
+    time: '11:00-12:00',
     title: l(
       'Construire une entreprise en Allemagne : oser réussir, et durer',
       'Building a business in Germany: daring to succeed, and to last',
-      'Ein Unternehmen in Deutschland aufbauen: Erfolg wagen – und von Dauer sein',
+      'Ein Unternehmen in Deutschland aufbauen: Erfolg wagen - und von Dauer sein',
     ),
     speakers: ['Michel Picard', 'Arnaud Djoumbou, MBA'],
     moderator: 'Melissa ART',
   },
   pause(
-    '12:00–12:30',
+    '12:00-12:30',
     l('Pause & networking', 'Break & Networking', 'Pause & Networking'),
     l('Café · Discussions · Rejoignez votre parcours', 'Coffee · Conversations · Head to your track', 'Kaffee · Gespräche · Weiter zu Ihrem Track'),
   ),
@@ -76,7 +76,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
     name: 'Career Launch',
     items: [
       {
-        time: '12:30–13:30',
+        time: '12:30-13:30',
         title: l(
           'Planifier et construire une carrière 100K+ en période d’incertitude',
           'Planning and building a 100K+ career in uncertain times',
@@ -85,7 +85,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
         speakers: ['Constantin Fahom'],
       },
       {
-        time: '13:30–14:30',
+        time: '13:30-14:30',
         title: l(
           'Diplômes, IA, compétences : construire un profil qui vous démarque',
           'Degrees, AI, skills: building a profile that sets you apart',
@@ -94,7 +94,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
         speakers: ['Joël Tumamo', 'Dr Jean Oscar Domguia', 'Christian Mbiafeu'],
       },
       {
-        time: '14:30–15:00',
+        time: '14:30-15:00',
         title: l(
           'Remarqué. Recruté. Promu : construire une carrière visible, crédible et faite pour évoluer',
           'Noticed. Hired. Promoted: building a career that is visible, credible and built to grow',
@@ -109,7 +109,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
     name: 'Healthcare Excellence',
     items: [
       {
-        time: '12:30–13:30',
+        time: '12:30-13:30',
         title: l(
           'Les clés pour réussir votre formation, lire le marché de l’emploi et saisir les opportunités',
           'The keys to succeeding in your training, reading the job market and seizing opportunities',
@@ -118,7 +118,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
         speakers: ['Marina Kengne', 'Aurélien Donkeng'],
       },
       {
-        time: '13:30–14:00',
+        time: '13:30-14:00',
         title: l(
           'Construire votre parcours vers des postes de direction dans les soins infirmiers',
           'Building your path to leadership roles in nursing',
@@ -127,7 +127,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
         speakers: ['Franc Fotso'],
       },
       {
-        time: '14:00–15:00',
+        time: '14:00-15:00',
         title: l(
           'De Pflegefachkraft à Geschäftsführer : bâtir une entreprise de soins en Allemagne',
           'From Pflegefachkraft to Geschäftsführer: building a care business in Germany',
@@ -142,7 +142,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
     name: 'Business Growth',
     items: [
       {
-        time: '12:30–13:20',
+        time: '12:30-13:20',
         title: l(
           'Construire une entreprise digitale : de l’idée à une société structurée, rentable et prête à passer à l’échelle',
           'Building a digital business: from idea to a structured, profitable company built to scale',
@@ -151,7 +151,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
         speakers: ['Lydie Fonkwe'],
       },
       {
-        time: '13:20–14:10',
+        time: '13:20-14:10',
         title: l(
           'Comment construire un portefeuille adapté à votre profil et à votre appétit pour le risque',
           'How to build a portfolio that fits your profile and your appetite for risk',
@@ -160,7 +160,7 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
         speakers: ['Prof. Dr. Giles-Arnaud Nzouankeu Nana'],
       },
       {
-        time: '14:10–15:00',
+        time: '14:10-15:00',
         title: l(
           'L’immobilier en 2026 : se constituer un patrimoine malgré des taux d’intérêt élevés',
           'Real estate in 2026: building wealth despite high interest rates',
@@ -174,12 +174,12 @@ const tracks: { id: string; name: string; items: RawItem[] }[] = [
 
 const finance: RawItem[] = [
   pause(
-    '15:00–16:00',
+    '15:00-16:00',
     l('Pause déjeuner & networking', 'Lunch Break & Networking', 'Mittagspause & Networking'),
     l('Restauration · Espaces partenaires · Exposants', 'Catering · Partner spaces · Exhibitors', 'Catering · Partnerbereiche · Aussteller'),
   ),
   {
-    time: '16:00–16:45',
+    time: '16:00-16:45',
     title: l(
       '800 €, 2 000 € ou 5 000 € par mois… les leçons d’argent que personne ne vous a jamais enseignées',
       '€800, €2,000 or €5,000 a month… the money lessons nobody ever taught you',
@@ -188,7 +188,7 @@ const finance: RawItem[] = [
     speakers: ['Gaël Djoukang Necdem, MBA'],
   },
   {
-    time: '16:45–18:00',
+    time: '16:45-18:00',
     title: l('La Grande Bataille de l’investissement', 'The Great Investment Battle', 'Die große Investment-Battle'),
     desc: l(
       'Immobilier, marchés financiers ou entreprise : où se construit réellement la richesse aujourd’hui ?',
@@ -199,7 +199,7 @@ const finance: RawItem[] = [
     moderator: 'Dr Constantin Fahom',
   },
   {
-    time: '18:00–18:30',
+    time: '18:00-18:30',
     title: l('Clôture officielle', 'Official Closing', 'Offizieller Abschluss'),
     desc: l(
       'Remerciements · Mots de clôture · Édition 2027 · Photo de groupe',

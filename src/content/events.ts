@@ -142,11 +142,11 @@ const eventsContent: Record<
     eyebrow: 'Editionen',
     archivesLink: 'Archive anzeigen',
     intro:
-      'Entdecken Sie die Editionen von Level Up in Germany – ihre Höhepunkte, Redner, prägenden Momente und die Vision jedes Events.',
+      'Entdecken Sie die Editionen von Level Up in Germany - ihre Höhepunkte, Redner, prägenden Momente und die Vision jedes Events.',
     introDedicated2025:
-      'Level Up in Germany 2025 – Rückblick auf die Mega-Konferenz: Programm, Galerie und Highlights.',
+      'Level Up in Germany 2025 - Rückblick auf die Mega-Konferenz: Programm, Galerie und Highlights.',
     introDedicated2026:
-      'Level Up in Germany 2026 – Rückblick auf die 2. Ausgabe in Frankfurt: Programm, Galerie und Highlights.',
+      'Level Up in Germany 2026 - Rückblick auf die 2. Ausgabe in Frankfurt: Programm, Galerie und Highlights.',
     tab2025: 'Level Up in Germany 2025',
     tab2026: 'Level Up in Germany 2026',
     backToEvents: '← Alle Editionen',
@@ -214,7 +214,7 @@ const eventsContent: Record<
       speakers: [],
       theme: '',
       tagline: 'Mega-Konferenz · Ausgabe 2026 · Frankfurt',
-      timeRange: '08h00 – 18h30',
+      timeRange: '08h00 - 18h30',
       showPrice: false,
       priceBlurred: true,
       price: '40 €',
@@ -239,11 +239,11 @@ const eventsContent: Record<
     eyebrow: 'Editions',
     archivesLink: 'Open archives',
     intro:
-      'Discover the editions of Level Up in Germany – their highlights, speakers, memorable moments and the vision behind each event.',
+      'Discover the editions of Level Up in Germany - their highlights, speakers, memorable moments and the vision behind each event.',
     introDedicated2025:
-      'Level Up in Germany 2025 – Mega conference recap: programme, gallery and highlights.',
+      'Level Up in Germany 2025 - Mega conference recap: programme, gallery and highlights.',
     introDedicated2026:
-      'Level Up in Germany 2026 – a look back at the 2nd edition in Frankfurt: programme, gallery and highlights.',
+      'Level Up in Germany 2026 - a look back at the 2nd edition in Frankfurt: programme, gallery and highlights.',
     tab2025: 'Level Up in Germany 2025',
     tab2026: 'Level Up in Germany 2026',
     backToEvents: '← All editions',
@@ -311,7 +311,7 @@ const eventsContent: Record<
       speakers: [],
       theme: '',
       tagline: 'Mega Conference · 2026 edition · Frankfurt',
-      timeRange: '08:00 – 18:30',
+      timeRange: '08:00 - 18:30',
       showPrice: false,
       priceBlurred: true,
       price: '40 €',
@@ -338,9 +338,9 @@ const eventsContent: Record<
     intro:
       'Découvrez les éditions de Level Up in Germany à travers leurs temps forts, leurs intervenants, leurs moments marquants et la vision portée par chaque événement.',
     introDedicated2025:
-      'Level Up in Germany 2025 – rétrospective de la méga-conférence : programme, galerie et temps forts.',
+      'Level Up in Germany 2025 - rétrospective de la méga-conférence : programme, galerie et temps forts.',
     introDedicated2026:
-      'Level Up in Germany 2026 – rétrospective de la 2e édition à Francfort : programme, galerie et temps forts.',
+      'Level Up in Germany 2026 - rétrospective de la 2e édition à Francfort : programme, galerie et temps forts.',
     tab2025: 'Level Up in Germany 2025',
     tab2026: 'Level Up in Germany 2026',
     backToEvents: '← Toutes les éditions',
@@ -408,7 +408,7 @@ const eventsContent: Record<
       speakers: [],
       theme: '',
       tagline: 'Méga-conférence · Édition 2026 · Francfort',
-      timeRange: '08h00 – 18h30',
+      timeRange: '08h00 - 18h30',
       showPrice: false,
       priceBlurred: true,
       price: '40 €',

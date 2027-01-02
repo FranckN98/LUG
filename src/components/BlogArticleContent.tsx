@@ -11,7 +11,7 @@ type Block =
   | { type: 'rule' };
 
 export function parseBlogMarkdown(source: string): { blocks: Block[]; headings: BlogHeading[] } {
-  const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const lines = source.replace(/\u2013/g, '-').replace(/\r\n?/g, '\n').split('\n');
   const blocks: Block[] = [];
   const headings: BlogHeading[] = [];
   const seenIds = new Map<string, number>();

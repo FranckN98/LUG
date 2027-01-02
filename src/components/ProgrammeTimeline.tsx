@@ -54,7 +54,7 @@ export function isDetailedProgramme(blocks: ProgrammeBlock[] | undefined): block
 }
 
 function splitTime(time: string): [string, string | undefined] {
-  const [start, end] = time.split('–');
+  const [start, end] = time.split('-');
   return [start!.trim(), end?.trim()];
 }
 
@@ -66,7 +66,7 @@ function blockSpan(block: ProgrammeBlock): string | null {
   const starts = items.map((i) => splitTime(i.time)[0]);
   const ends = items.map((i) => splitTime(i.time)[1]).filter((e): e is string => !!e);
   if (!starts.length || !ends.length) return null;
-  return `${starts.reduce((a, b) => (a < b ? a : b))}–${ends.reduce((a, b) => (a > b ? a : b))}`;
+  return `${starts.reduce((a, b) => (a < b ? a : b))}-${ends.reduce((a, b) => (a > b ? a : b))}`;
 }
 
 function DeBadge({ locale, className = '' }: { locale: Locale; className?: string }) {
@@ -112,7 +112,7 @@ function Timeline({ items, locale }: { items: ProgrammeItem[]; locale: Locale })
           <li key={i} className={`flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-5 ${isBreak ? 'bg-gray-50/80' : ''}`}>
             <p className="shrink-0 text-xs tabular-nums sm:w-24 sm:pt-0.5">
               <span className="text-sm font-bold text-primary">{start}</span>
-              {end && <span className="font-medium text-gray-400"> – {end}</span>}
+              {end && <span className="font-medium text-gray-400"> - {end}</span>}
             </p>
             <div className="min-w-0 flex-1">
               <SessionBody item={item} locale={locale} />
