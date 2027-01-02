@@ -163,7 +163,7 @@ export function BlogImpactExplorer({ locale, posts, labels }: Props) {
                   className={`w-full min-w-0 max-w-full overflow-hidden rounded-[1.65rem] border bg-white shadow-[0_12px_34px_rgba(39,31,25,0.07)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_48px_rgba(39,31,25,0.12)] ${index === 0 ? 'border-[#d7b673]/70 ring-1 ring-[#d7b673]/20' : 'border-[#e8e1d7]'}`}
                 >
                   <header className="flex w-full min-w-0 items-center gap-2 px-3 pb-2 pt-3 sm:gap-3 sm:px-5 sm:pb-3 sm:pt-5 xl:px-6">
-                    <Image src="/icon.png" alt="Level Up in Germany" width={40} height={40} className="h-8 w-8 shrink-0 rounded-full bg-white object-cover shadow-sm sm:h-10 sm:w-10" />
+                    <Image src="/icon.png" alt="Level Up in Germany" width={40} height={40} className="h-8 w-8 shrink-0 rounded-full bg-white p-1.5 object-contain shadow-sm sm:h-10 sm:w-10 sm:p-2" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-[#271f19] sm:text-sm">{post.author}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[0.62rem] text-[#81766b] sm:gap-x-2 sm:text-xs">
