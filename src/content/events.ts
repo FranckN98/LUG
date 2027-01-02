@@ -57,9 +57,16 @@ export type EventData = {
   gallery: string[];
   galleryIntro?: string;
   exhibitorCount?: number;
+  participantCount?: number;
+  speakerCount?: number;
   videos: { id: string; title: string }[];
   /** Lien public vers le PDF du livre (1re éd.) — fichier dans public/downloads/ */
   firstEditionBookUrl?: string;
+};
+
+export const EVENT_EDITION_KPIS: Record<EventEdition, Pick<EventData, 'exhibitorCount' | 'participantCount' | 'speakerCount'>> = {
+  '2025': { exhibitorCount: 7, participantCount: 130, speakerCount: 17 },
+  '2026': { exhibitorCount: 28, participantCount: 250, speakerCount: 19 },
 };
 
 const gallery2025 = [...EVENT_2025_GALLERY_PATHS];
@@ -129,6 +136,8 @@ const eventsContent: Record<
       price: string;
       audience: string;
       exhibitors: string;
+      participants: string;
+      speakersKpi: string;
       galleryPrev: string;
       galleryNext: string;
       /** Placeholders: {current}, {total} (1-based page numbers) */
@@ -190,6 +199,8 @@ const eventsContent: Record<
       price: 'Teilnahme',
       audience: 'Zielgruppe',
       exhibitors: 'Aussteller',
+      participants: 'Teilnehmende',
+      speakersKpi: 'Speaker',
       galleryPrev: 'Zurück',
       galleryNext: 'Weiter',
       galleryPageInfo: 'Seite {current} von {total}',
@@ -221,7 +232,7 @@ const eventsContent: Record<
       priceBlurred: true,
       price: '40 €',
       audience: 'Studierende / Azubis · Berufstätige · Neuankömmlinge',
-      exhibitorCount: 40,
+      exhibitorCount: 28,
       heroBackgroundImage: '/events/2026/mega-hero-banner.png',
       venue: {
         name: 'Frankfurt am Main',
@@ -288,6 +299,8 @@ const eventsContent: Record<
       price: 'Ticket',
       audience: 'Who it’s for',
       exhibitors: 'Exhibitors',
+      participants: 'Participants',
+      speakersKpi: 'Speakers',
       galleryPrev: 'Previous',
       galleryNext: 'Next',
       galleryPageInfo: 'Page {current} of {total}',
@@ -320,7 +333,7 @@ const eventsContent: Record<
       price: '40 €',
       audience: 'Students / apprentices · Workers · Newcomers',
       heroBackgroundImage: '/events/2026/mega-hero-banner.png',
-      exhibitorCount: 40,
+      exhibitorCount: 28,
       venue: {
         name: 'Frankfurt am Main',
         address: 'Am Flughafen 12 · 60549 Frankfurt am Main',
@@ -386,6 +399,8 @@ const eventsContent: Record<
       price: 'Participation',
       audience: 'Public',
       exhibitors: 'Exposants',
+      participants: 'Participants',
+      speakersKpi: 'Intervenants',
       galleryPrev: 'Précédent',
       galleryNext: 'Suivant',
       galleryPageInfo: 'Page {current} sur {total}',
@@ -418,7 +433,7 @@ const eventsContent: Record<
       price: '40 €',
       audience: 'Étudiants / Azubi · Travailleurs · Nouveaux arrivants',
       heroBackgroundImage: '/events/2026/mega-hero-banner.png',
-      exhibitorCount: 40,
+      exhibitorCount: 28,
       venue: {
         name: 'Francfort-sur-le-Main',
         address: 'Am Flughafen 12 · 60549 Francfort-sur-le-Main',

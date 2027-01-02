@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Locale } from '@/i18n/config';
-import { eventsCopy, withOfficialProgramme } from '@/content/events';
+import { EVENT_EDITION_KPIS, eventsCopy, withOfficialProgramme } from '@/content/events';
 import type { EventData, EventEdition } from '@/content/events';
 import { ImageLightbox } from '@/components/ImageLightbox';
 import { EventPdfDownloadCta } from '@/components/EventPdfDownloadCta';
@@ -41,37 +41,32 @@ function IconClock({ className = 'h-5 w-5 shrink-0' }: { className?: string }) {
 function EventHero({ data, t, showPricing = true, showBookDownload = false }: { data: EventData; t: (typeof eventsCopy)[Locale]; showPricing?: boolean; showBookDownload?: boolean }) {
   if (!data.tagline && !data.theme) return null;
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-[#2a1212] via-primary to-[#4a1515] text-white shadow-xl shadow-primary/20 ${showBookDownload ? 'p-4 sm:p-5' : 'p-6 sm:p-8'}`}>
+    <div className={`relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-[#2a1212] via-primary to-[#4a1515] text-white shadow-xl shadow-primary/20 ${showBookDownload ? 'p-3 sm:p-4' : 'p-6 sm:p-8'}`}>
       <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <div className={`relative grid gap-4 ${showBookDownload && data.firstEditionBookUrl ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,0.85fr)] md:items-center' : ''}`}>
+      <div className={`relative grid gap-3 ${showBookDownload && data.firstEditionBookUrl ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,0.85fr)] md:items-center' : ''}`}>
         <div className="min-w-0">
         {data.theme && (
-          <p className="text-lg sm:text-xl font-semibold tracking-tight text-white drop-shadow-sm">
+          <p className={`${showBookDownload ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'} font-semibold tracking-tight text-white drop-shadow-sm`}>
             {data.theme}
           </p>
         )}
         {data.tagline && (
-          <p className={`text-xs font-semibold uppercase tracking-[0.2em] text-accent-light/95 ${data.theme ? 'mt-2' : ''}`}>
+          <p className={`text-[0.65rem] font-semibold uppercase ${showBookDownload ? 'tracking-[0.15em]' : 'tracking-[0.2em]'} text-accent-light/95 ${data.theme ? 'mt-1.5' : ''}`}>
             {data.tagline}
           </p>
         )}
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className={`flex flex-wrap ${showBookDownload ? 'mt-3 gap-2' : 'mt-4 gap-3'}`}>
           {data.date && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-medium backdrop-blur-sm">
+            <span className={`inline-flex items-center gap-1.5 rounded-full bg-white/15 ${showBookDownload ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-sm'} font-medium backdrop-blur-sm`}>
               <IconCalendar />
               {data.date}
             </span>
           )}
           {data.timeRange && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-medium backdrop-blur-sm">
+            <span className={`inline-flex items-center gap-1.5 rounded-full bg-white/15 ${showBookDownload ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-sm'} font-medium backdrop-blur-sm`}>
               <IconClock />
               {data.timeRange}
-            </span>
-          )}
-          {data.exhibitorCount !== undefined && (
-            <span className="inline-flex items-center rounded-full bg-accent px-4 py-2 text-sm font-bold text-brand-dark">
-              {data.exhibitorCount} {t.sections.exhibitors}
             </span>
           )}
           {showPricing && data.price && data.showPrice !== false && !data.priceBlurred && (
@@ -94,22 +89,41 @@ function EventHero({ data, t, showPricing = true, showBookDownload = false }: { 
             </span>
           )}
         </div>
+        {(data.exhibitorCount !== undefined || data.participantCount !== undefined || data.speakerCount !== undefined) && (
+          <div className={`flex flex-wrap ${showBookDownload ? 'mt-2 gap-1.5' : 'mt-3 gap-2'}`}>
+            {data.exhibitorCount !== undefined && (
+              <span className={`inline-flex items-center rounded-full bg-accent ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-brand-dark`}>
+                {data.exhibitorCount} {t.sections.exhibitors}
+              </span>
+            )}
+            {data.participantCount !== undefined && (
+              <span className={`inline-flex items-center rounded-full bg-accent ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-brand-dark`}>
+                {data.participantCount} {t.sections.participants}
+              </span>
+            )}
+            {data.speakerCount !== undefined && (
+              <span className={`inline-flex items-center rounded-full bg-accent ${showBookDownload ? 'px-2 py-1 text-[0.68rem] sm:px-2.5 sm:text-xs' : 'px-3 py-1.5 text-xs sm:text-sm'} font-bold text-brand-dark`}>
+                {data.speakerCount} {t.sections.speakersKpi}
+              </span>
+            )}
+          </div>
+        )}
         {data.audience && (
-          <p className="mt-4 text-sm text-white/85 max-w-2xl leading-relaxed">
+          <p className={`${showBookDownload ? 'mt-2 text-xs' : 'mt-4 text-sm'} max-w-2xl leading-relaxed text-white/85`}>
             <span className="font-semibold text-accent-light/95">{t.sections.audience}: </span>
             {data.audience}
           </p>
         )}
         </div>
         {showBookDownload && data.firstEditionBookUrl && (
-          <div className="flex min-w-0 items-center gap-3 border-t border-white/15 pt-4 sm:gap-4 md:border-l md:border-t-0 md:pl-4 md:pt-0">
+          <div className="flex min-w-0 items-center gap-3 border-t border-white/15 pt-3 sm:gap-4 md:border-l md:border-t-0 md:pl-4 md:pt-0">
             <Image
               src="/events/2025/levelup-book-2025.png"
               alt={t.downloadBookTitle}
               width={2360}
               height={1509}
-              sizes="(max-width: 640px) 112px, 128px"
-              className="h-auto w-28 shrink-0 rounded-lg object-cover shadow-lg sm:w-32"
+              sizes="(max-width: 640px) 96px, 128px"
+              className="h-auto w-24 shrink-0 rounded-lg object-cover shadow-lg sm:w-32"
             />
             <div className="min-w-0">
               <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-accent-light">{t.bookSpotlightEyebrow}</p>
@@ -118,7 +132,7 @@ function EventHero({ data, t, showPricing = true, showBookDownload = false }: { 
                 href={data.firstEditionBookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex max-w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-bold leading-snug text-brand-dark shadow-lg transition hover:bg-accent-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
+                className="mt-2 inline-flex max-w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 py-1.5 text-[0.68rem] font-bold leading-snug text-brand-dark shadow-lg transition hover:bg-accent-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:py-2 sm:text-xs"
               >
                 <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
@@ -582,6 +596,7 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
       event2025Data ? base.gallery : apiGallery2025 && apiGallery2025.length > 0 ? apiGallery2025 : fromProps;
     return {
       ...base,
+      ...EVENT_EDITION_KPIS['2025'],
       gallery,
       firstEditionBookUrl: 'https://www.levelupingermany.com/ebook.pdf',
     };
@@ -592,7 +607,7 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
     const fromProps = mergeGallery(gallery2026FromDisk, base.gallery);
     const gallery =
       event2026Data ? base.gallery : apiGallery2026 && apiGallery2026.length > 0 ? apiGallery2026 : fromProps;
-    return { ...base, gallery };
+    return { ...base, ...EVENT_EDITION_KPIS['2026'], gallery };
   }, [locale, gallery2026FromDisk, apiGallery2026, event2026Data]);
 
   const isEmpty2026 =
