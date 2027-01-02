@@ -288,16 +288,17 @@ export function EditionContent({
         name: speaker.name,
         role: speaker.role,
         complement: speaker.domain || undefined,
-        photoPositionX: 50,
-        photoPositionY: 50,
+        image: speaker.image,
+        photoPositionX: speaker.photoPositionX ?? 50,
+        photoPositionY: speaker.photoPositionY ?? 50,
       }));
   const moderatorProfiles = getEditionModeratorProfiles(edition, locale, data.speakers);
   const jumpLinks = [
-    data.speakers.length > 0 && { id: 'speakers', label: locale === 'fr' ? 'Intervenants' : locale === 'de' ? 'Speaker' : 'Speakers' },
-    showProgramme && { id: 'programme', label: t.sections.programme },
-    showMetaRow && { id: 'infos', label: `${t.sections.date} · ${t.sections.venue}` },
-    data.gallery.length > 0 && { id: 'gallery', label: t.sections.gallery },
-    data.firstEditionBookUrl && { id: edition === '2025' ? '2025-ebook' : 'ebook', label: locale === 'fr' ? 'Livre' : locale === 'de' ? 'Buch' : 'Book' },
+    data.speakers.length > 0 && { id: `${edition}-speakers`, label: locale === 'fr' ? 'Intervenants' : locale === 'de' ? 'Speaker' : 'Speakers' },
+    showProgramme && { id: `${edition}-programme`, label: t.sections.programme },
+    showMetaRow && { id: `${edition}-infos`, label: `${t.sections.date} · ${t.sections.venue}` },
+    data.gallery.length > 0 && { id: `${edition}-gallery`, label: t.sections.gallery },
+    data.firstEditionBookUrl && { id: `${edition}-ebook`, label: locale === 'fr' ? 'Livre' : locale === 'de' ? 'Buch' : 'Book' },
   ].filter((l): l is { id: string; label: string } => !!l);
 
   return (
@@ -309,13 +310,26 @@ export function EditionContent({
           {jumpLinks.map((l) => (
             <a
               key={l.id}
-              href={`#${edition}-${l.id}`}
+              href={`#${l.id}`}
               className="shrink-0 rounded-full border border-primary/20 bg-white px-4 py-2 text-sm font-semibold text-primary shadow-sm transition hover:border-accent hover:bg-accent/5"
             >
               {l.label}
             </a>
           ))}
         </nav>
+      )}
+
+      {edition === '2025' && data.firstEditionBookUrl && (
+        <div className="relative -mt-2 rounded-[2rem] bg-gradient-to-br from-accent/15 via-white to-primary/[0.06] p-1.5 shadow-lg shadow-primary/10 ring-1 ring-accent/25 sm:p-2">
+          <EventPdfDownloadCta
+            anchorId={`${edition}-ebook`}
+            pdfPath={data.firstEditionBookUrl}
+            eyebrow={t.bookSpotlightEyebrow}
+            title={t.downloadBookTitle}
+            subtitle={t.downloadBookSubtitle}
+            actionLabel={t.downloadBookAction}
+          />
+        </div>
       )}
 
       {data.highlights && data.highlights.length > 0 && (
@@ -357,34 +371,7 @@ export function EditionContent({
             </div>
           )}
 
-          {hasBlocks && isDetailedProgramme(data.programmeBlocks) && (
-            <ProgrammeTimeline blocks={data.programmeBlocks} locale={locale} />
-          )}
-          {hasBlocks &&
-            !isDetailedProgramme(data.programmeBlocks) &&
-            data.programmeBlocks!.map((block, bi) => (
-              <div key={bi} className={bi > 0 ? 'mt-10' : ''}>
-                <h4 className="text-sm font-bold uppercase tracking-wider text-accent mb-4 pl-1 border-l-4 border-accent pl-3">
-                  {block.heading}
-                </h4>
-                <div className="relative">
-                  <div className="absolute left-3 top-0 bottom-0 w-px bg-gradient-to-b from-accent/40 via-primary/30 to-transparent" />
-                  <ul className="space-y-3">
-                    {block.items.map((item, i) => (
-                      <li key={i} className="flex gap-4 pl-10 relative">
-                        <span className="absolute left-0 top-1 flex min-w-[3.25rem] justify-center rounded-lg bg-primary/10 px-2 py-1 text-xs font-bold text-primary">
-                          {item.time}
-                        </span>
-                        <div className="rounded-xl border border-gray-100 bg-white/90 px-4 py-3 shadow-sm flex-1">
-                          <p className="font-medium text-brand-dark">{item.title}</p>
-                          {item.desc && <p className="mt-1 text-sm text-gray-600 leading-relaxed">{item.desc}</p>}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
+          {hasBlocks && <ProgrammeTimeline blocks={data.programmeBlocks!} locale={locale} />}
           {!hasBlocks && hasFlat && (
             <div className="relative">
               <div className="absolute left-3 top-0 bottom-0 w-px bg-gradient-to-b from-accent/40 via-primary/30 to-transparent" />
@@ -469,22 +456,6 @@ export function EditionContent({
         </div>
       )}
 
-      {data.partners && data.partners.length > 0 && (
-        <section>
-          <h3 className="text-lg font-semibold text-primary mb-4">{t.sections.partners}</h3>
-          <div className="flex flex-wrap gap-2">
-            {data.partners.map((p) => (
-              <span
-                key={p}
-                className="inline-flex items-center rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-accent/40 hover:bg-accent/5"
-              >
-                {p}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-
       {data.gallery.length > 0 && (
         <section id={`${edition}-gallery`} className="scroll-mt-28">
           <h3 className="text-lg font-semibold text-primary mb-2">{t.sections.gallery}</h3>
@@ -526,10 +497,11 @@ export function EditionContent({
         </section>
       )}
 
-      {data.firstEditionBookUrl && (
+      {data.firstEditionBookUrl && edition !== '2025' && (
         <EventPdfDownloadCta
-          anchorId={edition === '2026' ? 'ebook' : `${edition}-ebook`}
+          anchorId={`${edition}-ebook`}
           pdfPath={data.firstEditionBookUrl}
+          eyebrow={t.bookSpotlightEyebrow}
           title={t.downloadBookTitle}
           subtitle={t.downloadBookSubtitle}
           actionLabel={t.downloadBookAction}

@@ -217,14 +217,13 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
 
           <RevealOnScroll delayMs={80}>
             <div className="max-w-3xl">
-              <p className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-white leading-snug text-balance">
-                {t.visionLead}
-                <span className="text-accent">{t.visionEmphasisOne}</span>
-                {t.visionMiddle}
-                <span className="text-accent">{t.visionEmphasisTwo}</span>
-                {t.visionEnding}
+              <p className="font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl md:text-4xl">
+                “{t.visionStatement}”
               </p>
               <div className="mt-8 h-px bg-gradient-to-r from-accent/60 via-primary/40 to-transparent" />
+              <p className="mt-6 text-lg font-bold italic tracking-wide text-accent sm:text-xl">
+                {t.visionTagline}
+              </p>
             </div>
           </RevealOnScroll>
         </div>

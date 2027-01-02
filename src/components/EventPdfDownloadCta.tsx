@@ -27,12 +27,13 @@ function toDownloadUrl(pdfPath: string): string {
 type Props = {
   anchorId: string;
   pdfPath: string;
+  eyebrow?: string;
   title: string;
   subtitle: string;
   actionLabel: string;
 };
 
-export function EventPdfDownloadCta({ anchorId, pdfPath, title, subtitle, actionLabel }: Props) {
+export function EventPdfDownloadCta({ anchorId, pdfPath, eyebrow, title, subtitle, actionLabel }: Props) {
   return (
     <section
       id={anchorId}
@@ -53,6 +54,7 @@ export function EventPdfDownloadCta({ anchorId, pdfPath, title, subtitle, action
               <IconBookSmartDownload className="relative h-9 w-9 text-white drop-shadow-md" />
             </span>
             <div className="min-w-0">
+              {eyebrow && <p className="mb-1 text-[0.65rem] font-bold uppercase tracking-[0.22em] text-accent-light">{eyebrow}</p>}
               <p className="text-lg font-bold tracking-tight text-white sm:text-xl">{title}</p>
               <p className="mt-1 text-sm text-white/75">{subtitle}</p>
             </div>

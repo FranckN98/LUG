@@ -100,6 +100,7 @@ const eventsContent: Record<
     downloadBookTitle: string;
     downloadBookSubtitle: string;
     downloadBookAction: string;
+    bookSpotlightEyebrow: string;
     /** Modal PDF / newsletter (gated download) */
     pdfModalTitle: string;
     pdfModalIntro: string;
@@ -156,6 +157,7 @@ const eventsContent: Record<
     downloadBookTitle: 'Buch der 1. Ausgabe herunterladen',
     downloadBookSubtitle: 'Das digitale Buch mit Rückblick, Höhepunkten und Impulsen der ersten Ausgabe.',
     downloadBookAction: 'Buch jetzt herunterladen',
+    bookSpotlightEyebrow: 'Das offizielle Buch der ersten Ausgabe',
     pdfModalTitle: 'PDF per E-Mail erhalten',
     pdfModalIntro:
       'Geben Sie Ihre E-Mail ein. Sie erhalten den Download-Link und können das PDF sofort öffnen.',
@@ -253,6 +255,7 @@ const eventsContent: Record<
     downloadBookTitle: 'Download the 1st edition book',
     downloadBookSubtitle: 'Explore the digital book with the first edition’s recap, highlights and key takeaways.',
     downloadBookAction: 'Download the book',
+    bookSpotlightEyebrow: 'The official first-edition book',
     pdfModalTitle: 'Get the PDF by email',
     pdfModalIntro:
       'Enter your email address. We will send you the download link and open the PDF in a new tab.',
@@ -350,6 +353,7 @@ const eventsContent: Record<
     downloadBookTitle: 'Télécharger le livre de la 1re édition',
     downloadBookSubtitle: 'Retrouvez le bilan, les temps forts et les idées marquantes de cette première édition.',
     downloadBookAction: 'Télécharger le livre',
+    bookSpotlightEyebrow: 'Le livre officiel de la première édition',
     pdfModalTitle: 'Recevoir le PDF par e-mail',
     pdfModalIntro:
       'Indiquez votre adresse e-mail. Nous vous enverrons le lien de téléchargement et ouvrirons le PDF dans un nouvel onglet.',

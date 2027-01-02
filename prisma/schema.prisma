@@ -486,6 +486,8 @@ model WhoWeAreContent {
   visionMiddle       String   @map("vision_middle")
   visionEmphasisTwo  String   @map("vision_emphasis_two")
   visionEnding       String   @map("vision_ending")
+  visionStatement    String   @default("") @map("vision_statement")
+  visionTagline      String   @default("") @map("vision_tagline")
   ctaEyebrow         String   @map("cta_eyebrow")
   ctaHeading         String   @map("cta_heading")
   ctaContactLabel    String   @map("cta_contact_label")

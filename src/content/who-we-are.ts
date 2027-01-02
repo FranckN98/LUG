@@ -15,11 +15,14 @@ export type WhoWeArePageCopy = {
   storyRightFirst: string;
   storyRightSecond: string;
   visionHeading: string;
+  /** Legacy fields kept for compatibility with existing database rows. */
   visionLead: string;
   visionEmphasisOne: string;
   visionMiddle: string;
   visionEmphasisTwo: string;
   visionEnding: string;
+  visionStatement: string;
+  visionTagline: string;
   ctaEyebrow: string;
   ctaHeading: string;
   ctaContactLabel: string;
@@ -47,6 +50,8 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     visionMiddle: ', und denen, die gerade ankommen. Damit Erfahrung weitergeht, Fehler kleiner werden und ',
     visionEmphasisTwo: 'Chancen erreichbar',
     visionEnding: ' bleiben.',
+    visionStatement: 'Unsere Vision ist eine Gemeinschaft in Deutschland, in der sich wahrer Erfolg an den Chancen misst, die wir schaffen, an den Menschen, denen wir ermöglichen, uns zu übertreffen, und an den Generationen, die sie inspirieren, noch weiterzugehen.',
+    visionTagline: 'Großer Erfolg schafft große Nachfolgerinnen und Nachfolger.',
     ctaEyebrow: 'Kontakt',
     ctaHeading: 'Treten Sie mit uns in Kontakt',
     ctaContactLabel: 'Kontakt',
@@ -72,6 +77,8 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     visionMiddle: ' and people who are just arriving. So that experience gets passed on, mistakes get smaller, and ',
     visionEmphasisTwo: 'opportunities stay within reach',
     visionEnding: '.',
+    visionStatement: 'Our vision is to build a community in Germany where the true measure of our success lies in the opportunities we create, the people we empower to surpass us, and the generations they inspire to go even further.',
+    visionTagline: 'Great success creates great successors.',
     ctaEyebrow: 'Get in touch',
     ctaHeading: 'Reach out to us',
     ctaContactLabel: 'Contact',
@@ -97,6 +104,8 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     visionMiddle: ' et ceux qui arrivent. Pour que l\'expérience se partage, que les erreurs coûtent moins cher et que les ',
     visionEmphasisTwo: 'opportunités restent accessibles',
     visionEnding: '.',
+    visionStatement: 'Notre vision est de bâtir en Allemagne une communauté où la véritable mesure de notre réussite se trouve dans les possibilités que nous créons, les personnes que nous accompagnons pour qu’elles nous dépassent et les générations qu’elles inspirent à aller encore plus loin.',
+    visionTagline: 'Les grandes réussites créent de grands successeurs.',
     ctaEyebrow: 'Contact',
     ctaHeading: 'Entrez en contact avec nous',
     ctaContactLabel: 'Contact',

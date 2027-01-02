@@ -24,6 +24,8 @@ const CONTENT_FIELDS = [
   'visionMiddle',
   'visionEmphasisTwo',
   'visionEnding',
+  'visionStatement',
+  'visionTagline',
   'ctaEyebrow',
   'ctaHeading',
   'ctaContactLabel',
