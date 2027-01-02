@@ -11,6 +11,7 @@ import { EventPdfDownloadCta } from '@/components/EventPdfDownloadCta';
 import { ProgrammeTimeline, isDetailedProgramme } from '@/components/ProgrammeTimeline';
 import { getEditionModeratorProfiles, getEditionSpeakerProfiles } from '@/content/speaker-roster';
 import { SpeakerShowcase } from '@/components/SpeakerShowcase';
+import { EventEditionTimeline } from '@/components/EventEditionTimeline';
 
 function IconCalendar() {
   return (
@@ -40,10 +41,10 @@ function IconClock({ className = 'h-5 w-5 shrink-0' }: { className?: string }) {
 function EventHero({ data, t, showPricing = true, showBookDownload = false }: { data: EventData; t: (typeof eventsCopy)[Locale]; showPricing?: boolean; showBookDownload?: boolean }) {
   if (!data.tagline && !data.theme) return null;
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-[#2a1212] via-primary to-[#4a1515] p-6 sm:p-8 text-white shadow-xl shadow-primary/20">
+    <div className={`relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-[#2a1212] via-primary to-[#4a1515] text-white shadow-xl shadow-primary/20 ${showBookDownload ? 'p-4 sm:p-5' : 'p-6 sm:p-8'}`}>
       <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <div className={`relative grid gap-6 ${showBookDownload && data.firstEditionBookUrl ? 'md:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)] md:items-center' : ''}`}>
+      <div className={`relative grid gap-4 ${showBookDownload && data.firstEditionBookUrl ? 'md:grid-cols-[minmax(0,1fr)_minmax(18rem,0.85fr)] md:items-center' : ''}`}>
         <div className="min-w-0">
         {data.theme && (
           <p className="text-lg sm:text-xl font-semibold tracking-tight text-white drop-shadow-sm">
@@ -101,24 +102,23 @@ function EventHero({ data, t, showPricing = true, showBookDownload = false }: { 
         )}
         </div>
         {showBookDownload && data.firstEditionBookUrl && (
-          <div className="flex min-w-0 flex-col gap-4 border-t border-white/15 pt-5 sm:flex-row sm:items-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
+          <div className="flex min-w-0 items-center gap-3 border-t border-white/15 pt-4 sm:gap-4 md:border-l md:border-t-0 md:pl-4 md:pt-0">
             <Image
               src="/events/2025/levelup-book-2025.png"
               alt={t.downloadBookTitle}
               width={2360}
               height={1509}
-              sizes="(max-width: 640px) 100vw, 240px"
-              className="h-auto w-full max-w-[15rem] rounded-lg object-cover shadow-lg sm:w-40 sm:shrink-0"
+              sizes="(max-width: 640px) 112px, 128px"
+              className="h-auto w-28 shrink-0 rounded-lg object-cover shadow-lg sm:w-32"
             />
             <div className="min-w-0">
-              <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-accent-light">{t.bookSpotlightEyebrow}</p>
-              <p className="mt-1 text-base font-bold text-white">{t.downloadBookTitle}</p>
-              <p className="mt-1 text-sm leading-relaxed text-white/75">{t.downloadBookSubtitle}</p>
+              <p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-accent-light">{t.bookSpotlightEyebrow}</p>
+              <p className="mt-1 text-sm font-bold leading-snug text-white">{t.downloadBookTitle}</p>
               <a
                 href={data.firstEditionBookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-brand-dark shadow-lg transition hover:bg-accent-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="mt-2 inline-flex max-w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-bold leading-snug text-brand-dark shadow-lg transition hover:bg-accent-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
               >
                 <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
@@ -536,6 +536,7 @@ type Props = {
   gallery2025FromDisk?: string[];
   gallery2026FromDisk?: string[];
   focusEdition?: EventEdition;
+  initialEdition?: EventEdition;
   event2025Data?: EventData;
   event2026Data?: EventData;
 };
@@ -545,8 +546,8 @@ function mergeGallery(disk: string[] | undefined, fallback: string[]): string[] 
   return fallback;
 }
 
-export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, focusEdition, event2025Data, event2026Data }: Props) {
-  const [tabActive, setTabActive] = useState<EventEdition>('2026');
+export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, focusEdition, initialEdition = '2026', event2025Data, event2026Data }: Props) {
+  const [tabActive, setTabActive] = useState<EventEdition>(initialEdition);
   const active = focusEdition ?? tabActive;
   const [apiGallery2025, setApiGallery2025] = useState<string[] | null>(null);
   const [apiGallery2026, setApiGallery2026] = useState<string[] | null>(null);
@@ -601,33 +602,17 @@ export function EventsTabs({ locale, gallery2025FromDisk, gallery2026FromDisk, f
     !data2026.speakers?.length &&
     !data2026.tagline;
 
+  function selectEdition(edition: EventEdition) {
+    setTabActive(edition);
+    const url = new URL(window.location.href);
+    url.searchParams.set('edition', edition);
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }
+
   return (
     <div className="space-y-8">
       {!focusEdition && (
-        <div
-          role="tablist"
-          aria-label={t.title}
-          className="flex flex-col sm:flex-row gap-2 mb-2"
-        >
-          {(['2026', '2025'] as EventEdition[]).map((ed) => (
-            <button
-              key={ed}
-              type="button"
-              role="tab"
-              aria-selected={active === ed}
-              aria-controls={`panel-${ed}`}
-              id={`tab-${ed}`}
-              onClick={() => setTabActive(ed)}
-              className={`flex-1 relative rounded-2xl px-6 py-4 font-semibold text-sm sm:text-base text-center transition-all duration-300 border ${
-                active === ed
-                  ? 'bg-gradient-to-br from-primary via-primary to-primary-dark text-white border-primary shadow-lg shadow-primary/20'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-primary/30 hover:text-primary hover:bg-gray-50'
-              }`}
-            >
-              {ed === '2026' ? t.tab2026 : t.tab2025}
-            </button>
-          ))}
-        </div>
+        <EventEditionTimeline locale={locale} selectedEdition={active} onSelect={selectEdition} />
       )}
 
       <div className="min-h-[320px]">

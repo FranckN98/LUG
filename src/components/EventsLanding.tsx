@@ -13,9 +13,10 @@ export const dynamic = 'force-dynamic';
 type Props = {
   locale: Locale;
   focusEdition?: EventEdition;
+  initialEdition?: EventEdition;
 };
 
-export async function EventsLanding({ locale, focusEdition }: Props) {
+export async function EventsLanding({ locale, focusEdition, initialEdition }: Props) {
   const t = eventsCopy[locale];
   const base = `/${locale}`;
   const gallery2025FromDisk = getPublicEventGallery('2025');
@@ -77,6 +78,7 @@ export async function EventsLanding({ locale, focusEdition }: Props) {
             gallery2025FromDisk={gallery2025FromDisk}
             gallery2026FromDisk={gallery2026FromDisk}
             focusEdition={focusEdition}
+            initialEdition={initialEdition}
             event2025Data={event2025 ? mapEventToEventData(event2025, locale) : undefined}
             event2026Data={event2026 ? mapEventToEventData(event2026, locale) : undefined}
           />

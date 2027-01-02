@@ -240,6 +240,172 @@ body.paper-texture::after {
   }
 }
 
+/* Ascending edition selector for the Events page */
+.event-edition-timeline {
+  --edition-red: #8e171b;
+  --edition-orange: #e99a19;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 166px;
+  margin: 0 0 0.5rem;
+}
+
+.event-edition-timeline__track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.event-edition-timeline__step {
+  position: absolute;
+  top: var(--step-y);
+  left: var(--step-x);
+  display: grid;
+  width: min(30%, 220px);
+  height: 105px;
+  grid-template-rows: 40px 24px 33px;
+  justify-items: center;
+  align-items: center;
+  transform: translate(-50%, -52px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #321e1c;
+  text-align: center;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.event-edition-timeline__step[data-year='2025'] { --step-x: 16.7%; --step-y: 62.65%; }
+.event-edition-timeline__step[data-year='2026'] { --step-x: 50%; --step-y: 49.4%; }
+.event-edition-timeline__step[data-year='2027'] { --step-x: 83.3%; --step-y: 34.94%; }
+
+.event-edition-timeline__step:focus-visible {
+  border-radius: 0.75rem;
+  outline: 2px solid var(--edition-red);
+  outline-offset: 3px;
+}
+
+.event-edition-timeline__step:disabled {
+  color: #948f8c;
+  cursor: not-allowed;
+}
+
+.event-edition-timeline__year {
+  color: inherit;
+  font-size: clamp(1.45rem, 3vw, 2.375rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+.event-edition-timeline__point {
+  position: relative;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 2px solid #aa5a49;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px #fff;
+  transition: box-shadow 250ms ease, border-color 250ms ease, background 250ms ease;
+}
+
+.event-edition-timeline__point::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a14d42;
+  content: '';
+}
+
+.event-edition-timeline__step[aria-selected='true'] .event-edition-timeline__year,
+.event-edition-timeline__step[aria-selected='true'] .event-edition-timeline__caption {
+  color: var(--edition-red);
+}
+
+.event-edition-timeline__step[aria-selected='true'] .event-edition-timeline__year {
+  transform: scale(1.09);
+}
+
+.event-edition-timeline__step[aria-selected='true'] .event-edition-timeline__point {
+  border-color: var(--edition-red);
+  background: var(--edition-red);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px #e99a1955, 0 0 18px #9d292340;
+}
+
+.event-edition-timeline__step[aria-selected='true'] .event-edition-timeline__point::after {
+  width: 9px;
+  height: 9px;
+  background: #ffbf55;
+}
+
+.event-edition-timeline__step:disabled .event-edition-timeline__point {
+  border: 2px dashed #c9c4c0;
+}
+
+.event-edition-timeline__step:disabled .event-edition-timeline__point::after {
+  width: 7px;
+  height: 7px;
+  background: #d3ceca;
+}
+
+.event-edition-timeline__caption {
+  max-width: 100%;
+  color: #7c7976;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: color 200ms ease;
+}
+
+.event-edition-timeline__step:hover:not(:disabled) .event-edition-timeline__year {
+  transform: translateY(-3px);
+}
+
+.event-edition-timeline__step:hover:not(:disabled) .event-edition-timeline__point {
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px #e99a1955;
+}
+
+@media (max-width: 550px) {
+  .event-edition-timeline {
+    height: 142px;
+    margin-bottom: 0.25rem;
+  }
+
+  .event-edition-timeline__step {
+    width: 32%;
+    height: 88px;
+    grid-template-rows: 32px 22px 26px;
+    transform: translate(-50%, -43px);
+  }
+
+  .event-edition-timeline__step[data-year='2025'] { --step-y: 76.1%; }
+  .event-edition-timeline__step[data-year='2026'] { --step-y: 57.8%; }
+  .event-edition-timeline__step[data-year='2027'] { --step-y: 49.6%; }
+
+  .event-edition-timeline__year { font-size: 1.6875rem; }
+  .event-edition-timeline__point { width: 20px; height: 20px; }
+  .event-edition-timeline__caption { font-size: 0.6875rem; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-edition-timeline__step,
+  .event-edition-timeline__year,
+  .event-edition-timeline__point,
+  .event-edition-timeline__caption {
+    transition: none;
+  }
+}
+
 /* Hero slider: rendu moderne + filtre couleur cinématique */
 .hero-slider-bg {
   background-size: cover;

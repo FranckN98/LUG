@@ -11,9 +11,10 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   return generateMetadataForPath(props.params, '/events');
 }
 
-export default async function EventsPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function EventsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams?: Promise<{ edition?: string }> }) {
+  const [{ locale }, query] = await Promise.all([params, searchParams ?? Promise.resolve<{ edition?: string }>({})]);
   const loc = (locale === 'de' || locale === 'en' || locale === 'fr' ? locale : 'de') as Locale;
+  const initialEdition = query.edition === '2025' ? '2025' : '2026';
 
-  return <EventsLanding locale={loc} />;
+  return <EventsLanding locale={loc} initialEdition={initialEdition} />;
 }
