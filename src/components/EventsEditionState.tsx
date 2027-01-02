@@ -32,7 +32,7 @@ export function EventsEditionProvider({
     outgoingTimer.current = setTimeout(() => {
       setOutgoingEdition(null);
       outgoingTimer.current = null;
-    }, 400);
+    }, 1200);
   }, [selectedEdition]);
 
   useEffect(() => () => {
