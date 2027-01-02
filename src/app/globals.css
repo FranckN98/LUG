@@ -308,12 +308,12 @@ body.paper-texture::after {
 }
 
 .events-hero-year__outgoing {
-  animation: events-hero-year-out 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: events-hero-year-out 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
 .events-hero-year__transition-in {
-  animation: events-hero-year-in 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: events-hero-year-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
@@ -443,22 +443,31 @@ body.paper-texture::after {
   opacity: 0;
 }
 
-#lu-edition-timeline.lu-entrance .lu-history-base {
+#lu-edition-timeline .lu-history {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 0;
+}
+
+#lu-edition-timeline .lu-route-spark {
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #edae45cc);
+  pointer-events: none;
+}
+
+#lu-edition-timeline.lu-entrance .lu-route-spark {
+  animation: lu-spark-fade 1050ms linear both;
+}
+
+#lu-edition-timeline.lu-entrance .lu-history {
   animation: lu-draw-route 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  stroke-dasharray: 100;
 }
 
 #lu-edition-timeline.lu-entrance .lu-history-glow {
   animation: lu-draw-route 1050ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-  stroke-dasharray: 100;
 }
 
 #lu-edition-timeline.lu-entrance .lu-future {
-  animation: lu-reveal-future 700ms cubic-bezier(0.22, 0.75, 0.24, 1) 1510ms both;
-}
-
-#lu-edition-timeline.lu-entrance .lu-future-arrow {
-  animation: lu-future-arrow-in 250ms ease-out 2180ms both;
+  animation: lu-reveal-future 700ms cubic-bezier(0.22, 0.75, 0.24, 1) 650ms both;
 }
 
 #lu-edition-timeline.lu-entrance .lu-step {
@@ -486,6 +495,11 @@ body.paper-texture::after {
   to { stroke-dashoffset: 0; }
 }
 
+@keyframes lu-spark-fade {
+  0%, 100% { opacity: 0; }
+  12%, 85% { opacity: 1; }
+}
+
 @keyframes lu-reveal-future {
   from { clip-path: inset(-12px 100% -12px -12px); opacity: 0; }
   to { clip-path: inset(-12px -12px -12px -12px); opacity: 1; }
@@ -500,11 +514,6 @@ body.paper-texture::after {
   0% { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #e99a1955; }
   48% { box-shadow: 0 0 0 4px #fff, 0 0 0 14px #e99a1932, 0 0 22px #e99a1970; }
   100% { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #e99a1955, 0 0 18px #9d292340; }
-}
-
-@keyframes lu-future-arrow-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 .event-edition-panel--active {

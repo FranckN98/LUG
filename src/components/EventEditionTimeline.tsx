@@ -22,6 +22,7 @@ const EDITIONS: Array<{ year: EventEdition | '2027'; caption: keyof (typeof COPY
   { year: '2026', caption: 'second' },
   { year: '2027', caption: 'soon', disabled: true },
 ];
+const ENABLED_EDITIONS = EDITIONS.filter(({ disabled }) => !disabled).map(({ year }) => year as EventEdition);
 
 export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Props) {
   const labels = COPY[locale];
@@ -47,6 +48,8 @@ export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Prop
       observer?.disconnect();
       timeline.classList.remove('lu-waiting');
       timeline.classList.add('lu-entrance');
+      const routeSparkMotion = timeline.querySelector('animateMotion') as (SVGElement & { beginElement?: () => void }) | null;
+      routeSparkMotion?.beginElement?.();
       finishTimer = window.setTimeout(() => timeline.classList.remove('lu-entrance'), 2800);
     };
 
@@ -76,18 +79,19 @@ export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Prop
   }, [selectedEdition]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, year: EventEdition) {
-    const currentIndex = year === '2025' ? 0 : 1;
+    const currentIndex = ENABLED_EDITIONS.indexOf(year);
     let nextIndex: number | null = null;
 
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % 2;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex + 1) % 2;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % ENABLED_EDITIONS.length;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + ENABLED_EDITIONS.length) % ENABLED_EDITIONS.length;
     if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = 1;
+    if (event.key === 'End') nextIndex = ENABLED_EDITIONS.length - 1;
     if (nextIndex === null) return;
 
     event.preventDefault();
-    const nextEdition: EventEdition = nextIndex === 0 ? '2025' : '2026';
-    enabledRefs.current[nextIndex]?.focus();
+    const nextEdition = ENABLED_EDITIONS[nextIndex];
+    const editionIndex = EDITIONS.findIndex(({ year: editionYear }) => editionYear === nextEdition);
+    enabledRefs.current[editionIndex]?.focus();
     onSelect(nextEdition);
   }
 
@@ -101,10 +105,15 @@ export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Prop
             <stop offset="100%" stopColor="#e99a19" />
           </linearGradient>
         </defs>
-        <path className="lu-history-base" pathLength="100" d="M 28 126 H 104 Q 133 126 151 110 L 167 104 H 270 Q 300 104 325 98 L 464 84 Q 483 82 500 82" fill="none" stroke="#f6e8df" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        <path className="lu-history lu-history-glow" pathLength="100" d="M 28 126 H 104 Q 133 126 151 110 L 167 104 H 270 Q 300 104 325 98 L 464 84 Q 483 82 500 82" fill="none" stroke="url(#event-edition-gradient)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        <path className="lu-future" d="M 500 82 H 610 Q 642 82 665 76 L 805 60 Q 820 58 833 58 H 966" fill="none" stroke="#c7b9b1" strokeWidth="2.5" strokeDasharray="4 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        <path className="lu-future-arrow" d="M 955 50 L 966 58 L 955 66" fill="none" stroke="#c7b9b1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path className="lu-history" pathLength="100" d="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" fill="none" stroke="#f9eadf" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path className="lu-history lu-history-glow" pathLength="100" d="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" fill="none" stroke="url(#event-edition-gradient)" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <circle className="lu-route-spark" r="3.1" fill="#ecaa44">
+          <animateMotion begin="indefinite" dur="1.05s" fill="freeze" path="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" />
+        </circle>
+        <g className="lu-future">
+          <path d="M 500 82 C 611 82 720 72 833 58 C 886 51 934 39 968 24" fill="none" stroke="#c9b8ab" strokeWidth="1.35" strokeDasharray="2.5 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d="M 957 24 L 968 24 L 961 33" fill="none" stroke="#c9b8ab" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </g>
       </svg>
 
       {EDITIONS.map(({ year, caption, disabled }, index) => {
@@ -132,7 +141,7 @@ export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Prop
           >
             <span className="event-edition-timeline__year lu-year">{year}</span>
             <span className="event-edition-timeline__point lu-point" aria-hidden="true" />
-            <span className="event-edition-timeline__caption">{labels[caption]}</span>
+            <span className="event-edition-timeline__caption lu-sub">{labels[caption]}</span>
           </button>
         );
       })}
