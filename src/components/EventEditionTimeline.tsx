@@ -48,7 +48,8 @@ export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Prop
       observer?.disconnect();
       timeline.classList.remove('lu-waiting');
       timeline.classList.add('lu-entrance');
-      const routeSparkMotion = timeline.querySelector('animateMotion') as (SVGElement & { beginElement?: () => void }) | null;
+      const activeRoute = window.matchMedia('(max-width: 550px)').matches ? '.lu-route-mobile' : '.lu-route-desktop';
+      const routeSparkMotion = timeline.querySelector(`${activeRoute} animateMotion`) as (SVGElement & { beginElement?: () => void }) | null;
       routeSparkMotion?.beginElement?.();
       finishTimer = window.setTimeout(() => timeline.classList.remove('lu-entrance'), 2800);
     };
@@ -105,14 +106,27 @@ export function EventEditionTimeline({ locale, selectedEdition, onSelect }: Prop
             <stop offset="100%" stopColor="#e99a19" />
           </linearGradient>
         </defs>
-        <path className="lu-history" pathLength="100" d="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" fill="none" stroke="#f9eadf" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        <path className="lu-history lu-history-glow" pathLength="100" d="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" fill="none" stroke="url(#event-edition-gradient)" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        <circle className="lu-route-spark" r="3.1" fill="#ecaa44">
-          <animateMotion begin="indefinite" dur="1.05s" fill="freeze" path="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" />
-        </circle>
-        <g className="lu-future">
-          <path d="M 500 82 C 611 82 720 72 833 58 C 886 51 934 39 968 24" fill="none" stroke="#c9b8ab" strokeWidth="1.35" strokeDasharray="2.5 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          <path d="M 957 24 L 968 24 L 961 33" fill="none" stroke="#c9b8ab" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <g className="lu-route-desktop">
+          <path className="lu-history" pathLength="100" d="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" fill="none" stroke="#f9eadf" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path className="lu-history lu-history-glow" pathLength="100" d="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" fill="none" stroke="url(#event-edition-gradient)" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <circle className="lu-route-spark" r="3.1" fill="#ecaa44">
+            <animateMotion begin="indefinite" dur="1.05s" fill="freeze" path="M 26 126 C 81 126 124 117 167 104 C 221 88 284 105 359 92 C 409 83 464 82 500 82" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" />
+          </circle>
+          <g className="lu-future">
+            <path d="M 500 82 C 611 82 720 72 833 58 C 886 51 934 39 968 24" fill="none" stroke="#c9b8ab" strokeWidth="1.35" strokeDasharray="2.5 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d="M 957 24 L 968 24 L 961 33" fill="none" stroke="#c9b8ab" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </g>
+        </g>
+        <g className="lu-route-mobile">
+          <path className="lu-history" pathLength="100" d="M 26 126 C 81 126 124 126 167 126 C 221 116 284 104 359 99 C 409 96 464 96 500 96" fill="none" stroke="#f9eadf" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path className="lu-history lu-history-glow" pathLength="100" d="M 26 126 C 81 126 124 126 167 126 C 221 116 284 104 359 99 C 409 96 464 96 500 96" fill="none" stroke="url(#event-edition-gradient)" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <circle className="lu-route-spark" r="3.1" fill="#ecaa44">
+            <animateMotion begin="indefinite" dur="1.05s" fill="freeze" path="M 26 126 C 81 126 124 126 167 126 C 221 116 284 104 359 99 C 409 96 464 96 500 96" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1" />
+          </circle>
+          <g className="lu-future">
+            <path d="M 500 96 C 611 96 720 88 833 82 C 886 77 934 64 968 48" fill="none" stroke="#c9b8ab" strokeWidth="1.35" strokeDasharray="2.5 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d="M 957 48 L 968 48 L 961 57" fill="none" stroke="#c9b8ab" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </g>
         </g>
       </svg>
 

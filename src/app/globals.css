@@ -260,6 +260,10 @@ body.paper-texture::after {
   pointer-events: none;
 }
 
+.event-edition-timeline .lu-route-mobile {
+  display: none;
+}
+
 .event-edition-timeline__step {
   position: absolute;
   top: var(--step-y);
@@ -419,17 +423,19 @@ body.paper-texture::after {
   .event-edition-timeline__step {
     width: 32%;
     height: 88px;
-    grid-template-rows: 32px 22px 26px;
+    grid-template-rows: 40px 22px 26px;
     transform: translate(-50%, -43px);
   }
 
-  .event-edition-timeline__step[data-year='2025'] { --step-y: 76.1%; }
-  .event-edition-timeline__step[data-year='2026'] { --step-y: 57.8%; }
-  .event-edition-timeline__step[data-year='2027'] { --step-y: 49.6%; }
+  .event-edition-timeline__step[data-year='2025'] { --step-y: 70.5%; }
+  .event-edition-timeline__step[data-year='2026'] { --step-y: 52.2%; }
+  .event-edition-timeline__step[data-year='2027'] { --step-y: 44%; }
 
   .event-edition-timeline__year { font-size: 1.6875rem; }
   .event-edition-timeline__point { width: 20px; height: 20px; }
   .event-edition-timeline__caption { font-size: 0.6875rem; white-space: normal; }
+  .event-edition-timeline .lu-route-desktop { display: none; }
+  .event-edition-timeline .lu-route-mobile { display: inline; }
 }
 
 /* One-time, scroll-triggered cinematic reveal for the edition timeline */
