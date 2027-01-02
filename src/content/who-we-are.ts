@@ -112,3 +112,9 @@ export const whoWeAreContent: Record<Locale, WhoWeArePageCopy> = {
     ctaMembershipLabel: 'Devenir membre',
   },
 };
+
+export const whoWeAreVisionHighlights: Record<Locale, string[]> = {
+  de: ['Chancen', 'uns zu übertreffen', 'Generationen', 'weiterzugehen'],
+  en: ['opportunities we create', 'surpass us', 'generations they inspire', 'even further'],
+  fr: ['possibilités que nous créons', 'nous dépassent', 'générations qu’elles inspirent', 'encore plus loin'],
+};

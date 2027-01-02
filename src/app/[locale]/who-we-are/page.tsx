@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
 import { CORE_TEAM_CATEGORIES, CORE_TEAM_MEMBERS } from '@/content/core-team';
-import { whoWeAreContent, type WhoWeArePageCopy } from '@/content/who-we-are';
+import { whoWeAreContent, whoWeAreVisionHighlights, type WhoWeArePageCopy } from '@/content/who-we-are';
 import { RevealOnScroll } from '@/components/RevealOnScroll';
 import { generateMetadataForPath } from '@/lib/seo';
 import { prisma } from '@/lib/prisma';
@@ -12,6 +12,20 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   return generateMetadataForPath(props.params, '/who-we-are');
+}
+
+function renderVisionStatement(statement: string, highlights: string[]) {
+  const escapedHighlights = highlights
+    .sort((a, b) => b.length - a.length)
+    .map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(`(${escapedHighlights.join('|')})`, 'gi');
+  const highlighted = new Set(highlights.map((phrase) => phrase.toLocaleLowerCase()));
+
+  return statement.split(pattern).map((part, index) =>
+    highlighted.has(part.toLocaleLowerCase())
+      ? <span key={index} className="text-accent">{part}</span>
+      : part,
+  );
 }
 
 export default async function WhoWeArePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -218,7 +232,7 @@ export default async function WhoWeArePage({ params }: { params: Promise<{ local
           <RevealOnScroll delayMs={80}>
             <div className="max-w-3xl">
               <p className="font-display text-2xl font-semibold leading-snug text-white text-balance sm:text-3xl md:text-4xl">
-                “{t.visionStatement}”
+                “{renderVisionStatement(t.visionStatement, whoWeAreVisionHighlights[loc])}”
               </p>
               <div className="mt-8 h-px bg-gradient-to-r from-accent/60 via-primary/40 to-transparent" />
               <p className="mt-6 text-lg font-bold italic tracking-wide text-accent sm:text-xl">
