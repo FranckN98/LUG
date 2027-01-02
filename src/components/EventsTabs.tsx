@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Locale } from '@/i18n/config';
 import { eventsCopy, withOfficialProgramme } from '@/content/events';
 import type { EventData, EventEdition } from '@/content/events';
@@ -36,13 +37,14 @@ function IconClock({ className = 'h-5 w-5 shrink-0' }: { className?: string }) {
   );
 }
 
-function EventHero({ data, t, showPricing = true }: { data: EventData; t: (typeof eventsCopy)[Locale]; showPricing?: boolean }) {
+function EventHero({ data, t, showPricing = true, showBookDownload = false }: { data: EventData; t: (typeof eventsCopy)[Locale]; showPricing?: boolean; showBookDownload?: boolean }) {
   if (!data.tagline && !data.theme) return null;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-[#2a1212] via-primary to-[#4a1515] p-6 sm:p-8 text-white shadow-xl shadow-primary/20">
       <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <div className="relative">
+      <div className={`relative grid gap-6 ${showBookDownload && data.firstEditionBookUrl ? 'md:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)] md:items-center' : ''}`}>
+        <div className="min-w-0">
         {data.theme && (
           <p className="text-lg sm:text-xl font-semibold tracking-tight text-white drop-shadow-sm">
             {data.theme}
@@ -96,6 +98,35 @@ function EventHero({ data, t, showPricing = true }: { data: EventData; t: (typeo
             <span className="font-semibold text-accent-light/95">{t.sections.audience}: </span>
             {data.audience}
           </p>
+        )}
+        </div>
+        {showBookDownload && data.firstEditionBookUrl && (
+          <div className="flex min-w-0 flex-col gap-4 border-t border-white/15 pt-5 sm:flex-row sm:items-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
+            <Image
+              src="/events/2025/levelup-book-2025.png"
+              alt={t.downloadBookTitle}
+              width={2360}
+              height={1509}
+              sizes="(max-width: 640px) 100vw, 240px"
+              className="h-auto w-full max-w-[15rem] rounded-lg object-cover shadow-lg sm:w-40 sm:shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-accent-light">{t.bookSpotlightEyebrow}</p>
+              <p className="mt-1 text-base font-bold text-white">{t.downloadBookTitle}</p>
+              <p className="mt-1 text-sm leading-relaxed text-white/75">{t.downloadBookSubtitle}</p>
+              <a
+                href={data.firstEditionBookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-brand-dark shadow-lg transition hover:bg-accent-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <svg className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                {t.downloadBookAction}
+              </a>
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -298,12 +329,12 @@ export function EditionContent({
     showProgramme && { id: `${edition}-programme`, label: t.sections.programme },
     showMetaRow && { id: `${edition}-infos`, label: `${t.sections.date} · ${t.sections.venue}` },
     data.gallery.length > 0 && { id: `${edition}-gallery`, label: t.sections.gallery },
-    data.firstEditionBookUrl && { id: `${edition}-ebook`, label: locale === 'fr' ? 'Livre' : locale === 'de' ? 'Buch' : 'Book' },
+    data.firstEditionBookUrl && edition !== '2025' && { id: `${edition}-ebook`, label: locale === 'fr' ? 'Livre' : locale === 'de' ? 'Buch' : 'Book' },
   ].filter((l): l is { id: string; label: string } => !!l);
 
   return (
     <div className="space-y-12 animate-tab-fade-in">
-      <EventHero data={data} t={t} showPricing={edition !== '2026'} />
+      <EventHero data={data} t={t} showPricing={edition !== '2026'} showBookDownload={edition === '2025'} />
 
       {jumpLinks.length > 1 && (
         <nav aria-label={t.title} className="-mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -317,19 +348,6 @@ export function EditionContent({
             </a>
           ))}
         </nav>
-      )}
-
-      {edition === '2025' && data.firstEditionBookUrl && (
-        <EventPdfDownloadCta
-          anchorId={`${edition}-ebook`}
-          pdfPath={data.firstEditionBookUrl}
-          eyebrow={t.bookSpotlightEyebrow}
-          imageSrc="/events/2025/levelup-book-2025.png"
-          imageAlt={t.downloadBookTitle}
-          title={t.downloadBookTitle}
-          subtitle={t.downloadBookSubtitle}
-          actionLabel={t.downloadBookAction}
-        />
       )}
 
       {data.highlights && data.highlights.length > 0 && (
