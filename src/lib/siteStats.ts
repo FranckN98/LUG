@@ -6,31 +6,31 @@ export type BlogStat = { value: string; label: string };
 
 const DEFAULT_HOME_STATS: Record<Locale, HomeStat[]> = {
   fr: [
-    { value: 35, suffix: '', label: 'Intervenants', icon: 'mic' },
-    { value: 350, suffix: '', label: 'Participants', icon: 'users' },
-    { value: 20, suffix: '', label: 'Partenaires', icon: 'storefront' },
-    { value: 4, suffix: '', label: 'Documentaires', icon: 'clapperboard' },
     { value: 2, suffix: '', label: 'Éditions', icon: 'calendar' },
+    { value: 4, suffix: '', label: 'Documentaires', icon: 'clapperboard' },
+    { value: 20, suffix: '', label: 'Partenaires', icon: 'storefront' },
+    { value: 35, suffix: '', label: 'Intervenants', icon: 'mic' },
+    { value: 35, suffix: '', label: 'Exposants', icon: 'storefront' },
+    { value: 350, suffix: '', label: 'Participants', icon: 'users' },
     { value: 8000, suffix: '', label: 'Abonnés', icon: 'globe' },
-    { value: 40, suffix: '', label: 'Exposants', icon: 'storefront' },
   ],
   en: [
-    { value: 35, suffix: '', label: 'Speakers', icon: 'mic' },
-    { value: 350, suffix: '', label: 'Participants', icon: 'users' },
-    { value: 20, suffix: '', label: 'Partners', icon: 'storefront' },
-    { value: 4, suffix: '', label: 'Documentaries', icon: 'clapperboard' },
     { value: 2, suffix: '', label: 'Editions', icon: 'calendar' },
+    { value: 4, suffix: '', label: 'Documentaries', icon: 'clapperboard' },
+    { value: 20, suffix: '', label: 'Partners', icon: 'storefront' },
+    { value: 35, suffix: '', label: 'Speakers', icon: 'mic' },
+    { value: 35, suffix: '', label: 'Exhibitors', icon: 'storefront' },
+    { value: 350, suffix: '', label: 'Participants', icon: 'users' },
     { value: 8000, suffix: '', label: 'Followers', icon: 'globe' },
-    { value: 40, suffix: '', label: 'Exhibitors', icon: 'storefront' },
   ],
   de: [
-    { value: 35, suffix: '', label: 'Speaker', icon: 'mic' },
-    { value: 350, suffix: '', label: 'Teilnehmende', icon: 'users' },
-    { value: 20, suffix: '', label: 'Partner', icon: 'storefront' },
-    { value: 4, suffix: '', label: 'Dokumentationen', icon: 'clapperboard' },
     { value: 2, suffix: '', label: 'Ausgaben', icon: 'calendar' },
+    { value: 4, suffix: '', label: 'Dokumentationen', icon: 'clapperboard' },
+    { value: 20, suffix: '', label: 'Partner', icon: 'storefront' },
+    { value: 35, suffix: '', label: 'Speaker', icon: 'mic' },
+    { value: 35, suffix: '', label: 'Aussteller', icon: 'storefront' },
+    { value: 350, suffix: '', label: 'Teilnehmende', icon: 'users' },
     { value: 8000, suffix: '', label: 'Follower', icon: 'globe' },
-    { value: 40, suffix: '', label: 'Aussteller', icon: 'storefront' },
   ],
 };
 
@@ -52,32 +52,32 @@ type DefaultStat = {
 const DEFAULT_STATS: DefaultStat[] = [
   // Home: these rows seed the admin-managed public proof points when empty.
   {
-    page: 'home', valueNumber: 35, suffix: '', valueText: null, displayOrder: 0,
-    labelDe: 'Speaker', labelEn: 'Speakers', labelFr: 'Intervenants', icon: 'mic',
+    page: 'home', valueNumber: 2, suffix: '', valueText: null, displayOrder: 0,
+    labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions', icon: 'calendar',
   },
   {
-    page: 'home', valueNumber: 350, suffix: '', valueText: null, displayOrder: 1,
-    labelDe: 'Teilnehmende', labelEn: 'Participants', labelFr: 'Participants', icon: 'users',
+    page: 'home', valueNumber: 4, suffix: '', valueText: null, displayOrder: 1,
+    labelDe: 'Dokumentationen', labelEn: 'Documentaries', labelFr: 'Documentaires', icon: 'clapperboard',
   },
   {
     page: 'home', valueNumber: 20, suffix: '', valueText: null, displayOrder: 2,
     labelDe: 'Partner', labelEn: 'Partners', labelFr: 'Partenaires', icon: 'storefront',
   },
   {
-    page: 'home', valueNumber: 4, suffix: '', valueText: null, displayOrder: 3,
-    labelDe: 'Dokumentationen', labelEn: 'Documentaries', labelFr: 'Documentaires', icon: 'clapperboard',
+    page: 'home', valueNumber: 35, suffix: '', valueText: null, displayOrder: 3,
+    labelDe: 'Speaker', labelEn: 'Speakers', labelFr: 'Intervenants', icon: 'mic',
   },
   {
-    page: 'home', valueNumber: 2, suffix: '', valueText: null, displayOrder: 4,
-    labelDe: 'Ausgaben', labelEn: 'Editions', labelFr: 'Éditions', icon: 'calendar',
-  },
-  {
-    page: 'home', valueNumber: 8000, suffix: '', valueText: null, displayOrder: 5,
-    labelDe: 'Follower', labelEn: 'Followers', labelFr: 'Abonnés', icon: 'globe',
-  },
-  {
-    page: 'home', valueNumber: 40, suffix: '', valueText: null, displayOrder: 6,
+    page: 'home', valueNumber: 35, suffix: '', valueText: null, displayOrder: 4,
     labelDe: 'Aussteller', labelEn: 'Exhibitors', labelFr: 'Exposants', icon: 'storefront',
+  },
+  {
+    page: 'home', valueNumber: 350, suffix: '', valueText: null, displayOrder: 5,
+    labelDe: 'Teilnehmende', labelEn: 'Participants', labelFr: 'Participants', icon: 'users',
+  },
+  {
+    page: 'home', valueNumber: 8000, suffix: '', valueText: null, displayOrder: 6,
+    labelDe: 'Follower', labelEn: 'Followers', labelFr: 'Abonnés', icon: 'globe',
   },
   // Blog
   {

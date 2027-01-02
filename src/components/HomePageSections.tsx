@@ -159,7 +159,7 @@ export function HomePageSections({ t, base, joinWhatsAppUrl, locale, communityPh
                 <RevealOnScroll key={`${index}-${stat.label}`} delayMs={index * 55} className="h-full">
                   <AnimatedStat
                     value={stat.value}
-                    prefix={/speaker|intervenant|teilnehm|participant/i.test(stat.label) ? '+' : ''}
+                    prefix={/speaker|intervenant|teilnehm|participant|exhibitor|aussteller|exposant/i.test(stat.label) ? '+' : ''}
                     suffix={stat.suffix}
                     label={stat.label}
                     complement={stat.complement}
